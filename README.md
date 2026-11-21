@@ -8,13 +8,13 @@ The Chinese version is [README_zh.md](README_zh.md).
 
 | Item | Scale |
 |---|---|
-| Literature | 22 search queries on Semantic Scholar from 2010 to November 2026, 52213 hits, 21835 papers after screening by citations and removing duplicates, 207 references in the paper |
+| Literature | 22 search queries on Semantic Scholar from 2010 to November 2026, 52213 hits, 21835 papers after screening by citations and removing duplicates, 143 references in the paper |
 | Standards and policies | National standards, drafts for comment, technical documents of TC609, ISO/IEC 5259, ISO 8000, the EU AI Act and the NIST AI RMF, read in full where a public text exists |
 | Datasets | 54 datasets in 11 groups, about $3.39\times 10^8$ records |
 | Downloads | About 17 GiB from 146 files of the official sources, fetched by `scripts/download_data.sh`, besides the files in `data/` |
 | Assessment practices | 66 practices from the five method families of the paper |
 | Assessment of public datasets | 6 research questions over 11 groups of datasets, 44041 model trainings (each configuration counted once), about 760 hours of run time recorded in the result files, on a 64-core CPU server and A6000 GPUs |
-| Code | About 7200 lines of Python for the assessment and the package `hqd_assess`, and 163 tests |
+| Code | About 7200 lines of Python for the assessment and the package `hqd_assess`, and 164 tests |
 
 | Group of datasets | Datasets | Records |
 |---|---:|---:|
@@ -304,6 +304,7 @@ Figures 1 to 3 and the tables that summarize standards and methods are typeset w
 | Table 3, public datasets by data category | `results/table_sizes.json`, `results/results_sizes_native.json`, `results/label_errors.json`, `results/results_audioset_labels.json`, `results/case_tep.json`, `results/results_rieth.json`, `results/results_taxi.json`, `results/corpus_stats.json`, `results/results_cleanml.jsonl`, `results/results_datacomp.jsonl`, `results/results_wilds.jsonl`, `results/results_multimodal.jsonl` | `analysis/datasets.py`, `analysis/big_tables.py` | `python analysis/print_tables.py --latex` |
 | Table 4, assessment results on all datasets | `results/tables_summary.json`, `results/static_native.json`, `results/corpus_static.json`, `results/dataset_docs.json`, `results/results_decision_fine.jsonl`, `results/results_versions.jsonl`, `results/results_cleanml.jsonl`, `results/results_corpus.jsonl`, `results/results_taxi.json`, `results/results_datacomp.jsonl`, `results/results_mirflickr.jsonl`, `results/case_tep.json`, `results/results_rieth.json`, `results/results_wilds.jsonl`, `results/results_synth.jsonl`, `results/results_vision.jsonl`, `results/results_fair.json`, `results/results_multimodal.jsonl`, `results/label_errors.json` | `analysis/datasets.py`, `analysis/big_tables.py` | `python analysis/print_tables.py --latex` |
 | Table 5, assessment levels of the requirement items of ten assessment documents | `data/requirements/items.jsonl` | `analysis/requirement_levels.py` | `python analysis/requirement_levels.py` |
+| Table 6, summary of common assumptions, empirical findings and assessment rules | `results/insights_summary.json`, `results/tables_summary.json`, `data/requirements/items.jsonl` | `analysis/insights.py`, `analysis/requirement_levels.py` | `Numbers, tables and figures` |
 | Numbers in the text | `results/numbers_*.json`, `results/tables_summary.json`, `results/insights_summary.json`, `results/results_random_delete.jsonl` | `analysis/summaries.py`, `analysis/insights.py`, `study/run_random_delete.py`, `analysis/make_numbers.py` | `Numbers, tables and figures` |
 | Numbers that the paper derives by calculation | | `hqd_assess/`, `tests/test_paper_numbers.py` | `pytest tests/test_paper_numbers.py` |
 

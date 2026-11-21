@@ -8,13 +8,13 @@
 
 | 项目 | 规模 |
 |---|---|
-| 文献 | 在 Semantic Scholar 上用 22 组检索式检索 2010 年至 2026 年 11 月的文献，命中 52213 篇，按被引次数筛选并去重后得到 21835 篇，论文引用 207 篇 |
+| 文献 | 在 Semantic Scholar 上用 22 组检索式检索 2010 年至 2026 年 11 月的文献，命中 52213 篇，按被引次数筛选并去重后得到 21835 篇，论文引用 143 篇 |
 | 标准和政策 | 国家标准、征求意见稿、TC609 技术文件、ISO/IEC 5259、ISO 8000、欧盟人工智能法案和 NIST AI RMF，有公开文本的逐篇通读 |
 | 数据集 | 11 组共 54 个数据集，约 $3.39\times 10^8$ 条记录 |
 | 下载数据 | 除 `data/` 中的文件外，`scripts/download_data.sh` 从官方来源下载 146 个文件，共约 17 GiB |
 | 测评做法 | 论文五类方法中的 66 种具体做法 |
 | 公开数据集测评 | 11 组数据集上的 6 个研究问题，44041 次模型训练（每个配置计一次），结果文件记录的运行时间累计约 760 小时，使用 64 核 CPU 服务器和 A6000 GPU |
-| 代码 | 测评脚本和软件包 `hqd_assess` 共约 7200 行 Python 代码，163 项测试 |
+| 代码 | 测评脚本和软件包 `hqd_assess` 共约 7200 行 Python 代码，164 项测试 |
 
 | 数据集分组 | 数据集数 | 记录数 |
 |---|---:|---:|
@@ -304,6 +304,7 @@ python analysis/stored_runs.py --update docs/parameters.md
 | 表 3，按数据类别汇总的公开数据集 | `results/table_sizes.json`，`results/results_sizes_native.json`，`results/label_errors.json`，`results/results_audioset_labels.json`，`results/case_tep.json`，`results/results_rieth.json`，`results/results_taxi.json`，`results/corpus_stats.json`，`results/results_cleanml.jsonl`，`results/results_datacomp.jsonl`，`results/results_wilds.jsonl`，`results/results_multimodal.jsonl` | `analysis/datasets.py`，`analysis/big_tables.py` | `python analysis/print_tables.py --latex` |
 | 表 4，全部数据集的测评结果 | `results/tables_summary.json`，`results/static_native.json`，`results/corpus_static.json`，`results/dataset_docs.json`，`results/results_decision_fine.jsonl`，`results/results_versions.jsonl`，`results/results_cleanml.jsonl`，`results/results_corpus.jsonl`，`results/results_taxi.json`，`results/results_datacomp.jsonl`，`results/results_mirflickr.jsonl`，`results/case_tep.json`，`results/results_rieth.json`，`results/results_wilds.jsonl`，`results/results_synth.jsonl`，`results/results_vision.jsonl`，`results/results_fair.json`，`results/results_multimodal.jsonl`，`results/label_errors.json` | `analysis/datasets.py`，`analysis/big_tables.py` | `python analysis/print_tables.py --latex` |
 | 表 5，测评类文件中要求条目的测评层级 | `data/requirements/items.jsonl` | `analysis/requirement_levels.py` | `python analysis/requirement_levels.py` |
+| 表 6，常见预设、实证发现与操作准则汇总 | `results/insights_summary.json`，`results/tables_summary.json`，`data/requirements/items.jsonl` | `analysis/insights.py`，`analysis/requirement_levels.py` | 数字、表格和图 |
 | 正文中的数字 | `results/numbers_*.json`，`results/tables_summary.json`，`results/insights_summary.json`，`results/results_random_delete.jsonl` | `analysis/summaries.py`，`analysis/insights.py`，`study/run_random_delete.py`，`analysis/make_numbers.py` | 数字、表格和图 |
 | 论文中计算得到的数字 | | `hqd_assess/`，`tests/test_paper_numbers.py` | `pytest tests/test_paper_numbers.py` |
 

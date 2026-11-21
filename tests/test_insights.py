@@ -141,3 +141,21 @@ def test_competition_place():
     assert big_tables.place([0.7, 0.9, 0.9], False) == [3, 1, 1]
     assert big_tables.place([0.9, 0.8, 0.8], False) == [1, 2, 2]
     assert big_tables.place([5.8, 5.6, 5.6], True) == [3, 1, 1]
+
+
+@need
+def test_extended_finding_macros(macros):
+    """Macros added for the counter-intuitive empirical findings and Table 6 are present and bounded."""
+    keys = ("InsRndAllWorse", "InsBikeMlpDel", "InsBikeMlpRnd", "InsSoccerDelLossLo", "InsSoccerDelLossHi",
+            "InsMercPeakModels", "InsMercMlpDrop", "InsHospDelSwing", "InsFlightsLinInt",
+            "InsCovVggSeen", "InsCovVggFull", "InsTaxiScaleMonths", "InsTaxiScaleDrop",
+            "InsPrecDDPM", "InsPrecReal", "InsSynthAddGainID", "InsSynthAddGainOOD",
+            "InsDetPoolCovFifty", "InsDetPoolCovEight", "InsDetCovP", "InsLLMRhoP", "InsLLMBeersDown")
+    assert not [k for k in keys if k not in macros]
+    assert 0 < int(macros["InsRndAllWorse"]) < int(macros["InsRndAllPairs"])
+    assert _num(macros["InsBikeMlpDel"]) < 0 < _num(macros["InsBikeMlpRnd"])
+    assert _num(macros["InsCovVggFull"]) < _num(macros["InsCovVggSeen"]) <= 1
+    assert _num(macros["InsPrecReal"]) < _num(macros["InsPrecDDPM"]) <= 1
+    assert _num(macros["InsSynthAddGainOOD"]) > _num(macros["InsSynthAddGainID"]) > 0
+    assert _num(macros["InsDetPoolCovEight"]) < _num(macros["InsDetPoolCovFifty"]) < 100
+

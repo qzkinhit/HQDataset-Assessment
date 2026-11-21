@@ -27,7 +27,7 @@ sys.path[:0] = [HERE, os.path.join(REPO, "study")]
 TREES, MODELS = ("rf", "gb"), ("linear", "rf", "gb", "knn", "mlp")
 SIG = 0.05
 SUMMARY_FILE = "insights_summary.json"
-SUMMARY_VERSION = 4     # raised whenever compute() adds fields, so that macros() recomputes an older stored summary
+SUMMARY_VERSION = 5     # raised whenever compute() adds fields, so that macros() recomputes an older stored summary
 
 
 # ---------------------------------------------------------------- reading
@@ -82,7 +82,7 @@ def paired_flags(D, base_action="keep"):
 
 
 def _sp(x, y):
-    r = stats.spearmanr(x, y); return float(r.statistic), float(r.pvalue)
+    r = stats.spearmanr(x, y); return float(r[0]), float(r[1])
 
 
 def _tables(R, names=None):
@@ -192,6 +192,13 @@ def sec1_random(R, D, C):
         # does the gap between the two deletions follow the gap of their shifts, per table
         t = pd.DataFrame(dict(dd=Pp.groupby("ds")["diff"].mean(), ds_=sh["delete_records"] - sh["random_delete"])).dropna()
         if len(t) >= 4: res[str(frac)]["rho_shift_gap"], res[str(frac)]["p_shift_gap"] = _sp(-t.dd, t.ds_)
+        if abs(frac - 1.0) < 1e-9:
+            bm = G.loc[("bike", "mlp")] if ("bike", "mlp") in G.index else None
+            if bm is not None and len(bm):
+                res[str(frac)]["bike_mlp"] = dict(delete=float(bm["delete_records"].mean()), random=float(bm["random_delete"].mean()))
+            sp_soc = Pp[Pp.ds == "soccer_full"]
+            if len(sp_soc):
+                res[str(frac)]["soccer_loss"] = dict(lo=float((-sp_soc["diff"]).min()), hi=float((-sp_soc["diff"]).max()))
     out["by_fraction"] = res; return out
 
 
@@ -225,6 +232,20 @@ def sec2(R, D, G, TD):
         I = pd.DataFrame(T["interaction_list"]); s = I[I.q < SIG]
         out["interaction"] = dict(sig=len(s), tree_sig=int(s.model.isin(TREES).sum()), tree_ant=int((s.model.isin(TREES) & (s.inter < 0)).sum()), syn=int((s.inter > 0).sum()),
                                   syn_models=sorted(s[s.inter > 0].model.unique().tolist()), syn_on_trees=int((s.model.isin(TREES) & (s.inter > 0)).sum()))
+        fl_lin = I[(I.ds == "flights") & (I.model == "linear")]
+        if len(fl_lin): out["interaction"]["flights_linear_inter"] = float(fl_lin.inter.iloc[0])
+    # non-monotonicity on Mercedes along the repair path: models peaking strictly before full repair
+    mg = G[(G.ds == "mercedes") & (G.action.isin(["keep", "repair_records"]))].pivot_table(index="model", columns="f", values="score")
+    if len(mg) and 1.0 in mg.columns:
+        bf = mg.idxmax(axis=1); bv = mg.max(axis=1); peak = bf[(bf > 0) & (bf < 1.0) & (bv - mg[1.0] > 0.005)]
+        if len(peak):
+            out["mercedes_peak"] = dict(n_models=int(len(peak)), total=int(len(mg)), lo_pct=float(100 * peak.min()), hi_pct=float(100 * peak.max()),
+                                        mlp_drop=float(bv["mlp"] - mg.loc["mlp", 1.0]) if "mlp" in mg.index else None)
+    # extreme model-family flip on Hospitals delete_records
+    if T and T.get("flips"):
+        hd = [x for x in T["flips"] if x["ds"] == "hospitals" and x["action"] == "delete_records"]
+        if hd:
+            x0 = hd[0]; out["hospitals_flip"] = dict(pos=float(x0["pos"]["delta"]), neg=float(-x0["neg"]["delta"]), swing=float(x0["pos"]["delta"] - x0["neg"]["delta"]))
     return out
 
 
@@ -302,6 +323,8 @@ def sec5(R):
     out = {}; V = list({r["id"]: r for r in _jsonl(R, "results_vision.jsonl")}.values())
     c1 = [r for r in V if r.get("coverage") == 1 and r["arch"] == "resnet18"]; c5 = [r for r in V if r.get("coverage") == 5 and r["arch"] == "resnet18"]
     if c1 and c5: out["coverage"] = dict(seen_low=float(np.mean([r["score_seen_sub"] for r in c1])), all_low=float(np.mean([r["score"] for r in c1])), full=float(np.mean([r["score"] for r in c5])))
+    v1 = [r for r in V if r.get("coverage") == 1 and r["arch"] == "vgg11"]; v5 = [r for r in V if r.get("coverage") == 5 and r["arch"] == "vgg11"]
+    if v1 and v5: out["coverage_vgg"] = dict(seen_low=float(np.mean([r["score_seen_sub"] for r in v1])), all_low=float(np.mean([r["score"] for r in v1])), full=float(np.mean([r["score"] for r in v5])))
     def vm(f): x = [r["score"] for r in V if f(r)]; return float(np.mean(x)) if x else None
     out["cifar10n_worse"] = dict(keep=vm(lambda r: r["ds"] == "cifar10" and r.get("noise") == "worse_label" and r.get("action") == "keep" and r["arch"] == "resnet18"),
                                  delete=vm(lambda r: r["ds"] == "cifar10" and r.get("noise") == "worse_label" and r.get("action") == "delete" and r.get("f") == 1.0 and r["arch"] == "resnet18"),
@@ -364,6 +387,12 @@ def sec6(R):
     size = {}
     for (tm, arm, n), v in sorted(sz.items()): size.setdefault(tm, {}).setdefault(arm, {})[str(n)] = float(np.mean(v))
     out["size"] = size
+    # cleaning effect across sample size: rule_filtered minus raw at 10k vs 1M/3M on the 9 multi-size months
+    g10 = {tm: v["rule_filtered"]["10000"] - v["raw"]["10000"] for tm, v in size.items() if "10000" in v.get("raw", {}) and "10000" in v.get("rule_filtered", {})}
+    g1m = {tm: v["rule_filtered"]["1000000"] - v["raw"]["1000000"] for tm, v in size.items() if tm in g10 and "1000000" in v.get("raw", {}) and "1000000" in v.get("rule_filtered", {})}
+    if g10 and g1m:
+        out["scale_flip"] = dict(months=len(g10), pos_at_10k=sum(x > 0 for x in g10.values()), gain_10k_lo=float(min(g10.values())), gain_10k_hi=float(max(g10.values())),
+                                 neg_at_1m=sum(x < 0 for x in g1m.values()), worst_1m=float(min(g1m.values())))
     return out
 
 
@@ -390,8 +419,15 @@ def sec7(R):
         acc = {"real_test": float(np.mean([r["score"] for r in Sy if r["gen"] == "real" and r["arch"] == "resnet18"]))}
         for gname in ("edm", "ddpm", "cifake"): acc[gname] = float(np.mean([r["score"] for r in Sy if r["gen"] == gname and r["arch"] == "resnet18" and r.get("share") == 1.0]))
         keys = list(acc); rec = [F[k]["recall"] for k in keys]; ac = [acc[k] for k in keys]; den = [F[k]["density"] for k in keys]; pre = [F[k]["precision"] for k in keys]
-        out["synth"] = dict(recall={k: float(F[k]["recall"]) for k in keys}, acc=acc, density={k: float(F[k]["density"]) for k in keys}, recall_same_order=bool(np.argsort(rec).tolist() == np.argsort(ac).tolist()),
+        out["synth"] = dict(recall={k: float(F[k]["recall"]) for k in keys}, acc=acc, density={k: float(F[k]["density"]) for k in keys},
+                            precision={k: float(F[k]["precision"]) for k in keys}, recall_same_order=bool(np.argsort(rec).tolist() == np.argsort(ac).tolist()),
                             rho_recall=_sp(rec, ac)[0], rho_density=_sp(den, ac)[0], rho_precision=_sp(pre, ac)[0])
+        r_real = [r for r in Sy if r["gen"] == "real" and r["arch"] == "resnet18" and "score_c101" in r]
+        r_e200 = [r for r in Sy if r["gen"] == "edm" and r["arch"] == "resnet18" and r.get("add") == 200000 and "score_c101" in r]
+        if r_real and r_e200:
+            c10_r, c10_e = float(np.mean([r["score"] for r in r_real])), float(np.mean([r["score"] for r in r_e200]))
+            ood_r, ood_e = float(np.mean([r["score_c101"] for r in r_real])), float(np.mean([r["score_c101"] for r in r_e200]))
+            out["synth"]["edm_add200k"] = dict(c10_real=c10_r, c10_add=c10_e, ood_real=ood_r, ood_add=ood_e, gain_id_pp=float(100 * (c10_e - c10_r)), gain_ood_pp=float(100 * (ood_e - ood_r)))
     return out
 
 
@@ -409,6 +445,8 @@ def sec8(R):
         c200 = X[(X.method == "corrected") & (X.n == 200)].set_index(["ds", "detector"]).coverage; top = z.J.idxmax()
         out_["best"] = dict(ds=top[0], detector=top[1], sesp=float(z.J.max()), cov50=float(100 * z["cov"][top]), cov200=float(100 * c200[top]))
         out_["d1"] = {ds: float(J[(ds, "D1")]) for ds in ("smartfactory", "bike") if (ds, "D1") in J.index}
+        pl50 = X[(X.method == "pooled") & (X.n == 50)].coverage; pl800 = X[(X.method == "pooled") & (X.n == 800)].coverage
+        if len(pl50) and len(pl800): out_["pooled_cov"] = dict(n50=float(100 * pl50.mean()), n800=float(100 * pl800.mean()))
         out["detectors"] = out_
     Lc = _load(R, "results_llm_cells.json"); Lt = [r for r in _jsonl(R, "results_llm_tables.jsonl") if "error" not in r and "test" in r]; Df = [r for r in _jsonl(R, "results_decision_fine.jsonl") if "test" in r]
     if Lc:
@@ -488,18 +526,27 @@ def macros_from(S):
             x = r["by_fraction"].get(frac)
             if not x: continue
             M.update({f"InsRnd{tag}SelDownPct": f1(x["selective_down_pct"]), f"InsRnd{tag}RndDownPct": f1(x["random_down_pct"]), f"InsRnd{tag}SelDown": str(x["selective_down"]), f"InsRnd{tag}RndDown": str(x["random_down"]),
-                      f"InsRnd{tag}Pairs": str(x["pairs"]), f"InsRnd{tag}WorsePct": f1(x["selective_worse_pct"]), f"InsRnd{tag}WorseSig": str(x["selective_worse_sig"]), f"InsRnd{tag}BetterSig": str(x["selective_better_sig"]),
+                      f"InsRnd{tag}Pairs": str(x["pairs"]), f"InsRnd{tag}Worse": str(x["selective_worse"]), f"InsRnd{tag}WorsePct": f1(x["selective_worse_pct"]), f"InsRnd{tag}WorseSig": str(x["selective_worse_sig"]), f"InsRnd{tag}BetterSig": str(x["selective_better_sig"]),
                       f"InsRnd{tag}DiffMed": f3(x["med_diff"]), f"InsRnd{tag}ShiftSel": f2(x["shift_selective"]), f"InsRnd{tag}ShiftRnd": f2(x["shift_random"])})
         x = r["by_fraction"].get("1.0") or {}; dt = x.get("diff_by_table", {}); nk = x.get("n_train_deleted", {}); na = x.get("n_train_all", {})
         if "nasa" in dt: M["InsRndNasaDiff"] = f3(dt["nasa"])     # mean over the model families of deletion of the records with errors minus random deletion
         if "bike" in dt: M["InsRndBikeDiff"] = f3(dt["bike"])
         if "bike" in nk and "bike" in na: M.update(InsBikeTrainKept=f0(nk["bike"]), InsBikeTrainAll=f0(na["bike"]))
+        if "bike_mlp" in x: M.update(InsBikeMlpDel=f3(x["bike_mlp"]["delete"]), InsBikeMlpRnd=f3(x["bike_mlp"]["random"]))
+        if "soccer_loss" in x: M.update(InsSoccerDelLossLo=f3(x["soccer_loss"]["lo"]), InsSoccerDelLossHi=f3(x["soccer_loss"]["hi"]))
     b = S["2"]
     M.update(InsAmountRho=f2(b["amount_gain"]["rho"]), InsAmountP=f2(b["amount_gain"]["p"]), InsAmountN=str(b["amount_gain"]["n"]))
     if "nasa" in b: M.update(InsNasaP=f1(b["nasa"]["P"]), InsNasaGain=f3(b["nasa"]["gain"]), InsMercP=f1(b["mercedes"]["P"]), InsMercGain=f3(b["mercedes"]["gain"]))
     if "nasa_linear" in b: M.update(InsNasaLinNinety=f3(b["nasa_linear"]["gain90"]), InsNasaLinAll=f3(b["nasa_linear"]["gain100"]), InsNasaLinP=f1(b["nasa_linear"]["P90"]))
     h = b["half"]; M.update(InsHalfN=str(h["n"]), InsHalfTree=f0(h["tree_share"]), InsHalfTreeN=str(h["tree_n"]), InsHalfLinear=f0(h["linear_share"]), InsHalfMLP=f0(h["mlp_share"]))
-    if "interaction" in b: M.update(InsIntTreeAnt=str(b["interaction"]["tree_ant"]), InsIntTreeSig=str(b["interaction"]["tree_sig"]), InsIntSyn=str(b["interaction"]["syn"]))
+    if "interaction" in b:
+        M.update(InsIntTreeAnt=str(b["interaction"]["tree_ant"]), InsIntTreeSig=str(b["interaction"]["tree_sig"]), InsIntSyn=str(b["interaction"]["syn"]))
+        if "flights_linear_inter" in b["interaction"]: M["InsFlightsLinInt"] = f3(b["interaction"]["flights_linear_inter"])
+    if "mercedes_peak" in b:
+        mp = b["mercedes_peak"]; M.update(InsMercPeakModels=str(mp["n_models"]), InsMercPeakLo=f0(mp["lo_pct"]), InsMercPeakHi=f0(mp["hi_pct"]))
+        if mp.get("mlp_drop") is not None: M["InsMercMlpDrop"] = f3(mp["mlp_drop"])
+    if "hospitals_flip" in b:
+        hf = b["hospitals_flip"]; M.update(InsHospKnnGain=f3(hf["pos"]), InsHospGbLoss=f3(hf["neg"]), InsHospDelSwing=f3(hf["swing"]))
     c = S["3"]
     if c: M.update(InsLossPairs=str(c["pairs"]), InsLossSmall=str(c["small"]), InsLossTopShare=f0(c["top3_share"]), InsLossTaskBetter=str(c["task_better"]), InsLossTaskWorse=str(c["task_worse"]),
                    InsLossTaskTie=str(c["task_tie"]), InsLossStaticFull=str(c["static_is_full_repair"]), InsLossCases=str(c["cases"]),
@@ -521,6 +568,7 @@ def macros_from(S):
                  InsWinRunBestLo=str(min(w["run"]["best"].values())), InsWinRunBestHi=str(max(w["run"]["best"].values())))
     e = S["5"]
     if "coverage" in e: M.update(InsCovSeen=f3(e["coverage"]["seen_low"]), InsCovFull=f3(e["coverage"]["full"]), InsCovAll=f3(e["coverage"]["all_low"]))
+    if "coverage_vgg" in e: M.update(InsCovVggSeen=f3(e["coverage_vgg"]["seen_low"]), InsCovVggFull=f3(e["coverage_vgg"]["full"]))
     if e.get("cifar10n_worse", {}).get("delete") is not None: x = e["cifar10n_worse"]; M.update(InsTenNKeep=f3(x["keep"]), InsTenNDel=f3(x["delete"]), InsTenNClean=f3(x["clean"]), InsTenNDelPct=f0(x["deleted_pct"]))
     ls = e.get("label_sets")
     if ls:
@@ -539,6 +587,8 @@ def macros_from(S):
         if small:     # training months with several training sizes before the test year, and those whose largest raw size stays below 2019-07 at its smallest size
             ref = small[min(small, key=int)]; sized = {tm: v["raw"] for tm, v in sz.items() if tm < "2023-02" and len(v.get("raw", {})) >= 2}
             M["InsTaxiSizedN"] = str(len(sized)); M["InsTaxiBelowN"] = str(sum(v[max(v, key=int)] < ref for v in sized.values()))
+        sf = t.get("scale_flip")
+        if sf: M.update(InsTaxiScaleMonths=str(sf["months"]), InsTaxiScalePos=str(sf["pos_at_10k"]), InsTaxiScaleLo=f3(sf["gain_10k_lo"]), InsTaxiScaleHi=f3(sf["gain_10k_hi"]), InsTaxiScaleDrop=f3(-sf["worst_1m"]))
     s = S["7"]
     if "pool_tokens" in s.get("corpus", {}): M.update(InsCorpusPoolTokens=f"{s['corpus']['pool_tokens'] / 1e6:.0f}M", InsCorpusBestShare=f2(-s["corpus"]["c4_min"] / s["corpus"]["budget_drop"]))     # c4_min is in units of 0.01, so the ratio is in percent
     if "corpus" in s: M.update(InsCorpusMinP=f3(s["corpus"]["c4_min_p_better"]), InsCorpusLo=f2(s["corpus"]["c4_min"]), InsCorpusHi=f1(s["corpus"]["c4_max"]), InsCorpusN=str(len(s["corpus"]["filters"])))
@@ -546,16 +596,21 @@ def macros_from(S):
         y = s["synth"]; M.update(InsRecallReal=f3(y["recall"]["real_test"]), InsRecallEDM=f3(y["recall"]["edm"]), InsRecallDDPM=f3(y["recall"]["ddpm"]), InsRecallCIFAKE=f3(y["recall"]["cifake"]),
                                  InsAccReal=f3(y["acc"]["real_test"]), InsAccEDM=f3(y["acc"]["edm"]), InsAccDDPM=f3(y["acc"]["ddpm"]), InsAccCIFAKE=f3(y["acc"]["cifake"]),
                                  InsDensDDPM=f3(y["density"]["ddpm"]), InsDensReal=f3(y["density"]["real_test"]))
+        if "precision" in y: M.update(InsPrecReal=f3(y["precision"]["real_test"]), InsPrecDDPM=f3(y["precision"]["ddpm"]))
+        if "edm_add200k" in y:
+            ea = y["edm_add200k"]; M.update(InsSynthAddID=f3(ea["c10_add"]), InsSynthRealOOD=f3(ea["ood_real"]), InsSynthAddOOD=f3(ea["ood_add"]),
+                                            InsSynthAddGainID=f1(ea["gain_id_pp"]), InsSynthAddGainOOD=f1(ea["gain_ood_pp"]))
     g = S["8"]
     if "detectors" in g:
         z = g["detectors"]; pb = list(z["post_below_sample"].values())
         M.update(InsDetPairs=str(z["pairs"]), InsDetCorBelow=str(z["corrected_below_sample"].get("200")), InsDetPostBelow=str(z["post_below_sample"].get("200")), InsDetPostBelowLo=str(min(pb)), InsDetPostBelowHi=str(max(pb)),
-                 InsDetCovRho=f2(z["rho_cov_sesp"]), InsDetBandN=str(z["band_n"]), InsDetBandCov=f1(z["band_cov"]), InsDetBestSeSp=f"{z['best']['sesp']:.3f}",
+                 InsDetCovRho=f2(z["rho_cov_sesp"]), InsDetCovP=fp(z["p_cov_sesp"]), InsDetBandN=str(z["band_n"]), InsDetBandCov=f1(z["band_cov"]), InsDetBestSeSp=f"{z['best']['sesp']:.3f}",
                  InsDetBestCovFifty=f1(z["best"]["cov50"]), InsDetBestCovTwoHundred=f1(z["best"]["cov200"]), InsDetSmartSeSp=f"{z['d1']['smartfactory']:.3f}", InsDetBikeSeSp=f"{z['d1']['bike']:.3f}")
         M.update(InsDetSmartGap=f"{z['d1']['smartfactory'] - 1:.3f}", InsDetBikeGap=f"{abs(z['d1']['bike'] - 1):.3f}", InsDetBestGap=f"{z['best']['sesp'] - 1:.3f}")     # recall minus false positive rate, which is s_e + s_p - 1
+        if "pooled_cov" in z: M.update(InsDetPoolCovFifty=f1(z["pooled_cov"]["n50"]), InsDetPoolCovEight=f1(z["pooled_cov"]["n800"]))
     if "llm" in g:
         l = g["llm"]; M.update(InsLLMMinChanged=f0(l["min_changed_per100"]), InsLLMAdultErr=f1(l["adult_errors_per100"]), InsLLMAdultChanged=f1(l["adult_changed_per100"]))
-        if "rho_f1_gain" in l: M.update(InsLLMRho=f2(l["rho_f1_gain"]), InsLLMRhoN=str(l["n"]), InsLLMBestF=f2(l["best_f1"]), InsLLMSoilF=f2(l["soil_f1"]), InsLLMSoilGain=f3(l["soil_gain"]))
+        if "rho_f1_gain" in l: M.update(InsLLMRho=f2(l["rho_f1_gain"]), InsLLMRhoP=f2(l["p_f1_gain"]), InsLLMRhoN=str(l["n"]), InsLLMBestF=f2(l["best_f1"]), InsLLMBeersDown=str(l["best_f1_models_down"]), InsLLMSoilF=f2(l["soil_f1"]), InsLLMSoilGain=f3(l["soil_gain"]))
     if "judge" in g:
         M.update(InsJudgeWords=f2(g["judge"]["rho_words"]), InsJudgePPL=f2(g["judge"]["rho_ppl"]), InsJudgeQc=f2(g["judge"]["q75"]), InsJudgeMed=f2(g["judge"]["median"]))
         if g["judge"].get("q99") is not None: M["InsJudgeQnn"] = f2(g["judge"]["q99"])
