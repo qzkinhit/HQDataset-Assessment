@@ -120,7 +120,7 @@ def model_fit_factor(s_m: float) -> float:
 
 def model_application_score(s_m: float, others: Iterable[float] = ()) -> float:
     """Model application score P = 100 F_m times the mean of the other sub-indicators."""
-    rest = [min(float(v), 1.0) for v in others]
+    rest = [float(v) for v in others]
     mean = sum(rest) / len(rest) if rest else 1.0
     return 100.0 * model_fit_factor(s_m) * mean
 

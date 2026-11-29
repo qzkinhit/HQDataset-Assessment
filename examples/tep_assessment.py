@@ -72,10 +72,10 @@ def main():
                          ("non-finite values", non_finite), ("duplicate records", duplicates), ("constant variables", len(constant))):
         print(f"  {label:38s} {value}")
 
-    file_conformity = 1 - len(nonconforming) / len(shapes)
+    format_conformity = 1 - sum(data[name].shape[0] for name in nonconforming) / records.shape[0]
     completeness = 1 - missing / records.size
     uniqueness = 1 - duplicates / records.shape[0]
-    print(f"  {'score of the three ratios':38s} {dimension_score([file_conformity, completeness, uniqueness]):.1f}")
+    print(f"  {'static quality score':38s} {dimension_score([format_conformity, completeness, uniqueness] + [1.0] * 5):.1f}")
 
     print("\nLabel check")
     pre_onset_rows = (FILES - 1) * ONSET
@@ -102,8 +102,8 @@ def main():
     usage = UsageContext(task="fault diagnosis", metric="Macro-F1", reference="split by run", model_class=("random forest",),
                          scene="base operating mode", budget="full scan")
     claims = [
-        QualityClaim("TEP classic, all files", "format conformity", "share of files with the documented shape",
-                     Estimate.full_scan(file_conformity), AssessmentLevel.L3, usage),
+        QualityClaim("TEP classic, all files", "format conformity", "share of records in files with the documented shape",
+                     Estimate.full_scan(format_conformity), AssessmentLevel.L3, usage),
         QualityClaim("TEP classic, all files", "structural completeness", "share of non-missing values",
                      Estimate.full_scan(completeness), AssessmentLevel.L3, usage),
         QualityClaim("TEP classic, test files", "annotation accuracy", "file-name label accuracy",

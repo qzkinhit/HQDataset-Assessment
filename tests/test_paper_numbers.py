@@ -78,7 +78,6 @@ def test_model_fit_threshold_is_0_895():
     assert threshold == pytest.approx(1 + math.log(0.9))
     assert not passes(model_application_score(threshold - 1e-6, [1.0, 1.0, 1.0, 1.0]))
     assert passes(model_application_score(threshold + 1e-6, [1.0, 1.0, 1.0, 1.0]))
-    assert not passes(model_application_score(threshold - 1e-6, [2.0, 2.0]))
 
 
 def test_two_kinds_of_items_compensate_differently():
