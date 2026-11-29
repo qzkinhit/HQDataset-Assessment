@@ -85,7 +85,7 @@ for (d, m), g in M.groupby(level=[0, 1]):
     t = stats.ttest_1samp(i, 0); inter.append(dict(ds=d, model=m, joint=float(joint.mean()), single=float(single.mean()), inter=float(i.mean()), p=float(t.pvalue) if np.isfinite(t.pvalue) else 1.0, n=len(h), active=len(active)))
 I = pd.DataFrame(inter)
 if len(I):
-    I["q"] = fdr_by(I.p); out["interaction_list"] = I.round(5).to_dict("records"); out["interaction"] = dict(n=len(I), sig=int((I.q < .05).sum()), syn=int(((I.q < .05) & (I.inter > 0)).sum()), ant=int(((I.q < .05) & (I.inter < 0)).sum()), med_abs=float(I.inter.abs().median()), max_abs=float(I.inter.abs().max()), top=I.reindex(I.inter.abs().sort_values(ascending=False).index).head(6).round(4).to_dict("records"))
+    I["q"] = fdr_by(I.p); out["interaction_list"] = I.round(5).to_dict("records"); out["interaction"] = dict(n=len(I), sig=int((I.q < .05).sum()), syn=int(((I.q < .05) & (I.inter > 0)).sum()), ant=int(((I.q < .05) & (I.inter < 0)).sum()), med_abs=float(I.inter.abs().median()), max_abs=float(I.inter.abs().max()), top=I.reindex(I.inter.abs().sort_values(ascending=False).index).head(6).round(6).to_dict("records"))
 # same static score, different task score: for each dataset and model, states whose static score is within half a point
 same = []
 for (d, m), g in G.groupby(["ds", "model"]):
@@ -101,5 +101,5 @@ for (d, a, f), g in G.groupby(["ds", "action", "f"]):
 W = pd.DataFrame(W); out["best_model_changes"] = {d: sorted(g.best.unique().tolist()) for d, g in W.groupby("ds")}
 # overall view of keep/repair/delete per dataset and model
 T = G[((G.action == "keep") | ((G.action.isin(["repair_records", "delete_records"])) & (G.f == 1.0)))].pivot_table(index=["ds", "model"], columns="action", values="score")
-out["table"] = {f"{d}|{m}": {k: round(float(v), 3) for k, v in row.items() if np.isfinite(v)} for (d, m), row in T.iterrows()}
+out["table"] = {f"{d}|{m}": {k: round(float(v), 6) for k, v in row.items() if np.isfinite(v)} for (d, m), row in T.iterrows()}
 json.dump(out, sys.stdout, indent=0, default=float)

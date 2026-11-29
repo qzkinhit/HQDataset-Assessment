@@ -1,6 +1,6 @@
 # Assessment of high-quality datasets
 
-This repository holds the code, the data and the results of the paper *Task-oriented assessment of multimodal high-quality datasets* (in Chinese). The paper organizes data quality standards and assessment methods by five assessment levels, counts the levels of the requirement items in ten assessment documents, and assesses 54 public datasets. The repository also holds the method package `hqd_assess` with its tests, and documents that the paper leaves out, namely a six-stage assessment procedure with its algorithms, the descriptions of all datasets and parameters, and comparisons of tools, standards and published results.
+This repository holds the code, the data and the results of the paper *Task-oriented assessment of multimodal high-quality datasets*. The paper organizes data quality standards and assessment methods by five assessment levels, counts the levels of the requirement items in ten assessment documents, and assesses 54 public datasets. The repository also holds the method package `hqd_assess` with its tests, and documents that the paper leaves out, namely a six-stage assessment procedure with its algorithms, the descriptions of all datasets and parameters, and comparisons of tools, standards and published results.
 
 The Chinese version is [README_zh.md](README_zh.md).
 
@@ -8,7 +8,7 @@ The Chinese version is [README_zh.md](README_zh.md).
 
 | Item | Scale |
 |---|---|
-| Literature | 22 search queries on Semantic Scholar from 2010 to November 2026, 52213 hits, 21835 papers after screening by citations and removing duplicates, 143 references in the paper |
+| Literature | 22 search queries on Semantic Scholar from 2010 to November 2026, 52213 hits, 21835 papers after screening by citations and removing duplicates, 190 references in the paper |
 | Standards and policies | National standards, drafts for comment, technical documents of TC609, ISO/IEC 5259, ISO 8000, the EU AI Act and the NIST AI RMF, read in full where a public text exists |
 | Datasets | 54 datasets in 11 groups, about $3.39\times 10^8$ records |
 | Downloads | About 17 GiB from 146 files of the official sources, fetched by `scripts/download_data.sh`, besides the files in `data/` |
@@ -281,7 +281,7 @@ Figures 1 to 3 and the tables that summarize standards and methods are typeset w
 
 | Item of the paper | Result file | Script | Commands |
 |---|---|---|---|
-| Figure 1, static checks and task scores of TEP | `results/case_tep.json`, `results/tep_traces.json` | `case_tep/run_case.py`, `case_tep/make_traces.py` | `Classic TEP` |
+| Figure 1, static checks, blind spots and verdict flip on TEP | `results/case_tep.json`, `results/tep_traces.json` | `case_tep/run_case.py`, `case_tep/make_traces.py` | `Classic TEP` |
 | Figure 2, evolution of the field | | | Works cited in the paper |
 | Figure 3, basic concepts and assessment levels | `docs/framework.md` | `hqd_assess/claim.py`, `hqd_assess/scoring.py` | Drawn from the definitions |
 | Figure 4(a), choice of a version | `results/results_decision.jsonl`, `results/results_decision_fine.jsonl` | `study/run_decision.py`, `study/run_decision_fine.py`, `figures/plot_results.py` | `Tables and version choice`, `Numbers, tables and figures` |
@@ -323,10 +323,10 @@ The code, documents and result records are under the MIT license in `LICENSE`. D
 ```bibtex
 @article{hqd_assessment,
   title   = {Task-oriented assessment of multimodal high-quality datasets},
-  author  = {Zekai Qian and Xiaoou Ding and Hongzhi Wang and Chen Wang},
-  journal = {Scientia Sinica Informationis},
+  author  = {Zekai Qian and Xiaoou Ding and Muyun Zhou and Hongzhi Wang and Chen Wang},
+  journal = {Science China Information Sciences},
   year    = {2026},
-  note    = {In Chinese, submitted}
+  note    = {Submitted}
 }
 ```
 

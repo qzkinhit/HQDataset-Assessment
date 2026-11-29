@@ -1,22 +1,6 @@
 #!/usr/bin/env python3
-"""Statistics behind the cross-experiment findings of the survey. The script reads only the result files and the table data, trains nothing and
-draws no random numbers, so every run gives the same output. It writes results/insights_summary.json, and macros(results_dir) returns the values
-that the text may cite as {macro name: formatted string}, for make_numbers.py.
+"""Compute cross-experiment summary statistics and LaTeX macro values from stored results.
 Usage: insights.py [RESULTS_DIR]
-
-Sections, in the order of the findings:
-  1  static score against task score along the repair path and along the deletion path, the two fully clean versions, and the population
-     represented by the records that survive deletion; with results_random_delete.jsonl also deletion of the records with errors against
-     deletion of the same number of random records
-  2  amount of error against the gain of repair, size of the errors, share of the gain reached at half repair by model family
-  3  concentration of the loss of the static rule over the table and model pairs
-  4  independent runs against records, split gap at 500 runs, window length under the two splits
-  5  dataset-level defects against record-level errors, seen subclasses under low coverage, deletion on image labels
-  6  training period of the taxi model and the two rises of the rule violation rate
-  7  corpus filters against random sampling, recall of the synthetic images
-  8  detector corrections, language-model repair and the language-model judge
-  main  the rows of the main table as big_tables.py prints them: versions against the raw data, the task test against the static rule, the
-        gaps of the evaluation-practice rows by kind of defect
 """
 import collections, json, os, sys
 import numpy as np, pandas as pd
@@ -27,10 +11,9 @@ sys.path[:0] = [HERE, os.path.join(REPO, "study")]
 TREES, MODELS = ("rf", "gb"), ("linear", "rf", "gb", "knn", "mlp")
 SIG = 0.05
 SUMMARY_FILE = "insights_summary.json"
-SUMMARY_VERSION = 5     # raised whenever compute() adds fields, so that macros() recomputes an older stored summary
+SUMMARY_VERSION = 5
 
 
-# ---------------------------------------------------------------- reading
 def _jsonl(R, fn):
     p = os.path.join(R, fn); out = []
     if os.path.exists(p):
@@ -111,7 +94,6 @@ def population_shift(D, keep):
     return ls, fs, max(ls, fs)
 
 
-# ---------------------------------------------------------------- 1. repair and deletion
 def sec1(R, D, TD):
     out = {}
     G = D.groupby(["ds", "model", "action", "f"]).agg(score=("score", "mean"), P=("P", "mean"), n=("n_train", "mean"), n0=("n0", "mean")).reset_index()
@@ -202,7 +184,6 @@ def sec1_random(R, D, C):
     out["by_fraction"] = res; return out
 
 
-# ---------------------------------------------------------------- 2. amount and effect of errors
 def sec2(R, D, G, TD):
     out = {}; T = load_tables_summary(R)
     def get(a, f): return G[(G.action == a) & (G.f == f)].set_index(["ds", "model"])
@@ -252,10 +233,8 @@ def sec2(R, D, G, TD):
 def load_tables_summary(R): return _load(R, "tables_summary.json")
 
 
-# ---------------------------------------------------------------- 3. loss of the static rule
 def decision_gain(R, n_top=1600):
-    """Gain of the task test over the static rule on the classification tables, in points, by validation size and by model, replayed as
-    summaries.py and Figure 4(a) do: a table with fewer validation records than n uses all it has."""
+    """Gain of the task test over the static rule on classification tables by validation size."""
     rows = [r for r in _jsonl(R, "results_decision_fine.jsonl") if "test" in r] or [r for r in _jsonl(R, "results_decision.jsonl") if "test" in r]
     if not rows: return None
     G = collections.defaultdict(dict)
@@ -296,7 +275,6 @@ def sec3(R):
                 same_static={k: T["same_static"][k] for k in ("n", "ge05")} if T and "same_static" in T else None, decision=decision_gain(R))
 
 
-# ---------------------------------------------------------------- 4. runs and records
 def sec4(R):
     out = {}; Q = _load(R, "results_rieth.json")
     if Q:
@@ -318,7 +296,6 @@ def sec4(R):
     return out
 
 
-# ---------------------------------------------------------------- 5. dataset-level defects
 def sec5(R):
     out = {}; V = list({r["id"]: r for r in _jsonl(R, "results_vision.jsonl")}.values())
     c1 = [r for r in V if r.get("coverage") == 1 and r["arch"] == "resnet18"]; c5 = [r for r in V if r.get("coverage") == 5 and r["arch"] == "resnet18"]
@@ -353,7 +330,6 @@ def sec5(R):
     return out
 
 
-# ---------------------------------------------------------------- 6. taxi
 def sec6(R):
     X = _load(R, "results_taxi.json")
     if not X: return None
@@ -396,7 +372,6 @@ def sec6(R):
     return out
 
 
-# ---------------------------------------------------------------- 7. corpus filters and synthetic images
 def sec7(R):
     out = {}; Co = [r for r in _jsonl(R, "results_corpus.jsonl") if "error" not in r]
     if Co:
@@ -431,7 +406,6 @@ def sec7(R):
     return out
 
 
-# ---------------------------------------------------------------- 8. measuring tools
 def sec8(R):
     out = {}; Dt = [r for r in _jsonl(R, "results_detectors.jsonl") if r.get("unit") == "record" and 0.01 < r.get("true_rate", 0) < 0.99]
     if Dt:
@@ -445,8 +419,9 @@ def sec8(R):
         c200 = X[(X.method == "corrected") & (X.n == 200)].set_index(["ds", "detector"]).coverage; top = z.J.idxmax()
         out_["best"] = dict(ds=top[0], detector=top[1], sesp=float(z.J.max()), cov50=float(100 * z["cov"][top]), cov200=float(100 * c200[top]))
         out_["d1"] = {ds: float(J[(ds, "D1")]) for ds in ("smartfactory", "bike") if (ds, "D1") in J.index}
-        pl50 = X[(X.method == "pooled") & (X.n == 50)].coverage; pl800 = X[(X.method == "pooled") & (X.n == 800)].coverage
-        if len(pl50) and len(pl800): out_["pooled_cov"] = dict(n50=float(100 * pl50.mean()), n800=float(100 * pl800.mean()))
+        pl = X[X.method == "pooled"].set_index(["ds", "detector"]); pl50 = pl[pl.n == 50].coverage.dropna(); pl800 = pl[pl.n == 800].coverage.dropna()
+        both = pl50.index.intersection(pl800.index)     # pairs with pooled results at both sizes
+        if len(both): out_["pooled_cov"] = dict(n50=float(100 * pl50[both].mean()), n800=float(100 * pl800[both].mean()), pairs=len(both))
         out["detectors"] = out_
     Lc = _load(R, "results_llm_cells.json"); Lt = [r for r in _jsonl(R, "results_llm_tables.jsonl") if "error" not in r and "test" in r]; Df = [r for r in _jsonl(R, "results_decision_fine.jsonl") if "test" in r]
     if Lc:
@@ -466,8 +441,7 @@ def sec8(R):
     return out
 
 
-# ---------------------------------------------------------------- main table
-SHIFT_SKIP = ("tep", "tepl")     # the two TEP rows of the evaluation-protocol group are a protocol of independent runs, the other rows a shift of coverage or distribution
+SHIFT_SKIP = ("tep", "tepl")
 
 
 def sec_main(R):
@@ -483,7 +457,7 @@ def sec_main(R):
     out["versions"] = dict(n=len(V), static_below_raw=len(below), static_below_raw_rows=below, task_loss_n=len(loss), task_gain_n=len(gain), task_tie_n=len(tt) - len(loss) - len(gain),
                            task_loss_max=-min(loss)[0] if loss else 0.0, task_loss_max_ds=min(loss)[1] if loss else None, task_gain_max=max(gain)[0] if gain else 0.0, task_gain_max_ds=max(gain)[1] if gain else None)
     P = [r for r in rows if not r["versions"] and r["gap"] is not None]
-    def gap(r): return round(abs(r["gap"]), 3)
+    def gap(r): return abs(r["gap"])     # unrounded, the ratio of medians is formatted once at the end
     shift = [gap(r) for r in P if gname[r["group"]].startswith("Evaluation protocol") and r["d"]["key"] not in SHIFT_SKIP]
     record = [gap(r) for r in P if gname[r["group"]].startswith(("Data leakage", "Test-set labels")) and not r["low"]]     # the loss row is a difference of per-token losses, not of accuracies
     stat = [r["static"] for r in rows if not r["versions"] and not gname[r["group"]].startswith("Detector") and r["static"] is not None]
@@ -492,7 +466,6 @@ def sec_main(R):
     return out
 
 
-# ---------------------------------------------------------------- driver
 def compute(R):
     D = table_runs(R); TD = _tables(R)
     s1, G, C = sec1(R, D, TD)
@@ -518,7 +491,7 @@ def macros_from(S):
              InsFullN=str(a["full"]["n"]), InsFullGapMed=f3(a["full"]["med_abs_gap"]), InsFullGapOver=str(a["full"]["over05"]),
              InsShiftRho=f2(a["shift"]["rho"]), InsShiftP=fp(a["shift"]["p"]), InsShiftN=str(a["shift"]["n"]), InsShiftDelRho=f2(a["shift"]["rho_deleted"]), InsShiftDelP=fp(a["shift"]["p_deleted"]))
     if "bike" in a: M.update(InsBikeKept=str(a["bike"]["kept"]), InsBikeWorkKept=f1(a["bike"]["workday_kept"]), InsBikeWorkAll=f1(a["bike"]["workday_all"]))
-    if "soccer" in a: M.update(InsSoccerClasses=str(a["soccer"]["classes"]), InsSoccerLowA=f1(a["soccer"]["lowest"][0]), InsSoccerLowB=f1(a["soccer"]["lowest"][1]))
+    if "soccer" in a: M.update(InsSoccerClasses=str(a["soccer"]["classes"]), InsSoccerLowA=f2(a["soccer"]["lowest"][0]), InsSoccerLowB=f2(a["soccer"]["lowest"][1]))
     if "titanic" in a: M.update(InsTitanicDrop=f1(a["titanic"]["drop_pp"]), InsTitanicRecords=str(a["titanic"]["records"]), InsTitanicRemoved=str(a["titanic"]["removed"]))
     r = S.get("1_random")
     if r:
@@ -623,7 +596,6 @@ def macros_from(S):
         if p["shift_n"]: M.update(InsShiftRowsLo=f3(p["shift_min"]), InsShiftRowsHi=f3(p["shift_max"]), InsShiftRowsMed=f3(p["shift_med"]), InsShiftRowsN=str(p["shift_n"]))
         if p["record_n"]: M["InsRecGapMed"] = f3(p["record_med"])
         if p["static_min"] is not None: M["InsLowStaticMin"] = f1(p["static_min"])
-    # ---- comparisons the text reports where the figures already show the numbers, from the unrounded values
     def put(k, num, den=1.0, fmt=f1, scale=1.0):
         if num is not None and den: M[k] = fmt(scale * num / den)
     if "nasa" in b: put("InsNasaMercScoreGap", b["nasa"]["P"] - b["mercedes"]["P"]); put("InsNasaMercGainRatio", b["nasa"]["gain"], b["mercedes"]["gain"], f0)

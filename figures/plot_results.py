@@ -111,7 +111,7 @@ def short_y(ax, n=4):
 def zoom(ax, ys, pad=.08):
     v = [y for y in np.ravel(np.array(ys, dtype=float)) if np.isfinite(y)]
     if v: a, b = min(v), max(v); d = (b - a) or 1; ax.set_ylim(a - pad * d, b + pad * d)
-# ======== figure A: quality and utility on tables, protocols and label noise
+
 T, C, Q = load("tables_summary.json"), load("case_tep.json"), load("results_rieth.json"); V = jsonl("results_vision.jsonl", "results_vision_fine.jsonl"); science = {}
 PH_B = PH; PH = PH_B; H = 6.21; fig = plt.figure(figsize=(W, H), facecolor="white"); ty, th = 4.90, 0.94; y2, y3 = 2.68, .46
 EX = .10; a = box(fig, .34, ty - EX, 1.56, th + EX); b = box(fig, 1.96, ty - EX, 1.56, th + EX); c = box(fig, 3.86, ty - EX, 1.22, th + EX); d = box(fig, 5.40, ty - EX, 1.40, th + EX)
@@ -312,7 +312,7 @@ l_.set_xlim(1.06, .04); l_.set_xticks([1, .8, .6, .4, .2]); l_.set_xticklabels([
 key_over(fig, l_, [hl(BLUE, "o", "Seen"), hl(RED, "*", "Unseen", ms=5.0), hl(DARK, "D", "All", ms=3.0), hl(GREEN, "s", "Random")], cols=2, size=6.4, dx=-.02)
 titles(fig, [j_, i_, k_, l_], ["(i) Independent runs", "(j) Error-rate estimates", "(k) Real label noise", "(l) Coverage, scale"]); label_room(fig)
 snug(fig); crops(fig, {"row1": (ty - EX, H, "res_ops", dict(a="a", b="b", c="c", d="d")), "e": (0, y2, "res_protocol_d", "d"), "f": (1, y2, "res_version_b", "b"), "g": (2, y2, "res_version_c", "c"), "h": (3, y2, "res_protocol_a", "a"), "i": (0, y3, "res_protocol_b", "b"), "j": (1, y3, "res_protocol_c", "c"), "k": (2, y3, "res_version_d", "d"), "l": (3, y3, "res_time_a", "a")}); print("A", save(fig, f"{OUT}/results_a")); json.dump(science, open(f"{OUT}/figure_data_a.json", "w"), indent=0, default=float)
-# ======== figure B: choosing a version and large real data
+
 fine = jsonl("results_decision_fine.jsonl"); D = jsonl("results_decision.jsonl"); D = fine if len(fine) >= len(D) else D
 X, X2, X3, CO = load("results_taxi.json"), load("results_taxi_100k.json"), load("results_taxi_sizes.json"), jsonl("results_corpus.jsonl"); sci2 = {}
 def taxi_key(r): return (r["train_month"], r["arm"], r.get("requested_size", r.get("size")), r["seed"])
@@ -358,7 +358,6 @@ for ax, grp, lab in ((a, CLS, "cls"),):
     RDASH = (0, (1.5, 1.0))     # short dashes, so that the 1-em legend key shows two of them
     ax.plot(SZ_, yr, color=DARK, lw=1.6, ls=RDASH, zorder=4); ax.plot(SZ_, ym, color=ORANGE, lw=1.2, ls=RDASH, zorder=3)
     key_over(fig, ax, [hl(col, mk, n, ms=3.0) for _, n, col, mk in MODS] + [hl(DARK, None, "Mean", lw=1.8), hl(DARK, None, "Reg. mean", lw=1.6, ls=RDASH)], size=5.4)
-# (c) taxi, rule violations per month, every rule
 keys = sorted(X["months"]); idx = {k: i for i, k in enumerate(keys)}; xm = [2019 + i / 12 for i in range(len(keys))]; RU = [("r_location", "Location", BLUE), ("r_passengers", "Passengers", ORANGE), ("r_ratecode", "Rate code", GREEN), ("r_distance", "Distance", PURPLE), ("r_duration", "Duration", TEAL), ("r_fare", "Fare", BROWN), ("r_speed", "Speed", PINK), ("any_rule", "Any rule", RED)]; sci2["rules"] = {}
 # (b) taxi, mean R2 on two fixed later test periods against the training month, raw records, mean over seeds. A training month enters a period only when it precedes every test month of the period
 SZB = collections.Counter(r.get("requested_size", r.get("size")) for r in X["runs"]).most_common(1)[0][0]; XB_ = [r for r in X["runs"] if r["arm"] == "raw" and r.get("requested_size", r.get("size")) == SZB]     # one training size, every training month that has runs
@@ -446,7 +445,7 @@ def versus(ax, axis, name):
     ax.axhline(0, color=GRAY, lw=1.1, ls=":", zorder=1); ax.set_xscale("log"); ax.minorticks_off(); ylab(ax, GAP); frame(ax); zoom(ax, ally); short_y(ax)
 NK = [hl(col, mk, n, ms=3.0) for _, n, col, mk in LN] + [hl(DARK, None, "C4", lw=1.3), hl(DARK, None, "Wiki", lw=1.0, ls=DASH), hl(GRAY, None, "Random", lw=1.1, ls=":")]
 versus(h, "size", "corpus_size"); h.set_xticks([3, 10, 30, 100]); h.set_xticklabels(["3M", "10M", "30M", "100M"]); h.set_xlabel("Model parameters", labelpad=1.5); BL = lambda: Line2D([], [], color="none", label=" ")
-key_over(fig, h, [NK[0], NK[1], NK[3], NK[2], NK[4], NK[5], NK[6], BL(), BL()], size=5.6, max_lines=3)     # columns of long, short and shortest names     # columns of long, short and shortest names, so that the three lines are compact
+key_over(fig, h, [NK[0], NK[1], NK[3], NK[2], NK[4], NK[5], NK[6], BL(), BL()], size=5.6, max_lines=3)
 titles(fig, [a, d, e, f], ["(a) Choice of version", "(b) R\u00b2 by train month", "(c) Violations and R\u00b2", "(d) Training size"])
 # third row
 # (k) published synthetic images, share of synthetic images in the training set, replacing real images or added to them, each run against the real-only run of the same seed

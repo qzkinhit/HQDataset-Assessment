@@ -170,10 +170,9 @@ def weighted_item_floor(weight: float, line: float = PASS_LINE) -> float:
 
 
 def model_fit_threshold(line: float = PASS_LINE) -> float:
-    """Value of s_m under which the model application dimension fails for any other items.
+    """Value of s_m under which the model application dimension fails when the other items are at 1.
 
-    The value is 1 + ln 0.9, about 0.895, because the mean of the other items is at
-    most one.
+    The value is 1 + ln 0.9, about 0.895.
     """
     return 1.0 + math.log(line / 100.0)
 

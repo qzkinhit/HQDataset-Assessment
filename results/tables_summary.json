@@ -1078,9 +1078,9 @@
 {
 "ds": "flights",
 "model": "linear",
-"joint": 0.2145,
-"single": -0.004,
-"inter": 0.2186,
+"joint": 0.214507,
+"single": -0.004046,
+"inter": 0.218552,
 "p": 0.0,
 "n": 20,
 "active": 3,
@@ -1089,9 +1089,9 @@
 {
 "ds": "soilmoisture",
 "model": "knn",
-"joint": 0.3174,
-"single": 0.1593,
-"inter": 0.1582,
+"joint": 0.317427,
+"single": 0.159263,
+"inter": 0.158164,
 "p": 0.0,
 "n": 20,
 "active": 3,
@@ -1100,20 +1100,20 @@
 {
 "ds": "mercedes",
 "model": "mlp",
-"joint": -0.1775,
-"single": -0.0479,
-"inter": -0.1296,
-"p": 0.0,
+"joint": -0.17754,
+"single": -0.047902,
+"inter": -0.129638,
+"p": 4e-06,
 "n": 20,
 "active": 3,
-"q": 0.0001
+"q": 5.1e-05
 },
 {
 "ds": "soilmoisture",
 "model": "mlp",
-"joint": 0.3357,
-"single": 0.2326,
-"inter": 0.1031,
+"joint": 0.335688,
+"single": 0.23263,
+"inter": 0.103057,
 "p": 0.0,
 "n": 20,
 "active": 3,
@@ -1122,9 +1122,9 @@
 {
 "ds": "soilmoisture",
 "model": "linear",
-"joint": 0.2532,
-"single": 0.1717,
-"inter": 0.0814,
+"joint": 0.253175,
+"single": 0.171742,
+"inter": 0.081433,
 "p": 0.0,
 "n": 20,
 "active": 3,
@@ -1133,13 +1133,13 @@
 {
 "ds": "flights",
 "model": "rf",
-"joint": 0.0442,
-"single": 0.075,
-"inter": -0.0308,
-"p": 0.0001,
+"joint": 0.044226,
+"single": 0.07505,
+"inter": -0.030824,
+"p": 0.000101,
 "n": 20,
 "active": 3,
-"q": 0.0012
+"q": 0.001198
 }
 ]
 },
@@ -1201,264 +1201,264 @@
 },
 "table": {
 "adult|gb": {
-"delete_records": 0.817,
-"keep": 0.817,
-"repair_records": 0.815
+"delete_records": 0.816549,
+"keep": 0.817193,
+"repair_records": 0.815023
 },
 "adult|knn": {
-"delete_records": 0.774,
-"keep": 0.775,
-"repair_records": 0.773
+"delete_records": 0.773948,
+"keep": 0.774768,
+"repair_records": 0.773187
 },
 "adult|linear": {
-"delete_records": 0.785,
-"keep": 0.786,
-"repair_records": 0.783
+"delete_records": 0.784601,
+"keep": 0.785949,
+"repair_records": 0.783126
 },
 "adult|mlp": {
-"delete_records": 0.79,
-"keep": 0.791,
-"repair_records": 0.79
+"delete_records": 0.789804,
+"keep": 0.79066,
+"repair_records": 0.789602
 },
 "adult|rf": {
-"delete_records": 0.79,
-"keep": 0.789,
-"repair_records": 0.789
+"delete_records": 0.789963,
+"keep": 0.788552,
+"repair_records": 0.788916
 },
 "beers|gb": {
-"keep": 0.089,
-"repair_records": 0.104
+"keep": 0.089135,
+"repair_records": 0.104445
 },
 "beers|knn": {
-"keep": 0.035,
-"repair_records": 0.035
+"keep": 0.035377,
+"repair_records": 0.035392
 },
 "beers|linear": {
-"keep": 0.042,
-"repair_records": 0.043
+"keep": 0.041783,
+"repair_records": 0.043025
 },
 "beers|mlp": {
-"keep": 0.049,
-"repair_records": 0.049
+"keep": 0.049121,
+"repair_records": 0.048757
 },
 "beers|rf": {
-"keep": 0.11,
-"repair_records": 0.131
+"keep": 0.11024,
+"repair_records": 0.130928
 },
 "bike|gb": {
-"delete_records": 0.494,
-"keep": 0.876,
-"repair_records": 0.948
+"delete_records": 0.494354,
+"keep": 0.87647,
+"repair_records": 0.947804
 },
 "bike|knn": {
-"delete_records": 0.24,
-"keep": 0.505,
-"repair_records": 0.601
+"delete_records": 0.239805,
+"keep": 0.505203,
+"repair_records": 0.600579
 },
 "bike|linear": {
-"delete_records": 0.027,
-"keep": 0.341,
-"repair_records": 0.388
+"delete_records": 0.02724,
+"keep": 0.340749,
+"repair_records": 0.387921
 },
 "bike|mlp": {
-"delete_records": -1.509,
-"keep": 0.755,
-"repair_records": 0.886
+"delete_records": -1.508606,
+"keep": 0.754925,
+"repair_records": 0.885717
 },
 "bike|rf": {
-"delete_records": 0.441,
-"keep": 0.846,
-"repair_records": 0.944
+"delete_records": 0.440966,
+"keep": 0.845879,
+"repair_records": 0.9438
 },
 "breast_cancer|gb": {
-"delete_records": 0.956,
-"keep": 0.962,
-"repair_records": 0.956
+"delete_records": 0.95607,
+"keep": 0.96167,
+"repair_records": 0.956364
 },
 "breast_cancer|knn": {
-"delete_records": 0.951,
-"keep": 0.951,
-"repair_records": 0.962
+"delete_records": 0.951082,
+"keep": 0.950723,
+"repair_records": 0.961703
 },
 "breast_cancer|linear": {
-"delete_records": 0.957,
-"keep": 0.944,
-"repair_records": 0.96
+"delete_records": 0.956809,
+"keep": 0.944154,
+"repair_records": 0.960436
 },
 "breast_cancer|mlp": {
-"delete_records": 0.962,
-"keep": 0.946,
-"repair_records": 0.964
+"delete_records": 0.962453,
+"keep": 0.94611,
+"repair_records": 0.964307
 },
 "breast_cancer|rf": {
-"delete_records": 0.957,
-"keep": 0.966,
-"repair_records": 0.961
+"delete_records": 0.957123,
+"keep": 0.966278,
+"repair_records": 0.961372
 },
 "flights|gb": {
-"delete_records": 0.88,
-"keep": 0.994,
+"delete_records": 0.879758,
+"keep": 0.994005,
 "repair_records": 1.0
 },
 "flights|knn": {
-"delete_records": 0.482,
-"keep": 0.544,
-"repair_records": 0.435
+"delete_records": 0.48168,
+"keep": 0.544134,
+"repair_records": 0.435467
 },
 "flights|linear": {
-"delete_records": 0.408,
-"keep": 0.362,
-"repair_records": 0.576
+"delete_records": 0.40772,
+"keep": 0.361984,
+"repair_records": 0.57649
 },
 "flights|mlp": {
-"delete_records": 0.318,
-"keep": 0.365,
-"repair_records": 0.397
+"delete_records": 0.318177,
+"keep": 0.364792,
+"repair_records": 0.396665
 },
 "flights|rf": {
-"delete_records": 0.853,
-"keep": 0.954,
-"repair_records": 0.999
+"delete_records": 0.853032,
+"keep": 0.954299,
+"repair_records": 0.998525
 },
 "hospitals|gb": {
-"delete_records": 0.401,
-"keep": 0.98,
-"repair_records": 0.984
+"delete_records": 0.400923,
+"keep": 0.980419,
+"repair_records": 0.9838
 },
 "hospitals|knn": {
-"delete_records": 0.683,
-"keep": 0.196,
-"repair_records": 0.199
+"delete_records": 0.683462,
+"keep": 0.196462,
+"repair_records": 0.199217
 },
 "hospitals|linear": {
-"delete_records": 0.884,
-"keep": 0.962,
-"repair_records": 0.967
+"delete_records": 0.883858,
+"keep": 0.961514,
+"repair_records": 0.966967
 },
 "hospitals|mlp": {
-"delete_records": 0.89,
-"keep": 0.987,
-"repair_records": 0.99
+"delete_records": 0.890107,
+"keep": 0.987234,
+"repair_records": 0.989962
 },
 "hospitals|rf": {
-"delete_records": 0.892,
-"keep": 0.957,
-"repair_records": 0.945
+"delete_records": 0.892161,
+"keep": 0.95665,
+"repair_records": 0.944514
 },
 "mercedes|gb": {
-"keep": 0.468,
-"repair_records": 0.54
+"keep": 0.467516,
+"repair_records": 0.540292
 },
 "mercedes|knn": {
-"keep": 0.271,
-"repair_records": 0.407
+"keep": 0.271384,
+"repair_records": 0.406579
 },
 "mercedes|linear": {
-"keep": 0.55,
-"repair_records": 0.525
+"keep": 0.550462,
+"repair_records": 0.525159
 },
 "mercedes|mlp": {
-"keep": 0.421,
-"repair_records": 0.243
+"keep": 0.421015,
+"repair_records": 0.243475
 },
 "mercedes|rf": {
-"keep": 0.486,
-"repair_records": 0.505
+"keep": 0.485565,
+"repair_records": 0.505116
 },
 "nasa|gb": {
-"delete_records": 0.879,
-"keep": 0.874,
-"repair_records": 0.923
+"delete_records": 0.879365,
+"keep": 0.874494,
+"repair_records": 0.922632
 },
 "nasa|knn": {
-"delete_records": 0.632,
-"keep": 0.223,
-"repair_records": 0.681
+"delete_records": 0.632337,
+"keep": 0.223135,
+"repair_records": 0.681162
 },
 "nasa|linear": {
-"delete_records": 0.512,
-"keep": -0.002,
-"repair_records": 0.514
+"delete_records": 0.512321,
+"keep": -0.002418,
+"repair_records": 0.513909
 },
 "nasa|mlp": {
-"delete_records": 0.733,
-"keep": -0.003,
-"repair_records": 0.788
+"delete_records": 0.73256,
+"keep": -0.002787,
+"repair_records": 0.787953
 },
 "nasa|rf": {
-"delete_records": 0.869,
-"keep": 0.629,
-"repair_records": 0.924
+"delete_records": 0.868634,
+"keep": 0.628803,
+"repair_records": 0.923949
 },
 "smartfactory|gb": {
-"delete_records": 0.797,
-"keep": 0.801,
-"repair_records": 0.806
+"delete_records": 0.796687,
+"keep": 0.800859,
+"repair_records": 0.806352
 },
 "smartfactory|knn": {
-"delete_records": 0.612,
-"keep": 0.63,
-"repair_records": 0.642
+"delete_records": 0.612225,
+"keep": 0.630495,
+"repair_records": 0.64212
 },
 "smartfactory|linear": {
-"delete_records": 0.454,
-"keep": 0.441,
-"repair_records": 0.458
+"delete_records": 0.454479,
+"keep": 0.440891,
+"repair_records": 0.45839
 },
 "smartfactory|mlp": {
-"delete_records": 0.514,
-"keep": 0.511,
-"repair_records": 0.536
+"delete_records": 0.513508,
+"keep": 0.510666,
+"repair_records": 0.535539
 },
 "smartfactory|rf": {
-"delete_records": 0.937,
-"keep": 0.962,
-"repair_records": 0.967
+"delete_records": 0.936849,
+"keep": 0.961813,
+"repair_records": 0.967152
 },
 "soccer_full|gb": {
-"delete_records": 0.905,
-"keep": 0.996,
+"delete_records": 0.905321,
+"keep": 0.996124,
 "repair_records": 1.0
 },
 "soccer_full|knn": {
-"delete_records": 0.856,
-"keep": 0.987,
+"delete_records": 0.856102,
+"keep": 0.986781,
 "repair_records": 1.0
 },
 "soccer_full|linear": {
-"delete_records": 0.892,
-"keep": 0.964,
+"delete_records": 0.892304,
+"keep": 0.963904,
 "repair_records": 1.0
 },
 "soccer_full|mlp": {
-"delete_records": 0.898,
-"keep": 0.968,
+"delete_records": 0.898403,
+"keep": 0.967791,
 "repair_records": 1.0
 },
 "soccer_full|rf": {
-"delete_records": 0.914,
-"keep": 0.983,
+"delete_records": 0.914254,
+"keep": 0.983212,
 "repair_records": 1.0
 },
 "soilmoisture|gb": {
-"keep": 0.927,
-"repair_records": 0.977
+"keep": 0.926863,
+"repair_records": 0.977177
 },
 "soilmoisture|knn": {
-"keep": 0.619,
-"repair_records": 0.937
+"keep": 0.619366,
+"repair_records": 0.936793
 },
 "soilmoisture|linear": {
-"keep": 0.642,
-"repair_records": 0.896
+"keep": 0.642477,
+"repair_records": 0.895652
 },
 "soilmoisture|mlp": {
-"keep": 0.594,
-"repair_records": 0.93
+"keep": 0.594419,
+"repair_records": 0.930107
 },
 "soilmoisture|rf": {
-"keep": 0.929,
-"repair_records": 0.971
+"keep": 0.92901,
+"repair_records": 0.971243
 }
 }
 }

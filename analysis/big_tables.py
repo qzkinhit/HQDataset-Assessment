@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
-"""The dataset table and the main table of the survey, generated line by line from the result files.
-Run as a script with the results directory as argument to print the red cells and the win counts per group."""
+"""Generate the dataset summary table and main results table from stored result files."""
 import json, os, statistics as st
 from datasets import DOC_NAME, GROUPS, STRATEGIES, all_datasets
 TBD = r"\tbd{.}"
-BARL = "l@{\\hspace{2pt}}|@{\\hspace{2pt}}"     # the end of a left panel
+BARL = "l@{\\hspace{2pt}}|@{\\hspace{2pt}}"
 def mean(x):
     x = [v for v in x if v is not None]; return st.mean(x) if x else None
 def _f(v, d=3): return TBD if v is None else (f"{v:.{d}f}" if d else f"{v:.0f}")
 def _signed(v):
-    """a difference, with a real minus sign and no negative zero"""
     if v is None: return TBD
     s = f"{abs(v):.3f}"; return s if v >= 0 or float(s) == 0 else f"$-${s}"
 def _load(R, fn): return json.load(open(f"{R}/{fn}")) if os.path.exists(f"{R}/{fn}") else None
@@ -23,19 +21,18 @@ def _jsonl(R, fn):
             except Exception: pass
     return out
 def _wilds(R):
-    """the WILDS runs, by id, whichever file of the servers they arrived in"""
     return list({r["id"]: r for fn in ("results_camelyon.jsonl", "results_wilds.jsonl") for r in _jsonl(R, fn)}.values())
 def _label_errors(R):
     L = _load(R, "label_errors.json") or {}
-    for k, v in (_load(R, "results_audioset_labels.json") or {}).items(): L.setdefault(k, {}).update(v)     # AudioSet is multi-label and has its own script
+    for k, v in (_load(R, "results_audioset_labels.json") or {}).items(): L.setdefault(k, {}).update(v)
     return L
 def _multimodal(R): return list({r.get("id", i): r for i, r in enumerate(_jsonl(R, "results_multimodal.jsonl") + _jsonl(R, "results_multimodal_fine.jsonl"))}.values())
-MISMATCH = .2     # the mismatch share at which the text of Section 6 reports the detector
+MISMATCH = .2
 def _coco(R): return [r for r in _multimodal(R) if r.get("defects") == {"mismatch": MISMATCH} and r.get("consistency_est") is not None]
-# ---- the dataset table
+
 def records(R):
-    """Records used in the assessment per dataset, a static scan over a whole table counts as use. Read from the result files where they are stored, the sizes in the first line are those of the published files."""
-    out = dict(cifar10n=60000, cifar100n=60000, edm=200000, ddpm=100000, cifake=50000, cifar101=2000, coverage=60000, cifair10=10000, cifair100=10000, mirflickr=25000, dclm=495393, c4dup=4000)     # dclm: the two tokenized corpora, dclm_prep.log. c4dup: the documents scored in run_corpus.py
+    """Record counts per dataset used in the assessment."""
+    out = dict(cifar10n=60000, cifar100n=60000, edm=200000, ddpm=100000, cifake=50000, cifar101=2000, coverage=60000, cifair10=10000, cifair100=10000, mirflickr=25000, dclm=495393, c4dup=4000)
     out.update(_load(R, "table_sizes.json") or {}); C = _load(R, "case_tep.json"); Q = _load(R, "results_rieth.json"); X = _load(R, "results_taxi.json"); Z = _load(R, "corpus_stats.json")
     if C: out["tep"] = C["scan"]["records"]
     if Q: out["tepl"] = Q["records_total"]
@@ -97,7 +94,7 @@ def dataset_table(R):
     return "\n".join(L)
 def counts():
     return dict(StudyDatasets=f"{len(all_datasets())}", StudyCategories=f"{len(GROUPS)}", StudyStrategies=f"{sum(len(v) for v in STRATEGIES.values())}", StudyCleanmlN=f"{len(GROUPS[1][1])}")
-# ---- data versions: raw, static rule, task test, best in hindsight
+
 WIN = 400
 def _val(r, n=WIN):
     av = sorted(int(x) for x in r["val"]); use = max([x for x in av if x <= n] or av[:1]); return r["val"][str(use)]
@@ -129,7 +126,7 @@ def table_versions(R):
     for ds in {r["ds"] for r in D}: out[ds] = _versions([r for r in D if r["ds"] == ds and "test" in r], ver, _static_tables())
     V = _jsonl(R, "results_versions.jsonl"); labels = dict(raw=lambda a: a.get(("keep", 0.0)), pick=lambda a: a.get(("repair", 1.0))); real = dict(raw=lambda a: a.get(("share", 1.0)), pick=lambda a: a.get(("real", 0.0)))     # the raw data of a synthetic row are the generated images alone, which the Static column also scores. The rate of a version is its synthetic share times one minus precision, so the real images alone have the highest static score
     for ds, st_ in (("cifar10n", labels), ("cifar100n", labels), ("edm", real), ("ddpm", real), ("cifake", real)):
-        rows = [r for r in V if r["ds"] == ds and (st_ is labels or r["model"] == SYNTH_MODEL)]     # the synthetic rows use ResNet-18 alone, the network with the full set of synthetic shares and additions, as Figure 5(g)
+        rows = [r for r in V if r["ds"] == ds and (st_ is labels or r["model"] == SYNTH_MODEL)]
         if rows: out[ds] = _versions(rows, ver, st_)
     return out
 def _static_cleanml(a, err):
@@ -185,7 +182,6 @@ def native_versions(R):
             raw.append(big["test_r5"] if big else None); sta.append(max((v for v in a.values() if v["consistency"] == top), key=lambda v: v["n_kept"])["test_r5"]); tas.append(mean(v["test_r5"] for v in a.values() if v["val_r5"] == best_val)); bes.append(max(v["test_r5"] for v in a.values()))
         if G: out[key] = (mean(raw), mean(sta), mean(tas), mean(bes))
     return out
-# ---- evaluation practices: reported and stricter
 def protocol_rows(R):
     """Dataset key to (reported score, stricter score)."""
     out = {}; C = _load(R, "case_tep.json"); Q = _load(R, "results_rieth.json"); F = _load(R, "results_fair.json"); V = _jsonl(R, "results_vision.jsonl"); SY = _jsonl(R, "results_synth.jsonl"); W = _wilds(R); CO = _jsonl(R, "results_corpus.jsonl")
@@ -211,7 +207,7 @@ def protocol_rows(R):
     x = _coco(R)
     if x: out["coco"] = (mean(r["consistency_est"] for r in x), mean(r["consistency_true"] for r in x))
     return out
-# ---- the two score columns of every row
+
 def _docs(R):
     return {r["name"]: r.get("score") for r in _load(R, "dataset_docs.json") or []}
 def _static(R):
@@ -224,9 +220,9 @@ def _static(R):
         x = [r["noise_rate"] for r in V if r["ds"] == ds and r.get("noise") == nz and "noise_rate" in r]
         if x: out[key] = P(mean(x))
     X = _load(R, "results_taxi.json")
-    if X: out["taxi"] = P(mean(v["any_rule"] for v in X["months"].values()))
+    if X: out["taxi"] = P(sum(v["any_rule"] * v["records"] for v in X["months"].values()) / sum(v["records"] for v in X["months"].values()))     # share of all records, as the static score is defined
     C = _load(R, "case_tep.json")
-    if C: out["tep"] = P(C["scan"]["duplicate_records"] / C["scan"]["records"])
+    if C: out["tep"] = P(C["scan"]["duplicate_records"] / C["scan"]["records"], sum(f["shape"][1] for f in C["format"]["nonconforming"]) / C["scan"]["records"])     # duplicates, and the 500 records of d00.dat stored transposed
     F = _load(R, "results_fair.json")
     if F: out["cifair10"] = P(F["cifar10"]["share"]); out["cifair100"] = P(F["cifar100"]["share"])
     for k, v in _label_errors(R).items():
@@ -245,7 +241,7 @@ def _static(R):
     for k in ("coverage", "cifar101", "camelyon", "civil", "tepl"): out.setdefault(k, 100.0)
     return out
 def _static_cleanml_rates(R):
-    """The static score of the CleanML tables from the runs, used until static_native.json is there. Missing: the records removed by deletion. Duplicates: the records removed by the cleaned version. Inconsistency: the cells changed by the cleaned version per record. Outliers: the median over the three detectors of the cells changed per record."""
+    """Fallback static scores for CleanML tables derived from run logs."""
     G = {}; out = {}
     for r in _jsonl(R, "results_cleanml.jsonl"): G.setdefault(r["ds"], {}).setdefault(r["error_type"], {}).setdefault(r["method"], r)
     for ds, errs in G.items():
@@ -261,7 +257,7 @@ def _static_cleanml_rates(R):
         if rates: out[ds] = 100 * (8 - sum(rates)) / 8
     return out
 def _lower(metric): return metric == "Loss"
-# ---- the main table
+
 PANEL_MAIN = 4     # the groups before this index fill the left panel of the main table
 WIN_TAGS = ("Bench", "Real", "Image", "Corpus", "Multimodal", "Synthetic", "Dynamic")
 def main_rows(R):
@@ -306,7 +302,7 @@ def main_table(R):
     left += [("rule",), mp("Mean place, benchmark errors", [0]), mp("Mean place, real errors", [1]), mp("Mean place, image labels, corpora", [2, 3])]
     top.append(mp("Mean place, all seven groups", range(len(WIN_TAGS))))
     right = top + [("rule",), ("h", ["Dataset", "Doc", "Static", "Usual", "Alternative", "Gap"]), ("rule",)] + low_
-    H = ["\\begin{table}[!t]", "\\cnentablecaption{全部数据集的测评结果, 分组和指标与表~\\ref{tab:study} 一致, $\\downarrow$ 表示数值越小越好. Doc 和 Static 为文档得分和静态质量得分. 前七组比较数据版本, Raw 为原始数据, Static rule, Task test 和 Best 为静态规则、任务测试和事后最优三种选择规则选出的版本, 每行 Raw, Static rule 和 Task test 中的第一和第二名分别用深色和浅色标出, Mean place 为这三列在所列分组上的平均名次. 后四组比较常见做法与替代做法, Usual 和 Alternative 为两种做法下的分数, Gap 为两者之差. 各组做法见第~\\ref{sec:setup}~节.}{Assessment results on all datasets, groups and metrics as in Table~\\ref{tab:study}, $\\downarrow$ marks lower is better. Doc and Static: documentation score and static quality score. The first seven groups compare data versions. Raw: the raw data. Static rule, Task test and Best: versions chosen by the static rule, the task test and the best choice in hindsight. The first and second among Raw, Static rule and Task test in each row are shaded dark and light. Mean place: mean place of these three columns over the named groups. The last four groups compare a common and an alternative practice. Usual and Alternative: scores under the two practices. Gap: their difference. Section~\\ref{sec:setup} describes each group.}", "\\label{tab:main}", "\\footnotesize", "\\tabcolsep 1pt", "\\renewcommand{\\arraystretch}{0.92}", "\\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}}lcccccc@{\\hspace{2pt}}|@{\\hspace{2pt}}lcccccc@{}}", "\\toprule", "Dataset & Doc & Static & Raw & Static rule & Task test & Best & Dataset & Doc & Static & Raw & Static rule & Task test & Best\\\\", "\\midrule"]
+    H = ["\\begin{table}[!t]", "\\cnentablecaption{全部数据集的测评结果, 分组和指标与表~\\ref{tab:study} 一致, $\\downarrow$ 表示数值越小越好. Doc 和 Static 为文档得分和静态质量得分. 前七组比较数据版本, Raw 为原始数据, Static rule, Task test 和 Best 为静态规则、任务测试和事后最优分别选出的版本, 每行 Raw, Static rule 和 Task test 中的第一和第二名分别用深色和浅色标出, Mean place 为这三列在所列分组上的平均名次. 后四组比较常见做法与替代做法, Usual 和 Alternative 为两种做法下的分数, Gap 为两者之差. 各组做法见第~\\ref{sec:setup}~节.}{Assessment results on all datasets, groups and metrics as in Table~\\ref{tab:study}, $\\downarrow$ marks lower is better. Doc and Static: documentation score and static quality score. The first seven groups compare data versions. Raw: the raw data. Static rule, Task test and Best: versions chosen by the static rule, the task test and the best choice in hindsight. The first and second among Raw, Static rule and Task test in each row are shaded dark and light. Mean place: mean place of these three columns over the named groups. The last four groups compare a common and an alternative practice. Usual and Alternative: scores under the two practices. Gap: their difference. Section~\\ref{sec:setup} describes each group.}", "\\label{tab:main}", "\\footnotesize", "\\tabcolsep 1pt", "\\renewcommand{\\arraystretch}{0.92}", "\\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}}lcccccc@{\\hspace{2pt}}|@{\\hspace{2pt}}lcccccc@{}}", "\\toprule", "Dataset & Doc & Static & Raw & Static rule & Task test & Best & Dataset & Doc & Static & Raw & Static rule & Task test & Best\\\\", "\\midrule"]
     def cl(x, bar):
         """seven cells of one panel"""
         if x is None: return "&&&&&&"

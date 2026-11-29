@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
-"""Assessment levels of the requirement items of the assessment documents, from data/requirements/items.jsonl.
-Computes the counts of Table 5, the other numbers of Section 6 and the agreement of the two coding rounds. Prints plain text, or JSON with --json.
-Columns of Table 5: Items, L1 to L5 (items per given level), Sampling, Threshold and Scored (items that set a sampling design, give a pass condition
-and enter a composite score), N>G (items whose needed level is above the given level). docs/standards.md describes the items and the coding rules.
+"""Assessment levels of the requirement items in data/requirements/items.jsonl.
+Computes Table 5, summary counts for Finding 7, and inter-rater agreement across the two coding rounds.
 Usage: requirement_levels.py [--json]"""
 import argparse, collections, json, os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -37,7 +35,7 @@ def agreement(pairs):
 
 
 def compute(path=ITEMS):
-    """Table 5, the numbers of Section 6 and the agreement of the two rounds, as a dictionary."""
+    """Compute Table 5, requirement-level counts, and inter-rater agreement."""
     items = [json.loads(line) for line in open(path, encoding="utf-8") if line.strip()]
     by = collections.defaultdict(list)
     for r in items:
@@ -96,7 +94,7 @@ def report(s):
     for name, values in s["table5"]["rows"].items():
         lines.append(f"{name:22s}" + "".join(f"{v:>{w}.1f}" if isinstance(v, float) else f"{v:>{w}d}" for v, w in zip(values, width)))
     needed = x["given_L1_by_needed"]
-    lines += ["", f"Section 6, over the {x['documents_counted']} documents of Table 5",
+    lines += ["", f"Summary over the {x['documents_counted']} documents of Table 5",
               f"Documents with items of given level L2: {len(x['files_with_given_L2'])}, without any item that sets sampling: "
               f"{len(x['files_with_given_L2_without_sampling'])} ({join(x['files_with_given_L2_without_sampling'])})",
               f"Items of given level L2 without a sampling plan, sample size or interval: {x['given_L2_without_sampling']} of {x['given_L2']}",

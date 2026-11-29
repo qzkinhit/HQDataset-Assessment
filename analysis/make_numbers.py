@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Every number the survey reports from its own experiments passes through this script. It reads the result files and prints the numbers as JSON.
-With a LaTeX file as the second argument, it rewrites the macro block between the markers NUMBERS BEGIN and NUMBERS END of that file and the main table between its markers, and a macro without a value becomes a marked placeholder.
+"""Collect experiment metrics from result files as JSON, and optionally update LaTeX macros and tables.
 Usage: make_numbers.py RESULTS_DIR [MAIN_TEX]"""
 import collections, json, math, os, re, statistics, sys
 R = sys.argv[1]; TEX = sys.argv[2] if len(sys.argv) > 2 else None; N = {}
@@ -23,7 +22,7 @@ def sci(n):
     if n >= 1e8: return f"${n / 1e8:.2f}\\times 10^8$"
     if n >= 1e6: return f"${n / 1e6:.2f}\\times 10^6$"
     return f"{int(n)}"
-# ---- running example
+
 C = load("case_tep.json")
 if C:
     runs = C["runs"]
@@ -36,7 +35,7 @@ if C:
     sm = arm("rf", "window_run") / .8; fm = math.exp(sm - 1) if sm < 1 else 1.0; N["TEPsmRun"] = f3(sm); N["TEPfmRun"] = f3(fm); N["TEPscoreRun"] = f1(100 * fm); N["RunsCase"] = f"{sum(3 if r['arm'] == 'repair' else 1 for r in runs)}"
     N["TEPgapWin"] = f3(arm("rf", "window_random") - arm("rf", "window_run")); N["TEPgapRow"] = f3(arm("rf", "row_random") - arm("rf", "official")); N["TEPgapLabel"] = f3(arm("rf", "official", "eval_onset_labels") - arm("rf", "official", "eval_file_name_labels")); N["TEPdRelabelRF"] = f3(arm("rf", "repair", "keep_defect") - arm("rf", "repair", "relabel_normal")); N["TEPdRelabelMLP"] = f3(arm("mlp", "repair", "relabel_normal") - arm("mlp", "repair", "keep_defect"))
     N["TEPoverlap"] = f1(100 * mean(r["windows_with_any_overlap"] for r in runs if r["arm"] == "window_random"))
-# ---- large TEP
+
 Q = load("results_rieth.json")
 if Q:
     rr = Q["runs"]; a = lambda k: mean(r["macro_f1"] for r in rr if r.get("k") == k and r.get("arm") == "runs_fixed_records"); N["RiethOne"] = f3(a(1)); N["RiethAll"] = f3(a(500)); N["RiethRecords"] = sci(Q["records_total"]); QM = jsonl("results_rieth_models.jsonl"); N["RunsRieth"] = f"{sum(2 if r['arm'] == 'split_protocol' else 1 for r in rr) + len(QM)}"; N["RiethGain"] = f3(a(500) - a(1))
@@ -44,7 +43,7 @@ if Q:
     if QM: N["RiethGainMLP"] = f3(qm("mlp", 500) - qm("mlp", 1))
     sp = [r for r in rr if r["arm"] == "split_protocol"]
     if sp: N["RiethSplitGap"] = f1(100 * mean(r["record_split"] - r["run_split"] for r in sp))
-# ---- tables, from tables_summary.py
+
 T = load("tables_summary.json")
 if T:
     B = T["base"]; pc = lambda d, k: 100 * B[d][k]
@@ -67,11 +66,10 @@ if T:
     if fl:
         x = fl[0]; ACT = dict(delete_records="删除全部错误记录", repair_records="修复全部错误", repair_labels="修复标签", repair_type_value="修复语义错误", repair_type_domain="修复语法错误", repair_type_missing="修复缺失值"); MOD = dict(linear="线性模型", rf="随机森林", gb="梯度提升", knn=" K 近邻 (k-nearest neighbors, \\textbf{KNN}) ", mlp="多层感知机"); DSN = dict(soccer_full="Soccer", breast_cancer="Breast Cancer", soilmoisture="Soil Moisture", smartfactory="SmartFactory", nasa="NASA")
         ex = f"{DSN.get(x['ds'], x['ds'].capitalize())} 上{ACT.get(x['action'], x['action'])}使{MOD[x['pos']['model']]}提高 {x['pos']['delta']:.3f}, 使{MOD[x['neg']['model']]}降低 {-x['neg']['delta']:.3f}"; N["TFlipExample"] = ex
-# ---- taxi, vision, corpus, multimodal and decision numbers come from the files that summaries.py writes
 for extra in ("numbers_taxi.json", "numbers_vision.json", "numbers_corpus.json", "numbers_mm.json", "numbers_decision.json", "numbers_search.json", "numbers_totals.json"):
     e = load(extra)
     if e: N.update(e)
-# ---- the main table and the share at which repair is best, from the runs of the tables
+
 def main_table():
     rows = [r for r in jsonl("results_decision.jsonl") if "test" in r]; fine = [r for r in jsonl("results_decision_fine.jsonl") if "test" in r]
     if len(fine) >= len(rows): rows = fine
@@ -143,31 +141,30 @@ if RT:
     N["TShareNonMono"] = f"{non}"
 import big_tables as BT
 N.update(BT.counts()); N.update(BT.main_table(R)[1])
-# differences and ratios are computed from unrounded means where the values are read above and in summaries.py
 def num(k):
     try: return float(str(N[k]).replace("$-$", "-"))
     except (KeyError, ValueError): return None
-# ---- split gap over all window lengths and families
+
 Tw = jsonl("results_tep_windows.jsonl")
 if Tw:
     g_ = {}
     for r in Tw: g_.setdefault((r["model"], r["length"]), {}).setdefault(r["split"], []).append(r["macro_f1"])
     N["TEPgapWinMin"] = f"{min(100 * (mean(v['random']) - mean(v['run'])) for v in g_.values()):.1f}"
-# ---- detectors on the tables with benchmark errors, 200 labeled records, record level, tables with a true rate between 1 and 99 percent
+
 Dt = [r for r in jsonl("results_detectors.jsonl") if r.get("unit") == "record" and 0.01 < r.get("true_rate", 0) < 0.99]
 if Dt:
     def dt(method, field="mean_abs_error", n=200): return mean(r[field] for r in Dt if r["method"] == method and (r["n"] == n or method == "raw") and r.get(field) is not None)
     for k_, m_ in (("DetRawMAE", "raw"), ("DetCorMAE", "corrected"), ("DetSamMAE", "sample"), ("DetPostMAE", "poststratified"), ("DetStrMAE", "stratified"), ("DetPoolMAE", "pooled")): N[k_] = f1(100 * dt(m_))
     N["DetCorOverSam"] = f1(dt("corrected") / dt("sample"))
     N["DetPoolCov"] = f"{100 * dt('pooled', 'coverage'):.0f}"; N["DetSamCov"] = f"{100 * dt('sample', 'coverage'):.0f}"; N["DetPostCov"] = f"{100 * dt('poststratified', 'coverage'):.0f}"; N["DetTables"] = f"{len({r['ds'] for r in Dt})}"
-# ---- documentation scores of the public documents, judgment items are those whose quote needs a reading of the data
+
 Do = load("dataset_docs.json")
 if Do:
     N["DocN"] = f"{len(Do)}"; N["DocMean"] = f1(mean(r["score"] for r in Do)); N["DocPass"] = f"{sum(1 for r in Do if r['score'] >= 90)}"
-    def strict(r):  # each item is worth 5 points, items that needed a judgment of truth are listed in the note and count zero here
+    def strict(r):
         m = re.search(r"判断项[:：]\s*([A-Z]\d(?:[、,]\s*[A-Z]\d)*)", r.get("note") or ""); return r["score"] - 5 * sum(r["items"].get(x.strip(), 0) for x in re.split("[、,]", m.group(1))) if m else r["score"]
     N["DocMeanJudge"] = f1(mean(strict(r) for r in Do)); N["DocPassJudge"] = f"{sum(1 for r in Do if strict(r) >= 90)}"
-# ---- documentation scores against the other columns of the main table
+
 if Do:
     try:
         from scipy import stats as _st2
@@ -186,7 +183,7 @@ if Do:
             if b_ and None not in b_: x3.append((v_, abs(b_[0] - b_[1])))
         for k_, q_ in (("DocRhoStatic", x1), ("DocRhoGain", x2), ("DocRhoGap", x3)): N[k_] = f2(float(_st2.spearmanr(*zip(*q_)).statistic))
     except Exception as e_: print("doc rho", repr(e_), file=sys.stderr)
-# ---- CleanML, gain of each cleaning method over the dirty version
+
 Cm = [r for r in jsonl("results_cleanml.jsonl") if "error" not in r and "test" in r]
 if Cm:
     from scipy import stats as _st
@@ -211,7 +208,7 @@ if Cm:
         g_ = [100 * (mean(v) - mean(a_[(e_, "dirty")])) for (e_, m2), v in a_.items() if m2 != "dirty" and (e_, "dirty") in a_]
         if g_ and min(g_) < 0 < max(g_): cross += 1
     N["CMTables"] = f"{len(T_)}"; N["CMCross"] = f"{cross}"
-# ---- WILDS, CIFAR-10.1, synthetic images, image-text pools
+
 W_ = jsonl("results_wilds.jsonl")
 x_ = [r for r in W_ if str(r.get("ds", "")).startswith("camelyon")]
 if x_: N["CamID"] = f3(mean(r["score_id"] for r in x_)); N["CamOOD"] = f3(mean(r["score_ood"] for r in x_))
@@ -232,7 +229,7 @@ if syn("edm", "add", 100000) is not None: N["SynAddEDM"] = f1(syn("edm", "add", 
 def itp(fn, arm_, fr): return mean(r["test_r5"] for r in jsonl(fn) if r.get("arm") == arm_ and abs(r.get("frac", -1) - fr) < 1e-9)
 if jsonl("results_datacomp.jsonl"): N["TopGainDC"] = f1(100 * (itp("results_datacomp.jsonl", "sim_top", .05) - itp("results_datacomp.jsonl", "random", .05))); N["LowLossDC"] = f1(100 * (itp("results_datacomp.jsonl", "random", .2) - itp("results_datacomp.jsonl", "sim_bottom", .2)))
 if jsonl("results_mirflickr.jsonl"): N["TopGainMF"] = f1(100 * (itp("results_mirflickr.jsonl", "sim_top", .05) - itp("results_mirflickr.jsonl", "random", .05)))
-# ---- choice among versions, where the gain of the task test comes from, the same replay as the figure
+
 Df = [r for r in jsonl("results_decision_fine.jsonl") if "test" in r]
 if Df:
     G_ = {}
@@ -250,7 +247,7 @@ if Df:
     def rw(f, fld): return f1(mean(r[fld] for r in Rw if f(r)))
     for k_, f_ in (("Flights", lambda r: r["ds"] == "flights"), ("Hospitals", lambda r: r["ds"] == "hospitals"), ("Mercedes", lambda r: r["ds"] == "mercedes"), ("OtherCls", lambda r: r["task"] == "cls" and r["ds"] not in ("flights", "hospitals")), ("KnnCls", lambda r: r["task"] == "cls" and r["model"] == "knn"), ("RestCls", lambda r: r["task"] == "cls" and r["model"] != "knn"), ("MlpReg", lambda r: r["task"] == "reg" and r["model"] == "mlp"), ("RestReg", lambda r: r["task"] == "reg" and r["model"] != "mlp")):
         N["Dc" + k_ + "S"] = rw(f_, "s").replace("-", "$-$"); N["Dc" + k_ + "T"] = rw(f_, "t").replace("-", "$-$")
-# ---- corpus, loss gaps in hundredths, each arm against random of the same seed, model M at 30M tokens unless stated
+
 Co = [r for r in jsonl("results_corpus.jsonl") if "error" not in r]
 if Co:
     def gap(arm_, fld, size="M", bud=30000000):
@@ -259,7 +256,7 @@ if Co:
     for k_, a_ in (("Low", "ppl_low"), ("High", "ppl_high"), ("Qwen", "llm_high"), ("Both", "rule_dedup")):
         N["Corpus" + k_ + "Web"] = f1(gap(a_, "nll_c4")); N["Corpus" + k_ + "Wiki"] = f1(gap(a_, "nll_wiki"))
     N["CorpusLowWikiXS"] = f1(gap("ppl_low", "nll_wiki", "XS")); N["CorpusLowWikiL"] = f1(gap("ppl_low", "nll_wiki", "L")); N["CorpusLowWikiRatio"] = f1(gap("ppl_low", "nll_wiki", "L") / gap("ppl_low", "nll_wiki", "XS"))
-    _qp = collections.defaultdict(dict)     # Qwen-high selection against the random arm of the same size, seed and budget
+    _qp = collections.defaultdict(dict)
     for r_ in jsonl("results_corpus.jsonl"):
         if "error" not in r_ and r_.get("arm") in ("llm_high", "random"): _qp[(r_.get("size"), r_.get("seed"), r_.get("budget"))][r_["arm"]] = r_
     _qp = [v for v in _qp.values() if len(v) == 2]
@@ -271,7 +268,7 @@ if Co:
         if k_.startswith("Corpus") and N[k_].startswith("-"): N[k_] = "$-$" + N[k_][1:]
     def nll(arm_, fld, size="M", bud=30000000): return mean(r[fld] for r in Co if r["arm"] == arm_ and r["size"] == size and r.get("budget") == bud and r.get(fld) is not None)
     N["CorpusBudgetDrop"] = f"{100 * (nll('random', 'nll_c4') - nll('all', 'nll_c4', 'M', None)):.0f}"; N["CorpusDCLMWeb"] = f1(100 * (nll("dclm_pool", "nll_c4") - nll("dclm_baseline", "nll_c4"))); N["CorpusDCLMWiki"] = f1(100 * (nll("dclm_pool", "nll_wiki") - nll("dclm_baseline", "nll_wiki")))
-# ---- language model baselines
+
 Lc = load("results_llm_cells.json"); Lt = [r for r in jsonl("results_llm_tables.jsonl") if "error" not in r and "test" in r]
 if Lc:
     cf = {k_: v.get("cells_features", v["cells"]) for k_, v in Lc.items()}
@@ -292,13 +289,13 @@ if Ll:
     N["LLMImdbAcc"] = f3(ll("imdb", 5)["acc_original"]); N["LLMNewsAcc"] = f3(ll("20news", 5)["acc_original"]); x_ = ll("imdb", 5); N["LLMImdbRecall"] = f"{100 * x_['confirmed_recall']:.0f}"; N["LLMImdbPrec"] = f"{100 * x_['confirmed_flagged'] / x_['flagged_reviewed']:.0f}"
 Lj = load("results_llm_judge.json")
 if Lj: N["LLMJudgeN"] = f"{Lj['scored']}"; N["LLMJudgeMed"] = f2(Lj["quantiles"]["0.5"]); N["LLMJudgeQ"] = f2(Lj["quantiles"]["0.9"])
-# ---- intervals of the finite-population method against the bootstrap on the corrected rate, record level
+
 Fp = [r for r in jsonl("results_finite_population.jsonl") if r.get("unit") == "record" and r.get("n") == 200 and 0.01 < r.get("true_rate", 0) < 0.99 and r.get("method") == "finite_poststratified"]
 if Fp:
     N["FpCov"] = f"{100 * mean(r['coverage'] for r in Fp):.0f}"; N["FpHalf"] = f1(100 * mean(r["mean_half_width"] for r in Fp)); N["DetPostHalf"] = f1(100 * mean(r["mean_half_width"] for r in Dt if r["method"] == "poststratified" and r["n"] == 200))
     N["DetCorHalf"] = f1(100 * mean(r["mean_half_width"] for r in Dt if r["method"] == "corrected" and r["n"] == 200)); N["DetCorCovMin"] = f"{100 * min(r['coverage'] for r in jsonl('results_detectors.jsonl') if r.get('method') == 'corrected' and r.get('unit') == 'record' and r.get('n') == 50 and r.get('ds') == 'smartfactory' and r.get('detector') == 'D1'):.1f}"
 if num("MMcorr") is not None and num("MMtrue") is not None: N["MMcorrGap"] = f"{100 * abs(num('MMcorr') - num('MMtrue')):.1f}"
-# ---- cross-experiment findings, computed in insights.py; a name defined twice stops the script
+
 import insights
 INS = insights.macros(R); clash = sorted(set(INS) & set(N))
 if clash: raise SystemExit(f"macro names defined both here and in insights.py: {' '.join(clash)}")
@@ -311,10 +308,10 @@ lines = []; missing = []
 for k in used:
     if k in N: lines.append(f"\\newcommand{{\\{k}}}{{{N[k]}}}")
     else: lines.append(f"\\newcommand{{\\{k}}}{{\\tbd{{{k}}}}}"); missing.append(k)
-b = "% ===== NUMBERS END ====="
-i, j = re.search(r"% ===== NUMBERS BEGIN[^\n]*\n", s).end(), s.index(b); s = s[:i] + "\n".join(lines) + "\n" + s[j:]
-tab = BT.main_table(R)[0]; ma, mb = "% ===== MAIN TABLE BEGIN =====\n", "% ===== MAIN TABLE END ====="
+b = "% End macros"
+i, j = re.search(r"% Macros[^\n]*\n", s).end(), s.index(b); s = s[:i] + "\n".join(lines) + "\n" + s[j:]
+tab = BT.main_table(R)[0]; ma, mb = "% Main table\n", "% End main table"
 if tab and ma in s: i, j = s.index(ma) + len(ma), s.index(mb); s = s[:i] + tab + "\n" + s[j:]
-da, db = "% ===== DATASET TABLE BEGIN =====\n", "% ===== DATASET TABLE END ====="
+da, db = "% Dataset table\n", "% End dataset table"
 if da in s: i, j = s.index(da) + len(da), s.index(db); s = s[:i] + BT.dataset_table(R) + "\n" + s[j:]
 open(TEX, "w", encoding="utf-8").write(s); print("defined", len(used) - len(missing), "missing", len(missing)); print(" ".join(missing))

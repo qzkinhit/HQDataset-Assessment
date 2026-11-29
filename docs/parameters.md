@@ -1,6 +1,6 @@
 # Parameters of the experiments
 
-This page lists the engineering parameters that the survey leaves out. Each section names the script that holds the values. The command line defaults are in the scripts, and the job lists fix the grids of the GPU tracks. All tree models, linear models and networks come from scikit-learn, LightGBM or PyTorch with their default settings unless a row says otherwise.
+This page lists the engineering parameters that the paper leaves out. Each section names the script that holds the values. The command line defaults are in the scripts, and the job lists fix the grids of the GPU tracks. All tree models, linear models and networks come from scikit-learn, LightGBM or PyTorch with their default settings unless a row says otherwise.
 
 ## Tables, `study/run_real_tables.py`
 
@@ -298,7 +298,7 @@ The docstring of the script gives the detectors D1 to D6, the sample sizes 50, 1
 | AG News encoding | 40000 training documents, TF-IDF with 50000 features, truncated SVD to 300 dimensions, corruption that removes half of the tokens |
 | CIFAR-10 features | CLIP ViT-B/32, corruption by Gaussian noise of standard deviation 40 and a box blur of size 3 |
 
-## Derived values of the survey, `hqd_assess` and `analysis/make_numbers.py`
+## Derived values of the paper, `hqd_assess` and `analysis/make_numbers.py`
 
 | Parameter | Value |
 |---|---|

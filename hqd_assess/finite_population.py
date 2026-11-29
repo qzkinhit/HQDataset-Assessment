@@ -1,18 +1,10 @@
 """Finite-population error-rate intervals from an audit without replacement.
 
-The target is the error fraction of the *fixed, current dataset*.  Detector
-flags define strata before the audit.  Within each stratum the audited items
-must be a simple random sample without replacement, conditional on its size.
-This includes poststratifying an independent simple random audit.  It does not
-cover convenience samples, sampling based on unseen truth, or extrapolation
-to future records.  Audit labels are assumed correct.
-
-Each stratum's unknown integer error count is bounded by equal-tailed
-hypergeometric inversion.  Bonferroni over the nonempty population strata
-gives simultaneous coverage of at least ``confidence``.  Adding these count
-bounds therefore gives the same coverage for the dataset error fraction.
-No independence between the stratum intervals is needed for the union bound.
-Discreteness and Bonferroni can make the interval conservative.
+Detector flags partition the dataset into strata prior to sampling, and audited
+items within each stratum are drawn without replacement. Each stratum's unknown
+error count is bounded by equal-tailed hypergeometric inversion with Bonferroni
+adjustment across nonempty strata, yielding simultaneous coverage of at least
+``confidence`` for the overall dataset error rate.
 """
 
 from dataclasses import dataclass
@@ -58,9 +50,7 @@ def _invert_count(k, n, population, tail_alpha):
         return 0, population
     if n == population:
         return k, k
-    # Counts outside this range are incompatible with the observed sample.
     first, last = k, population - n + k
-    # P_K(X >= k) increases with the population error count K.
     left, right = first, last
     while left < right:
         middle = (left + right) // 2
@@ -69,7 +59,6 @@ def _invert_count(k, n, population, tail_alpha):
         else:
             left = middle + 1
     low = left
-    # P_K(X <= k) decreases with K.  sf avoids subtraction in the other tail.
     left, right = first, last
     while left < right:
         middle = (left + right + 1) // 2
@@ -116,15 +105,11 @@ def stratified_error_interval(error_counts: Sequence[int],
                               sample_sizes: Sequence[int],
                               population_sizes: Sequence[int],
                               confidence: float = 0.95) -> FinitePopulationRate:
-    """Estimate a fixed dataset's error fraction and bound it by design.
+    """Estimate a dataset's error fraction and bound it under stratified sampling.
 
-    Strata and their population sizes must be known before inspecting audit
-    truth.  The error-count bound remains valid if a nonempty stratum has no
-    sampled item: that stratum contributes [0, N_h], not an inferred zero.
-    The point estimate is sum_h (N_h/N)*(k_h/n_h).  With an unsampled stratum,
-    it falls back to the observed pooled sample fraction and explicitly marks
-    that fallback; it is not claimed design-unbiased.  With no audit at all,
-    the point estimate is None and the interval is [0, 1].
+    An unsampled nonempty stratum contributes [0, N_h] to the error-count bound,
+    and the point estimate falls back to the pooled sample fraction. With an
+    empty audit, the point estimate is None and the interval is [0, 1].
     """
     counts = tuple(_count(x, "error count") for x in error_counts)
     samples = tuple(_count(x, "sample size") for x in sample_sizes)
@@ -138,7 +123,6 @@ def stratified_error_interval(error_counts: Sequence[int],
     if total == 0:
         raise ValueError("the total population must be nonempty")
     active = sum(size > 0 for size in populations)
-    # Allocate alpha by population strata, never by observed labels or success.
     tail_alpha = (1.0 - confidence) / (2.0 * active)
     intervals = tuple(_invert_count(k, n, size, tail_alpha)
                       for k, n, size in zip(counts, samples, populations))
@@ -184,11 +168,7 @@ def _binary_vector(values, name):
 
 def calibrate_from_audit(flags, audit_index, audit_truth,
                          confidence: float = 0.95) -> FinitePopulationRate:
-    """Convenience wrapper accepting full detector flags and audit labels only.
-
-    Audit indices must be distinct.  The sampling design assumptions above
-    cannot be verified from indices alone and remain the caller's obligation.
-    """
+    """Compute a finite-population interval from full detector flags and audited indices."""
     flags = _binary_vector(flags, "flags")
     truth = _binary_vector(audit_truth, "audit_truth")
     index = np.asarray(audit_index)
@@ -205,5 +185,5 @@ def calibrate_from_audit(flags, audit_index, audit_truth,
 
 
 def interval_cache_info():
-    """Diagnostics for repeated validation; does not change inference."""
+    """Return LRU cache statistics for hypergeometric inversion."""
     return _invert_count.cache_info()._asdict()

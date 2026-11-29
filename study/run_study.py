@@ -31,7 +31,7 @@ DEFECTS = ["missing", "format", "value", "duplicate", "label", "coverage", "scal
 PAIRS = list(itertools.combinations(["missing", "value", "duplicate", "label", "coverage", "scale"], 2))
 PAIR_RATES = [0.10, 0.20]
 CAP_TRAIN, CAP_TEST = 8000, 4000
-# ------------------------------------------------------------------ data
+
 def load_all(root):
     """Tables keep their raw columns so that defects act before encoding. Feature matrices come as float arrays."""
     D = {}
@@ -57,7 +57,6 @@ def models(task, seed):
 
 def score(task, y, p): return float(f1_score(y, p, average="macro")) if task == "cls" else float(r2_score(y, p))
 
-# ------------------------------------------------------------------ defects, applied to the training records only
 def pick(rng, n, r): return rng.choice(n, size=int(round(r * n)), replace=False)
 
 def apply_table(df, target, cats, defect, r, rng, task):
@@ -129,7 +128,6 @@ def apply_matrix(X, y, defect, r, rng, task, X_alt=None):
         keep = np.setdiff1d(np.arange(n), idx); A, b = X[keep], y[keep]
     return A, b
 
-# ------------------------------------------------------------------ one run
 DATA = None
 def init(root):
     global DATA; DATA = load_all(root)

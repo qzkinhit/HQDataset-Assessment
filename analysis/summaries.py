@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Numbers of the tracks other than the tables, read from the result files and written as JSON for make_numbers.py. No value is typed by hand."""
+"""Aggregate non-tabular track metrics into JSON files consumed by make_numbers.py."""
 import collections, json, math, os, statistics as st, sys
 import big_tables
 R = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
@@ -20,7 +20,7 @@ def sci(n):
     if n >= 1e6: return f"${n / 1e6:.2f}\\times 10^6$"
     if n >= 1e4: return f"${n / 1e4:.2f}\\times 10^4$"
     return f"{int(n)}"
-# ---- vision
+
 V = {}; rows = {}
 for r in jsonl("results_vision.jsonl"): rows[r["id"]] = r
 rows = list(rows.values())
@@ -40,7 +40,7 @@ F = load("results_fair.json")
 if F and F["cifar100"]["runs"]:
     c = F["cifar100"]; V["FairShare"] = f"{100 * c['share']:.1f}"; V["FairDrop"] = f"{100 * (m(r['dup'] for r in c['runs']) - m(r['rest'] for r in c['runs'])):.1f}"
 dump("numbers_vision.json", V)
-# ---- taxi
+
 X = load("results_taxi.json"); X2 = load("results_taxi_100k.json"); Tx = {}
 if X:
     months = sorted(X["months"]); idx = {k: i for i, k in enumerate(months)}; anyr = [100 * X["months"][k]["any_rule"] for k in months]
@@ -82,7 +82,7 @@ if X:
     X3 = load("results_taxi_sizes.json"); X4 = load("results_taxi_monthly.json")     # a configuration stored in two files is one training
     Tx["RunsTaxi"] = f"{len({(r['seed'], r['arm'], r['size'], r['requested_size'], r['train_month']) for Y in (X, X2, X3, X4) if Y for r in Y['runs']})}"
 dump("numbers_taxi.json", Tx)
-# ---- corpus and leakage
+
 Cc = {}; CO = jsonl("results_corpus.jsonl")
 if CO: Cc["RunsCorpus"] = f"{len(CO)}"
 Z = load("corpus_stats.json")
@@ -92,14 +92,14 @@ if TX:
     def tm(fld, rate): return m(r[fld] for r in TX if r.get("defects") == {"contamination": rate} and fld in r)
     Cc["LeakLeaked"] = f"{tm('nll_leaked', .2):.3f}"; Cc["LeakUnseen"] = f"{tm('nll_unseen', .2):.3f}"; Cc["LeakDrop"] = f"{tm('nll', .05) - tm('nll', .4):.3f}"; Cc["LeakGap"] = f"{tm('nll_unseen', .2) - tm('nll_leaked', .2):.3f}"; Cc["RunsText"] = f"{len(TX)}"
 dump("numbers_corpus.json", Cc)
-# ---- multimodal
+
 MM = {}; M = list({r.get("id", i): r for i, r in enumerate(jsonl("results_multimodal.jsonl") + jsonl("results_multimodal_fine.jsonl"))}.values())
 if M:
     def mm(d, rate, fld="score"): return m(r[fld] for r in M if r.get("defects") == {d: rate} and r.get(fld) is not None)
     MM["MMrecords"] = f"{max(r['n_train'] for r in M) + 1000}"; MM["MMauc"] = f"{mm('mismatch', .2, 'detect_auc'):.3f}"; MM["MMdrop"] = f"{100 * (mm('mismatch', .1) - mm('mismatch', .4)):.1f}"; MM["MMother"] = f"{100 * max(mm(d, .1) - mm(d, .4) for d in ('duplicate', 'scale')):.1f}"; MM["RunsMM"] = f"{len(M)}"
     MM["MMraw"] = f"{mm('mismatch', .2, 'consistency_est'):.3f}"; MM["MMtrue"] = f"{mm('mismatch', .2, 'consistency_true'):.3f}"; MM["MMcorr"] = f"{mm('mismatch', .2, 'consistency_corrected'):.3f}"; MM["MMgap"] = f"{100 * abs(mm('mismatch', .2, 'consistency_est') - mm('mismatch', .2, 'consistency_true')):.1f}"
 dump("numbers_mm.json", MM)
-# ---- decision value and totals
+
 D = {}; rows = [r for r in jsonl("results_decision.jsonl") if "test" in r]; fine = [r for r in jsonl("results_decision_fine.jsonl") if "test" in r]
 if len(fine) >= len(rows): rows = fine   # same runs and scores with more validation sizes
 if rows:

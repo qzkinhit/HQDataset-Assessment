@@ -1,13 +1,7 @@
 #!/usr/bin/env python3
-"""Finite-population intervals of the detector experiment, written to results_finite_population.jsonl.
+"""Validate finite-population error-rate intervals and write results_finite_population.jsonl.
 
-The exact enumeration checks coverage at the requested confidence, rather than
-tuning confidence against simulations.  Optional stored detector flags replay
-the earlier study's 500 audit draws and balanced-stratum draws with its original
-random-seed convention.  Truth is used to simulate audits and score coverage;
-the interval API receives only audited counts and full-population stratum sizes.
-
-Example (the output directory must not already exist)::
+Example::
 
     python analysis/validate_detector_intervals.py --output-dir /tmp/interval-v1
     python analysis/validate_detector_intervals.py --flags-dir /path/flags \
@@ -97,8 +91,6 @@ def enumerate_coverage(confidence=0.95, single_max=14, strata_max=9):
     result["two_strata_conditional"] = dict(
         cases=cases, minimum_coverage=float(worst), exact_minimum=str(worst),
         worst_case=worst_case, passed=worst >= target)
-    # Explicitly integrate the random stratum allocation of a simple random
-    # sample, as well as checking all conditional allocations above.
     sizes = (strata_max, strata_max + 1)
     worst, worst_case, cases = Fraction(1), None, 0
     for n in range(sum(sizes) + 1):
@@ -168,7 +160,7 @@ def selected(text):
 
 
 def replay_flags(args):
-    """Replay draws, producing new rows; existing flags/results remain read-only."""
+    """Evaluate intervals across stored detector flags and audit draws."""
     tables, detectors, units = selected(args.tables), selected(args.detectors), selected(args.units)
     previous = {}
     if args.previous_results:

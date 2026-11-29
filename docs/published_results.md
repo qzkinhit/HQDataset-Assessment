@@ -33,7 +33,7 @@ The criterion changes the direction of a filter in the corpus studies, and the t
 - [Mohammed et al. 2025] Sedir Mohammed, Lukas Budach, Moritz Feuerpfeil, et al. The effects of data quality on machine learning performance on tabular data. Inf Syst, vol. 132, pp. 102549, 2025.
 - [Mohri et al. 2026] Christopher Mohri, John C. Duchi, Tatsunori Hashimoto. A bitter lesson for data filtering. ArXiv:2605.19407, 2026.
 - [Montesuma et al. 2026] Eduardo Fernandes Montesuma, Michela Mulas, Fred Ngolè Mboula, et al. Benchmarking domain adaptation for chemical processes on the Tennessee Eastman process. Machine Learning and Principles and Practice of Knowledge Discovery in Databases Workshops, pp. 307-322, 2026.
-- [Neutatz et al. 2022] Felix Neutatz, Binger Chen, Yazan Alkhatib, et al. Data cleaning and AutoML: would an optimizer choose to clean?. Datenbank Spektrum, vol. 22, no. 2, pp. 121-130, 2022.
+- [Neutatz et al. 2022] Felix Neutatz, Binger Chen, Yazan Alkhatib, et al. Data cleaning and AutoML: would an optimizer choose to clean?. Datenbank-Spektrum, vol. 22, no. 2, pp. 121-130, 2022.
 - [Ni et al. 2024] Wei Ni, Xiaoye Miao, Xiangyu Zhao, et al. Automatic data repair: are we ready to deploy?. Proc VLDB Endow, vol. 17, no. 10, pp. 2617-2630, 2024.
 - [Oakden-Rayner et al. 2020] Luke Oakden-Rayner, Jared Dunnmon, Gustavo Carneiro, et al. Hidden stratification causes clinically meaningful failures in machine learning for medical imaging. ACM Conference on Health, Inference, and Learning, pp. 151-159, 2020.
 - [Recht et al. 2019] Benjamin Recht, Rebecca Roelofs, Ludwig Schmidt, et al. Do ImageNet classifiers generalize to ImageNet?. 36th International Conference on Machine Learning, pp. 5389-5400, 2019.

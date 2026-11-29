@@ -1,4 +1,4 @@
-"""Table 5 and the numbers of Section 6 of the survey, computed by analysis/requirement_levels.py from data/requirements/items.jsonl."""
+"""Tests for requirement-level coding statistics computed by analysis/requirement_levels.py."""
 import json
 import os
 import subprocess

@@ -8,7 +8,7 @@
 
 | 项目 | 规模 |
 |---|---|
-| 文献 | 在 Semantic Scholar 上用 22 组检索式检索 2010 年至 2026 年 11 月的文献，命中 52213 篇，按被引次数筛选并去重后得到 21835 篇，论文引用 143 篇 |
+| 文献 | 在 Semantic Scholar 上用 22 组检索式检索 2010 年至 2026 年 11 月的文献，命中 52213 篇，按被引次数筛选并去重后得到 21835 篇，论文引用 190 篇 |
 | 标准和政策 | 国家标准、征求意见稿、TC609 技术文件、ISO/IEC 5259、ISO 8000、欧盟人工智能法案和 NIST AI RMF，有公开文本的逐篇通读 |
 | 数据集 | 11 组共 54 个数据集，约 $3.39\times 10^8$ 条记录 |
 | 下载数据 | 除 `data/` 中的文件外，`scripts/download_data.sh` 从官方来源下载 146 个文件，共约 17 GiB |
@@ -281,7 +281,7 @@ python analysis/stored_runs.py --update docs/parameters.md
 
 | 论文中的内容 | 结果文件 | 脚本 | 对应命令 |
 |---|---|---|---|
-| 图 1，TEP 的静态检查和任务分数 | `results/case_tep.json`，`results/tep_traces.json` | `case_tep/run_case.py`，`case_tep/make_traces.py` | 经典 TEP |
+| 图 1，TEP 的静态检查、失真盲区与合格判定翻转 | `results/case_tep.json`，`results/tep_traces.json` | `case_tep/run_case.py`，`case_tep/make_traces.py` | 经典 TEP |
 | 图 2，研究演进 | | | 论文引用的文献 |
 | 图 3，基本概念与测评层级 | `docs/framework_zh.md` | `hqd_assess/claim.py`，`hqd_assess/scoring.py` | 依据定义绘制 |
 | 图 4(a)，版本选择 | `results/results_decision.jsonl`，`results/results_decision_fine.jsonl` | `study/run_decision.py`，`study/run_decision_fine.py`，`figures/plot_results.py` | 表格和版本选择，数字、表和图 |
@@ -322,10 +322,11 @@ python analysis/stored_runs.py --update docs/parameters.md
 
 ```bibtex
 @article{hqd_assessment,
-  title   = {面向任务的多模态高质量数据集测评研究论文},
-  author  = {Zekai Qian and Xiaoou Ding and Hongzhi Wang and Chen Wang},
-  journal = {Scientia Sinica Informationis},
-  year    = {2026}
+  title   = {Task-oriented assessment of multimodal high-quality datasets},
+  author  = {Zekai Qian and Xiaoou Ding and Muyun Zhou and Hongzhi Wang and Chen Wang},
+  journal = {Science China Information Sciences},
+  year    = {2026},
+  note    = {Submitted}
 }
 ```
 
