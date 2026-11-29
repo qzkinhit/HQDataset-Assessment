@@ -1,6 +1,6 @@
 # Assessment of high-quality datasets
 
-This repository holds the code, the data and the results of the paper *Task-oriented assessment of multimodal high-quality datasets*. The paper organizes data quality standards and assessment methods by five assessment levels, counts the levels of the requirement items in ten assessment documents, and assesses 54 public datasets. The repository also holds the method package `hqd_assess` with its tests, and documents that the paper leaves out, namely a six-stage assessment procedure with its algorithms, the descriptions of all datasets and parameters, and comparisons of tools, standards and published results.
+This repository holds the code, the data and the results of the paper *Task-oriented assessment of multimodal high-quality datasets*. The paper organizes data quality standards and assessment methods by five assessment levels, counts the levels of the requirement items in ten assessment documents, and assesses 54 public datasets. The repository also provides the method package `hqd_assess` with its test suite, an operational six-stage assessment workflow, dataset and parameter documentation, and extended comparisons of tools, standards and published results.
 
 The Chinese version is [README_zh.md](README_zh.md).
 
@@ -47,7 +47,7 @@ Section 2 of the paper writes a quality claim about a dataset as a six-tuple of 
 
 The running example is the classic Tennessee Eastman fault-diagnosis benchmark. It has no missing values and almost no duplicates, so its record-level score is near full marks. On the same files the Macro-F1 of one random forest moves by 0.233 when the split changes, every test window of a random window split shares rows with training windows, and labels taken from file names mark 16.7 percent of each test fault file wrongly.
 
-[docs/framework.md](docs/framework.md) restates the definitions of the paper. It also writes a six-stage assessment procedure as Algorithms 1 to 6, which is documentation of this repository and not part of the paper.
+[docs/framework.md](docs/framework.md) summarizes the definitions of the paper and organizes the functions of `hqd_assess` into a six-stage workflow (Algorithms 1 to 6).
 
 ## The package `hqd_assess`
 
@@ -103,7 +103,7 @@ pytest
 | `examples/` | `tep_assessment.py` on classic TEP and `table_claims.py` on one table |
 | `docs/framework.md`, `docs/framework_zh.md` | The definitions and assessment levels of the paper, and the six-stage procedure with six algorithms that the repository documents |
 | `docs/datasets.md` | Official source, license as stated by the source, use, scale, errors, download command and scripts of every dataset |
-| `docs/parameters.md` | Every engineering parameter with the file that holds it, and the runs stored per result file |
+| `docs/parameters.md` | Hyperparameters, split rules and preprocessing settings by script, and the runs stored per result file |
 | `docs/release_assets.md` | The content of each release archive |
 | `docs/tools.md`, `docs/published_results.md`, `docs/standards.md` | Comparison of tools, published results on static quality and task utility, standards with the levels of their indicators |
 | `data/` | The small data files, see `data/README.md` |

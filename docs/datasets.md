@@ -276,7 +276,7 @@ Image-text pairs of the COCO 2017 validation set, encoded once with CLIP ViT-B/3
 
 ## Data of the auxiliary runner
 
-`study/run_study.py` injects defects at known rates into the clean tables, classic TEP, CIFAR-10 CLIP features from `study/embed_cifar.py` and AG News from `study/prepare_data.py`. No number of the paper comes from this runner. AG News comes from https://huggingface.co/datasets/fancyzhx/ag_news, whose card carries the tag `unknown` for the license, through `scripts/download_data.sh DIR agnews`.
+`study/run_study.py` injects defects at known rates into the clean tables, classic TEP, CIFAR-10 CLIP features from `study/embed_cifar.py` and AG News from `study/prepare_data.py`, providing a standalone synthetic-injection runner for custom sensitivity checks. AG News comes from https://huggingface.co/datasets/fancyzhx/ag_news, whose card carries the tag `unknown` for the license, through `scripts/download_data.sh DIR agnews`.
 
 ## Reference data and models
 

@@ -1,6 +1,6 @@
 # Parameters of the experiments
 
-This page lists the engineering parameters that the paper leaves out. Each section names the script that holds the values. The command line defaults are in the scripts, and the job lists fix the grids of the GPU tracks. All tree models, linear models and networks come from scikit-learn, LightGBM or PyTorch with their default settings unless a row says otherwise.
+This page lists the hyperparameters, split rules and preprocessing settings of all assessment scripts. Each section names the script that holds the values. The command line defaults are in the scripts, and the job lists fix the grids of the GPU tracks. All tree models, linear models and networks come from scikit-learn, LightGBM or PyTorch with their default settings unless a row says otherwise.
 
 ## Tables, `study/run_real_tables.py`
 
