@@ -321,12 +321,10 @@ The code, documents and result records are under the MIT license in `LICENSE`. D
 ## Citation
 
 ```bibtex
-@article{hqd_assessment,
-  title   = {Task-oriented assessment of multimodal high-quality datasets},
-  author  = {Zekai Qian and Xiaoou Ding and Muyun Zhou and Hongzhi Wang and Chen Wang},
-  journal = {Science China Information Sciences},
-  year    = {2026},
-  note    = {Submitted}
+@misc{hqd_assessment,
+  title  = {Task-oriented assessment of multimodal high-quality datasets},
+  author = {Zekai Qian and Xiaoou Ding and Muyun Zhou and Hongzhi Wang and Chen Wang},
+  year   = {2026}
 }
 ```
 
