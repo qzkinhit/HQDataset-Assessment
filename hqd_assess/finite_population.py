@@ -1,7 +1,7 @@
 """Finite-population error-rate intervals from an audit without replacement.
 
 Detector flags partition the dataset into strata prior to sampling, and audited
-items within each stratum are drawn without replacement. Each stratum's unknown
+items within each stratum are drawn by simple random sampling without replacement. Each stratum's unknown
 error count is bounded by equal-tailed hypergeometric inversion with Bonferroni
 adjustment across nonempty strata, yielding simultaneous coverage of at least
 ``confidence`` for the overall dataset error rate.

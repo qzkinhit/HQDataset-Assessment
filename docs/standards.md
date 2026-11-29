@@ -44,7 +44,7 @@ The table shows three links for further work. The documentation items and conten
 
 ## Requirement items of the assessment documents
 
-Section 6.1 of the paper assigns assessment levels to all quality requirements of 13 assessment documents. Three of them are technical documents with nearly the same content as three national standard drafts, so Table 5 counts 10 documents. [data/requirements/items.jsonl](../data/requirements/items.jsonl) holds one requirement item per line, and [analysis/requirement_levels.py](../analysis/requirement_levels.py) computes Table 5, the other numbers of Section 6 and the agreement of the two coding rounds from this file.
+Section 6.1 of the paper assigns assessment levels to all quality requirements of 13 assessment documents. Three of them are technical documents with nearly the same content as three national standard drafts, so Table 5 counts 10 documents. [data/requirements/items.jsonl](../data/requirements/items.jsonl) holds one requirement item per line, and [analysis/requirement_levels.py](../analysis/requirement_levels.py) computes Table 5, the other requirement counts in Section 6 and the agreement of the two coding rounds from this file.
 
 ### Documents and extraction unit
 
