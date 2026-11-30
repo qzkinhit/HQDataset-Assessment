@@ -77,8 +77,8 @@ GB/T 48562-2026 recommends equal weights. The floor of a single sub-indicator is
 |---|---|---|---|---|
 | Rule constraints | CFD, denial constraints, time series dependencies, Auto-Test | Given or mined rules | L2, L3 | Errors lie outside the rules, or violations are not errors |
 | Statistical sampling | SampleClean, DQM, PPI, DSL | Probability sample labels | L3 | Samples are not random, errors are rare, or fine precision is too costly |
-| Learned models | cleanlab, ZeroED, Raha, DemandClean | Few labels, reference data | L3 | Scores change with the model and the reference |
-| Task valuation | CleanML, CPClean, Shapley values, TRAK | Held-out data and retraining | L4, L5 | Cost is high, noise dominates, or the result binds to a model class |
+| Learned models | cleanlab, ZeroED, Raha | Few labels, reference data | L2, L3 | Scores change with the model and the reference |
+| Task valuation | CleanML, CPClean, DemandClean, Shapley values, TRAK | Held-out data and retraining | L4, L5 | Cost is high, noise dominates, or the result binds to a model class |
 | Human judgment | Truth inference, language-model labels, $\kappa$ and $\alpha$ | Experts and source records | L2, L3 | Reviewers disagree or drift, and cost grows with scale |
 
 The choice depends on the available truth and the budget. Clear business rules come first, because a full scan is cheap and its result is definite. A review budget goes to a stratified sample that calibrates rules and proxy metrics and turns ratio items into estimates with intervals. Without rules and a review budget the assessment relies on proxy metrics and has to state the reference and the model. The question whether data supports a task needs a task test and a check of the evaluation protocol. The question which change works needs an intervention.
@@ -95,7 +95,7 @@ The effects of quality dimensions do not add up, so an attribution by dimension 
 
 ## The six-stage procedure
 
-The six stages below operationalize the four assessment requirements at the end of Section 6.2 of the paper, namely to fix the sampling plan, the split and the label definition before results are read, to keep safety, license and authenticity out of the composite score as veto items, and to assess again after the data, labels, downstream model or target scene change. The result of each stage decides what the next stage does. When the data or the usage context changes, the assessment returns to the affected stage.
+The six stages below operationalize the four minimum requirements at the end of Section 6.2 of the paper, namely to fix the split rule, the label onset and the independent sampling units before the assessment starts, to set safety compliance, license provenance and content authenticity as veto items that other dimensions cannot offset, to report every sub-indicator that relies on manual review, automatic detectors or LLM scores as an estimate with a confidence interval, and to assess again whenever the data, labels, model class, reference corpus or time period changes. The result of each stage decides what the next stage does. When the data or the usage context changes, the assessment returns to the affected stage.
 
 1. **State the purpose and list the claims.** Compliance decides whether the data may be used, and license, source and safety need L2 or L3 with non-compensable thresholds. Selection decides which candidate fits, and the candidates need L4 on one held-out set and one model class. Improvement decides which change works and needs L5. The output is a list of claims with statistical units and lowest levels (`minimum_level`).
 2. **Fix the materials and the sampling plan before reading results.** The data version, split rule, documents and logs, strata and sample sizes are fixed. The formulas above give the sizes, and when the budget falls short the report states the precision that it can guarantee.

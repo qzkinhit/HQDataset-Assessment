@@ -20,7 +20,7 @@ def fresh_start(within=120):
             except OSError: pass
     return False
 def load(need_mib=17000, margin_mib=3000, poll=3):
-    """Model in bfloat16 on the card of this process. The process waits until the card has need + margin free, the same condition as gpu_pool3.py, polled every few seconds because the pools on the card poll every 20, and until no job has just started on the card. The memory is then held at once, so that other pools see it while the weights are read from disk."""
+    """Model in bfloat16 on the card of this process. The process waits until the card has need + margin free, polled every few seconds because the pools on the card poll every 20, and until no job has just started on the card. The memory is then held at once, so that other pools see it while the weights are read from disk."""
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     if dev == "cuda":
         while True:

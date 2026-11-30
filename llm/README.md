@@ -24,8 +24,8 @@ Test labels. IMDB and 20news are the full test sets, Amazon is a random sample o
 
 ```bash
 # CPU side, the tables and the label arrays
-python llm/prep_tables.py --root data --meta data/table_meta_real.json --out llm_work/prompts
-python llm/prep_labels.py --native native_data --dl downloads --out llm_work/labels
+python llm/prep_tables.py --root data/tables --meta data/tables/table_meta.json --out llm_work/prompts
+python llm/prep_labels.py --native downloads/label_errors --dl downloads/llm_texts --out llm_work/labels
 
 # GPU side, HQD_LLM holds prompts/ and labels/, HQD_CORPUS holds the corpus arrays, QWEN_PATH the model when it is not fetched from the hub
 export HQD_LLM=llm_work HQD_CORPUS=corpus_data
@@ -34,6 +34,6 @@ python study/gpu_pool.py --jobs llm_work/jobs/workers.jsonl --script llm/run_llm
 python study/gpu_pool.py --jobs llm_work/jobs/corpus_llm.jsonl --script corpus/run_corpus.py --out results/results_corpus.jsonl --gpus 0
 
 # CPU side again, with llm_work/units copied over
-python llm/merge_tables.py --units llm_work/units/tables --prompts llm_work/prompts --root data --meta data/table_meta_real.json --out llm_work/tables --cells results/results_llm_cells.json
-python llm/score_tables.py --root llm_work/tables --meta data/table_meta_real.json --cells results/results_llm_cells.json --out results/results_llm_tables.jsonl --procs 16 --seeds 10
+python llm/merge_tables.py --units llm_work/units/tables --prompts llm_work/prompts --root data/tables --meta data/tables/table_meta.json --out llm_work/tables --cells results/results_llm_cells.json
+python llm/score_tables.py --root llm_work/tables --meta data/tables/table_meta.json --cells results/results_llm_cells.json --out results/results_llm_tables.jsonl --procs 16 --seeds 10
 ```

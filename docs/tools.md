@@ -4,17 +4,17 @@ The table lists representative open-source tools with the version on the search 
 
 | Tool | Version | Data | Main functions | Family | Level | License |
 |---|---|---|---|---|---|---|
-| [Deequ](https://github.com/awslabs/deequ) [Schelter et al. 2018] | 2.1.0 (2026-09) | Tables on Spark | Constraints, metrics, anomaly history | Rules | L2, L3 | Apache-2.0 |
-| [Great Expectations](https://github.com/fivetran/great_expectations) | 1.24.1 (2026-10) | Tables | Expectations, validation reports | Rules | L2, L3 | Apache-2.0 |
-| [TFDV](https://github.com/tensorflow/data-validation) [Breck et al. 2019] | 1.21.0 (2026-06) | Tables | Schema checks, skew and anomalies | Rules | L2, L3 | Apache-2.0 |
+| [Deequ](https://github.com/awslabs/deequ) [Schelter et al. 2018] | 2.1.0 (2026-09) | Tables on Spark | Constraints, metrics, anomaly history | Rules | L2 | Apache-2.0 |
+| [Great Expectations](https://github.com/fivetran/great_expectations) | 1.24.1 (2026-10) | Tables | Expectations, validation reports | Rules | L2 | Apache-2.0 |
+| [TFDV](https://github.com/tensorflow/data-validation) [Breck et al. 2019] | 1.21.0 (2026-06) | Tables | Schema checks, skew and anomalies | Rules | L2 | Apache-2.0 |
 | [Soda](https://github.com/sodadata/soda-core) | 4.30.0 (2026-11) | Data warehouses | Data contracts, declarative checks | Rules | L2 | See the project |
 | [fg-data-profiling](https://github.com/Data-Centric-AI-Community/fg-data-profiling) | 4.20.0 (2026-09) | DataFrames | Profile reports and alerts | Sampling | L3 | MIT |
 | [Evidently](https://github.com/evidentlyai/evidently) | 0.7.23 (2026-09) | Tables, text, LLM | Drift detection, test suites | Sampling | L3 | Apache-2.0 |
 | [SDMetrics](https://github.com/sdv-dev/SDMetrics) | 0.33.0 (2026-10) | Synthetic tables | Fidelity and privacy reports | Sampling | L3 | MIT |
-| [cleanlab](https://github.com/cleanlab/cleanlab) [Northcutt et al. 2021] | 2.9.0 (2026-01) | Multimodal | Label errors, outliers, near duplicates | Learned | L3 | Apache-2.0 |
+| [cleanlab](https://github.com/cleanlab/cleanlab) [Northcutt et al. 2021] | 2.9.0 (2026-01) | Multimodal | Label errors, outliers, near duplicates | Learned | L2, L3 after sample labeling | Apache-2.0 |
 | [mlcroissant](https://github.com/mlcommons/croissant) [Akhtar et al. 2024] | 1.1.1 (2026-10) | Metadata | Validation of metadata schemas | Documents | L2 | Apache-2.0 |
-| [Data-Juicer](https://github.com/datajuicer/data-juicer) [Chen et al. 2024] | 1.6.2 (2026-11) | Multimodal | Over 200 operators, processing recipes | Operators | L3 | Apache-2.0 |
-| [NeMo Curator](https://github.com/NVIDIA-NeMo/Curator) | 1.4.0 (2026-10) | Multimodal | Filtering and deduplication on GPU | Operators | L3 | Apache-2.0 |
+| [Data-Juicer](https://github.com/datajuicer/data-juicer) [Chen et al. 2024] | 1.6.2 (2026-11) | Multimodal | Over 200 operators, processing recipes | Operators | L2, L4 with built-in evaluation | Apache-2.0 |
+| [NeMo Curator](https://github.com/NVIDIA-NeMo/Curator) | 1.4.0 (2026-10) | Multimodal | Filtering and deduplication on GPU | Operators | L2 | Apache-2.0 |
 | [DCLM](https://github.com/mlfoundations/dclm) [Li et al. 2024] | No tag (2025-09) | Web text | Filtering, fixed recipe, 53 evaluations | Task | L5 | MIT |
 
 Most tools stay at L2 and L3. A constraint library reports which records break the given constraints, so its conclusion covers those constraints only. A profile or drift report describes the data and needs a reference or a task test before it supports a judgement. Operator libraries change the data, and a downstream experiment shows the effect of the change. DCLM fixes a training recipe and 53 evaluations, so a corpus filter can be compared at L5.

@@ -33,7 +33,7 @@
 "content": 80,
 "construction": 80,
 "application": 100,
-"note": "评分对象为 UCI Adult 页面与压缩包内的 adult.names、old.adult.names。C2 只有人口范围与普查年份，没有逐特征统计，属判断项。UCI 页面的 Baseline Model Performance 区块在页面与渲染结果中都是空的，A4 依据 adult.names 的错误率表。C4 记 0，文档没有展示样本行。P5 记 0，只有 old.adult.names 文件和接收日期，没有版本或变更记录。 判断项: C2。",
+"note": "评分对象为 UCI Adult 页面与压缩包内的 adult.names、old.adult.names。C2 只有人口范围与普查年份，没有逐特征统计，属判断项。UCI 页面的 Baseline Model Performance 区块为空，A4 依据 adult.names 的错误率表。C4 记 0，文档没有展示样本行。P5 记 0，只有 old.adult.names 文件和接收日期，没有版本或变更记录。 判断项: C2。",
 "source_quotes": {
 "B1": {
 "quote": "48842 instances, mix of continuous and discrete (train=32561, test=16281)",
@@ -143,7 +143,7 @@
 "content": 80,
 "construction": 100,
 "application": 100,
-"note": "评分对象为 Original 版本（699 行，id 15），与 本仓库/data/tables/breast_cancer 的 699 行 11 列一致，未使用 Diagnostic 版本。B5 依据 names 文件中捐赠人的邮箱，文档没有说明它用于答疑，属判断项。P4 依据 PMC 摘要的分级说明，标签本身只给编码，属判断项。PNAS 全文 PDF 经代理只返回挑战页面，只读到摘要。C4 记 0。 判断项: B5、P4。",
+"note": "评分对象为 Original 版本（699 行，id 15），与 data/tables/breast_cancer 的 699 行 11 列一致，未使用 Diagnostic 版本。B5 依据 names 文件中捐赠人的邮箱，文档没有说明它用于答疑，属判断项。P4 依据 PMC 摘要的分级说明，标签本身只给编码，属判断项。PNAS 论文只读到摘要。C4 记 0。 判断项: B5、P4。",
 "source_quotes": {
 "B1": {
 "quote": "Number of Instances: 699 (as of 15 July 1992)",
@@ -363,7 +363,7 @@
 "content": 60,
 "construction": 60,
 "application": 60,
-"note": "NTRS 经代理返回 403，NASA RP-1218 从 Internet Archive 的同名副本读取。A5 依据报告中预测方法在直升机旋翼上的应用，它是由该数据拟合的方法的应用，属判断项。UCI 页面显示 0 citations。B5 记 0，页面只有全站 Contact 入口，创建者条目没有邮箱。C3、C4、P4、P5、A3、A4 记 0，报告把预测谱与实测谱比较，没有给出指标或数值基准。 判断项: A5。",
+"note": "NASA RP-1218 从 Internet Archive 的同名副本读取。A5 依据报告中预测方法在直升机旋翼上的应用，它是由该数据拟合的方法的应用，属判断项。UCI 页面显示 0 citations。B5 记 0，页面只有全站 Contact 入口，创建者条目没有邮箱。C3、C4、P4、P5、A3、A4 记 0，报告把预测谱与实测谱比较，没有给出指标或数值基准。 判断项: A5。",
 "source_quotes": {
 "B1": {
 "quote": "# Instances 1503",
@@ -769,7 +769,7 @@
 "content": 0,
 "construction": 40,
 "application": 40,
-"note": "Raha 仓库和 Raha 论文都没有 Soccer。REIN 的 Soccer 是 180228 行 44 列，是另一张表。soccer_full 列名和首行与 BART-Datasets.zip 的 soccer_synth_10k.csv 一致，因此按 BART 材料评分。BART 没有 Soccer 的说明文字，B2、P2、P3 只依据压缩包里的 egtask 与 ToXgene 配置文件，B5、A2、A3 是 BART 项目级陈述，没有点名 Soccer，这六项都属判断项。B1 记 0，文件名和模板写 10k，文件实际有 100000 行，本地表为 200000 行。BART 的 PVLDB 论文没有提到 Soccer。He 等 2016 年的 Falcon 论文经代理返回 403，未读到，它是否描述 Soccer 未能核实。 判断项: B2、B5、P2、P3、A2、A3。",
+"note": "Raha 仓库和 Raha 论文都没有 Soccer。REIN 的 Soccer 是 180228 行 44 列，是另一张表。soccer_full 列名和首行与 BART-Datasets.zip 的 soccer_synth_10k.csv 一致，因此按 BART 材料评分。BART 没有 Soccer 的说明文字，B2、P2、P3 只依据压缩包里的 egtask 与 ToXgene 配置文件，B5、A2、A3 是 BART 项目级陈述，没有点名 Soccer，这六项都属判断项。B1 记 0，文件名和模板写 10k，文件实际有 100000 行，本地表为 200000 行。BART 的 PVLDB 论文没有提到 Soccer。He 等 2016 年的 Falcon 论文未读到，它是否描述 Soccer 未能核实。 判断项: B2、B5、P2、P3、A2、A3。",
 "source_quotes": {
 "B2": {
 "quote": "<input table=\"data\" type=\"csv\" separator=\",\">soccer_synth_10k.csv</input>",
@@ -1431,7 +1431,7 @@
 "content": 100,
 "construction": 80,
 "application": 100,
-"note": "ucsc-real.soe.ucsc.edu:1995 在 2026-11-06 经代理和直连都返回空响应，noisylabels.com 只是指向它的框架页，站点内容来自 Wayback 2023 年到 2024 年的快照。P5 记 0，README 只有 Docta 演示的更新说明，没有数据版本记录。 判断项: 无。",
+"note": "ucsc-real.soe.ucsc.edu:1995 在 2026-11-06 无法访问，noisylabels.com 只是指向它的框架页，站点内容来自 Wayback 2023 年到 2024 年的快照。P5 记 0，README 只有 Docta 演示的更新说明，没有数据版本记录。 判断项: 无。",
 "source_quotes": {
 "B1": {
 "quote": "a numpy array with length 50K",
@@ -3515,7 +3515,7 @@
 "content": 40,
 "construction": 20,
 "application": 100,
-"note": "评分对象为 CleanML 文档、压缩包 Readme 和 Kaggle Titanic 竞赛页。DatasetDescriptions.pdf 写 11 个属性，压缩包 Readme 写 12 个属性，raw.csv 为 12 列。DatasetDescriptions.pdf 引用的 Kaggle 地址 upendr/titanic-machine-learning-from-disaster 通过 Kaggle 接口返回 403。B5 依据竞赛页的 Discord 入口，这是平台社区而不是数据支持，属判断项。C5 依据数据字典对家庭关系定义的括注，没有成段写明局限，属判断项。A5 依据竞赛页的滚动榜单说明。乘客名单如何整理没有写明，P2、P3 记 0。C2、C3、C4、P4、P5 记 0。 判断项: B5、C5、A5。",
+"note": "评分对象为 CleanML 文档、压缩包 Readme 和 Kaggle Titanic 竞赛页。DatasetDescriptions.pdf 写 11 个属性，压缩包 Readme 写 12 个属性，raw.csv 为 12 列。DatasetDescriptions.pdf 引用的 Kaggle 地址 upendr/titanic-machine-learning-from-disaster 已无法访问。B5 依据竞赛页的 Discord 入口，这是平台社区而不是数据支持，属判断项。C5 依据数据字典对家庭关系定义的括注，没有成段写明局限，属判断项。A5 依据竞赛页的滚动榜单说明。乘客名单如何整理没有写明，P2、P3 记 0。C2、C3、C4、P4、P5 记 0。 判断项: B5、C5、A5。",
 "source_quotes": {
 "B1": {
 "quote": "This dataset [9] contains 891 records and 11 attributes from the Titanic including name, sex, etc.",
@@ -4374,7 +4374,7 @@
 "content": 100,
 "construction": 100,
 "application": 100,
-"note": "评分对象为 CaltechDATA 记录和 Griffin 等的技术报告。摘要和 CaltechDATA 写 256 个类别共 30607 张，报告图 2 显示 30607 包含第 257 类 clutter（827 张），256 个类别实为 29,780 张。技术报告的 PDF 文字不可提取，相关引文按页面图像读取。B2 只有压缩包名，属判断项。B5 依据报告中征集意见的邮箱，属判断项。A5 依据 CaltechDATA 的 isCitedBy 关联记录，只有一条 DOI，属判断项。 判断项: B2、B5、A5。",
+"note": "评分对象为 CaltechDATA 记录和 Griffin 等的技术报告。摘要和 CaltechDATA 写 256 个类别共 30607 张，报告图 2 显示 30607 包含第 257 类 clutter（827 张），256 个类别实为 29,780 张。相关引文按技术报告的页面读取。B2 只有压缩包名，属判断项。B5 依据报告中征集意见的邮箱，属判断项。A5 依据 CaltechDATA 的 isCitedBy 关联记录，只有一条 DOI，属判断项。 判断项: B2、B5、A5。",
 "source_quotes": {
 "B1": {
 "quote": "a challenging set of 256 object categories containing a total of 30607 images.",
@@ -4496,7 +4496,7 @@
 "content": 100,
 "construction": 100,
 "application": 100,
-"note": "评分对象为 ImageNet 官网的 Wayback 快照、ILSVRC 2012 页面和 Russakovsky 等的论文，官网直连在本次访问时不可达。官网页头仍写 21841 synsets，2021 年更新页写已移除 2,702 个 synsets，两处数字不一致。规模和划分按 ILSVRC 2012 的下载页和论文计分。 判断项: 无。",
+"note": "评分对象为 ImageNet 官网的 Wayback 快照、ILSVRC 2012 页面和 Russakovsky 等的论文，官网在本次查阅时无法访问。官网页头仍写 21841 synsets，2021 年更新页写已移除 2,702 个 synsets，两处数字不一致。规模和划分按 ILSVRC 2012 的下载页和论文计分。 判断项: 无。",
 "source_quotes": {
 "B1": {
 "quote": "contains 1,281,167 training images, 50,000 validation images and 100,000 test images.",

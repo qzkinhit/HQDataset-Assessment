@@ -12,4 +12,4 @@ This folder holds the small files of the experiments. [docs/datasets.md](../docs
 
 The scripts read the two last folders from the download folder. `scripts/download_data.sh DIR cifair labelerrors` writes the same files there, together with the label arrays that are too large for the repository.
 
-The competition rules of Mercedes limit the use of the data to the competition, so `tables/mercedes/` holds only `rules.txt`. Its `dirty_index.csv` and `clean_index.csv` come from the REIN benchmark and go into that folder.
+The Kaggle competition rules do not permit redistribution of the Mercedes data, so `tables/mercedes/` holds only `rules.txt`. Its `dirty_index.csv` and `clean_index.csv` come from the REIN benchmark and go into that folder.
