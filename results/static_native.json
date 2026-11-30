@@ -1,8 +1,8 @@
 {
-"Titanic": 90.067,
-"Citation": 98.478,
-"University": 97.917,
 "Marketing": 97.057,
+"Titanic": 90.067,
+"University": 97.917,
+"Citation": 98.478,
 "USCensus": 99.079,
 "Movie": 90.257,
 "Restaurant": 98.534,
@@ -12,13 +12,13 @@
 "Airbnb": 92.278,
 "Credit": 96.822,
 "KDD": 84.354,
-"datacomp": 93.749,
-"mirflickr": 96.046,
+"datacomp": 92.856,
+"mirflickr": 95.481,
 "edm": 98.524,
 "ddpm": 98.514,
 "cifake": 94.93,
 "civil": 99.924,
 "camelyon": 100.0,
 "tepl": 98.404,
-"dclm": 92.172
+"dclm": 91.054
 }

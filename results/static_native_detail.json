@@ -1,4 +1,13 @@
 {
+"Marketing": {
+"records_raw": 8993,
+"records_missing_values": 8993,
+"rates": {
+"missing_values": 0.2354053152451907
+},
+"P": 97.05743355943511,
+"sec": 0.1
+},
 "Titanic": {
 "records_raw": 891,
 "records_missing_values": 891,
@@ -6,7 +15,16 @@
 "missing_values": 0.7946127946127947
 },
 "P": 90.06734006734007,
-"sec": 0.0
+"sec": 0.1
+},
+"University": {
+"records_raw": 210,
+"records_inconsistency": 210,
+"rates": {
+"inconsistency": 0.16666666666666666
+},
+"P": 97.91666666666666,
+"sec": 0.1
 },
 "Citation": {
 "records_raw": 5005,
@@ -16,25 +34,7 @@
 "duplicates": 0.121726963821707
 },
 "P": 98.47841295222867,
-"sec": 0.0
-},
-"University": {
-"records_raw": 210,
-"records_inconsistency": 210,
-"rates": {
-"inconsistency": 0.16666666666666666
-},
-"P": 97.91666666666666,
-"sec": 0.0
-},
-"Marketing": {
-"records_raw": 8993,
-"records_missing_values": 8993,
-"rates": {
-"missing_values": 0.2354053152451907
-},
-"P": 97.05743355943511,
-"sec": 0.0
+"sec": 0.1
 },
 "USCensus": {
 "records_raw": 32561,
@@ -43,7 +43,7 @@
 "missing_values": 0.07367709836921471
 },
 "P": 99.07903627038482,
-"sec": 0.1
+"sec": 0.2
 },
 "Movie": {
 "records_raw": 9329,
@@ -55,7 +55,7 @@
 "inconsistency": 0.5116328937493299
 },
 "P": 90.25678138737,
-"sec": 0.2
+"sec": 0.4
 },
 "Restaurant": {
 "records_raw": 12007,
@@ -67,7 +67,7 @@
 "inconsistency": 0.052136253851919716
 },
 "P": 98.53418839010577,
-"sec": 0.5
+"sec": 0.6
 },
 "Company": {
 "records_raw": 128889,
@@ -76,7 +76,7 @@
 "inconsistency": 0.0010045045752044323
 },
 "P": 99.98744369280995,
-"sec": 1.4
+"sec": 1.6
 },
 "EEG": {
 "records_raw": 14980,
@@ -91,7 +91,7 @@
 "outliers": 0.02703604806408545
 },
 "P": 99.66204939919892,
-"sec": 4.4
+"sec": 4.6
 },
 "Sensor": {
 "records_raw": 62076,
@@ -106,7 +106,7 @@
 "outliers": 0.01991107674463561
 },
 "P": 99.75111154069205,
-"sec": 10.4
+"sec": 10.2
 },
 "Airbnb": {
 "records_raw": 33145,
@@ -126,7 +126,7 @@
 "missing_values": 0.20687886559058682
 },
 "P": 92.27764016916208,
-"sec": 20.3
+"sec": 19.8
 },
 "Credit": {
 "records_raw": 150000,
@@ -143,7 +143,7 @@
 "missing_values": 0.19820666666666667
 },
 "P": 96.82195561685333,
-"sec": 23.2
+"sec": 22.7
 },
 "KDD": {
 "records_raw": 131329,
@@ -159,21 +159,21 @@
 "outliers": 0.4931092118956763
 },
 "P": 84.3542230115733,
-"sec": 58.6
+"sec": 57.3
 },
 "datacomp": {
 "consistency_pool": 0.49993375139171514,
 "rates": {
 "consistency": 0.5000662486082849
 },
-"P": 93.74917189239645
+"P": 92.85619644845308
 },
 "mirflickr": {
 "consistency_pool": 0.6837,
 "rates": {
 "consistency": 0.3163
 },
-"P": 96.04625
+"P": 95.48142857142857
 },
 "edm": {
 "precision": 0.8818999528884888,
@@ -254,11 +254,11 @@
 "stop_fail": 0.0017804178648933595,
 "words_fail": 0.006116596858423961
 },
-"baseline_P": 99.86498155995783,
+"baseline_P": 99.84569321138038,
 "rates": {
 "rule_fail": 0.5483249215117434,
 "near_duplicate": 0.07789611731510551
 },
-"P": 92.17223701466439
+"P": 91.05398515961645
 }
 }

@@ -211,8 +211,8 @@ def protocol_rows(R):
 def _docs(R):
     return {r["name"]: r.get("score") for r in _load(R, "dataset_docs.json") or []}
 def _static(R):
-    """Static score of the raw data by the formula of GB/T 48562-2026 on the data quality dimension, the rates that can be measured on a dataset enter its sub-indicators."""
-    P = lambda *rates: 100 * (8 - sum(rates)) / 8; out = {}; T = _load(R, "tables_summary.json")
+    """Static score of the raw data by the formula of GB/T 48562-2026 on the data quality dimension, the rates that can be measured on a dataset enter its sub-indicators. Data that need no annotation (the corpora and the image-text pools) give annotation conformity the weight 0 (Clause 5.3.2), the other 7 items weigh equally."""
+    P = lambda *rates: 100 * (8 - sum(rates)) / 8; P7 = lambda *rates: 100 * (7 - sum(rates)) / 7; out = {}; T = _load(R, "tables_summary.json")
     if T:
         for k, v in T["base"].items(): out[k] = v["P_data"]
     V = _jsonl(R, "results_vision.jsonl")
@@ -228,10 +228,10 @@ def _static(R):
     for k, v in _label_errors(R).items():
         if "rate" in v: out[k] = P(v["rate"])
     S = _load(R, "corpus_static.json")
-    if S: out["c4"] = P(S["rule_fail"], S["near_duplicate"]); out["c4dup"] = P(S["near_duplicate"])
+    if S: out["c4"] = P7(S["rule_fail"], S["near_duplicate"]); out["c4dup"] = P7(S["held_out_near_duplicate"])     # the 4000 held-out documents that the corpus track scores
     out.update(_static_cleanml_rates(R))
     for key, fn in (("datacomp", "results_datacomp.jsonl"), ("mirflickr", "results_mirflickr.jsonl")):
-        for r in _jsonl(R, fn)[:1]: out[key] = P(1 - r["consistency_pool"])
+        for r in _jsonl(R, fn)[:1]: out[key] = P7(1 - r["consistency_pool"])
     Fi = _load(R, "results_fidelity.json") or {}
     for k in ("edm", "ddpm", "cifake"):
         if k in Fi: out[k] = P(1 - Fi[k]["precision"])

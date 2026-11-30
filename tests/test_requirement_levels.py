@@ -21,17 +21,17 @@ FORMS = {"doc_presence", "record_ratio", "scale_ratio", "model_ratio", "sampled_
 RULE_CORRECTED = {"G48562-S2": "L1", "G48560-0013": "L1", "G48560-0015": "L1"}
 # Table 5 of the survey: Items, L1 to L5, Sampling, Threshold, Scored, N>G
 TABLE5 = {
-    "G48562 (T04)": [44, 8, 18, 17, 1, 0, 0, 4, 20, 30],
-    "G48560": [225, 20, 187, 18, 0, 0, 3, 1, 0, 178],
-    "G48561 (T03)": [8, 3, 5, 0, 0, 0, 0, 0, 0, 3],
-    "G48563 (T02)": [17, 0, 0, 17, 0, 0, 0, 16, 0, 0],
+    "G48562": [21, 8, 7, 5, 1, 0, 0, 5, 20, 19],
+    "G48560": [225, 20, 188, 17, 0, 0, 1, 3, 0, 179],
+    "G48561": [8, 3, 5, 0, 0, 0, 0, 0, 0, 3],
+    "G48563": [31, 16, 0, 15, 0, 0, 0, 30, 0, 14],
     "DPQ": [74, 11, 43, 20, 0, 0, 0, 0, 74, 35],
     "T01": [6, 1, 3, 0, 2, 0, 0, 0, 0, 4],
     "ISO/IEC 25012, 25024": [4, 4, 0, 0, 0, 0, 0, 0, 0, 0],
     "NIST AI 100-1": [6, 2, 3, 0, 1, 0, 0, 0, 0, 1],
     "NIST AI 600-1": [27, 13, 11, 3, 0, 0, 0, 0, 0, 17],
-    "Total": [411, 62, 270, 75, 4, 0, 3, 21, 94, 268],
-    "Share (%)": [100, 15.1, 65.7, 18.2, 1.0, 0, 0.7, 5.1, 22.9, 65.2],
+    "Total": [402, 78, 260, 60, 4, 0, 1, 38, 94, 272],
+    "Share (%)": [100, 19.4, 64.7, 14.9, 1.0, 0, 0.2, 9.5, 23.4, 67.7],
 }
 
 
@@ -43,7 +43,7 @@ def summary():
 
 def test_items_file_has_the_public_fields():
     items = [json.loads(line) for line in open(ITEMS, encoding="utf-8")]
-    assert len(items) == len({r["id"] for r in items}) == 479
+    assert len(items) == len({r["id"] for r in items}) == 402
     for r in items:
         assert list(r) == FIELDS, r["id"]
         assert all(isinstance(r[k], bool) for k in ("sampling", "threshold", "aggregation")), r["id"]
@@ -59,12 +59,10 @@ def test_items_file_has_the_public_fields():
 
 def test_documents_and_items(summary):
     x = summary["section_6"]
-    assert (x["documents"], x["domestic"], x["international"], x["items"]) == (13, 9, 4, 479)
-    pairs = summary["pairs"]
-    assert {k: v["items"] for k, v in pairs.items()} == {"G48562, T04": [44, 44], "G48561, T03": [8, 8], "G48563, T02": [17, 16]}
-    assert [p["only_in_draft"] for p in pairs.values()] == [[], [], ["G48563-0016"]] and not any(p["only_in_technical_document"] for p in pairs.values())
-    assert [p["coded_differently"] for p in pairs.values()] == [["G48562-0205", "G48562-S2"], [], []]
-    assert (x["documents_counted"], x["items_counted"]) == (10, 411)
+    assert (x["documents"], x["domestic"], x["international"], x["items"]) == (10, 6, 4, 402)
+    assert (x["documents_counted"], x["items_counted"]) == (10, 402)
+    items = [json.loads(line) for line in open(ITEMS, encoding="utf-8")]
+    assert all("征求意见稿" not in r["document"] for r in items if r["file"].startswith("G4856"))
 
 
 def test_table_5(summary):
@@ -77,12 +75,12 @@ def test_matched_is_the_most_frequent_given_level_and_most_items_need_a_higher_l
     total = dict(zip(summary["table5"]["columns"], summary["table5"]["rows"]["Total"]))
     assert max(LEVELS, key=total.get) == "L2"
     assert 2 * total["N>G"] > total["Items"]
-    assert summary["section_6"]["threshold_by_file"] == {"G48562": 4, "G48560": 1, "G48563": 16}
+    assert summary["section_6"]["threshold_by_file"] == {"G48562": 5, "G48560": 3, "G48563": 30}
 
 
 @pytest.mark.parametrize("group, items, agreement, kappa", [
-    ("all", 479, (91.6, 86.4, 95.2), (0.85, 0.70, 0.88)),
-    ("domestic", 442, None, (0.85, 0.69, 0.89)),
+    ("all", 402, (87.6, 82.1, 94.8), (0.77, 0.63, 0.87)),
+    ("domestic", 365, None, (0.76, 0.60, 0.88)),
     ("international", 37, None, (0.79, 0.66, 0.74)),
 ])
 def test_agreement_of_the_two_rounds(summary, group, items, agreement, kappa):
@@ -94,32 +92,32 @@ def test_agreement_of_the_two_rounds(summary, group, items, agreement, kappa):
 
 
 def test_items_with_a_disagreement(summary):
-    assert summary["agreement"]["items_with_disagreement"] == 89
+    assert summary["agreement"]["items_with_disagreement"] == 94
 
 
 def test_items_judged_by_people_or_detectors_lack_sampling(summary):
     x = summary["section_6"]
     assert len(x["files_with_given_L2"]) == 7
     assert x["files_with_given_L2_without_sampling"] == ["G48562", "G48561", "DPQ", "T01", "NAI100", "NAI600"]
-    assert x["items_with_sampling"] == ["G48560-0002", "G48560-0003", "G48560-0009"]
-    assert x["given_L2_without_sampling"] == 268
+    assert x["items_with_sampling"] == ["G48560-0009"]
+    assert (x["given_L2_without_sampling"], x["given_L2"]) == (259, 260)
     assert x["scored_with_sampling"] == 0 and x["files_with_scored"] == ["G48562", "DPQ"]
 
 
 def test_items_that_read_only_documents(summary):
     x = summary["section_6"]
-    assert len(x["files_with_given_L1"]) == 9
-    assert x["given_L1_needed_higher"] == 40
-    assert len(x["files_where_most_L1_need_higher"]) == 5
+    assert len(x["files_with_given_L1"]) == 10
+    assert x["given_L1_needed_higher"] == 54
+    assert len(x["files_where_most_L1_need_higher"]) == 6
     n = x["given_L1_by_needed"]
-    assert (n["L2"], n["L3"] + n["L4"] + n["L5"], n["L1"]) == (34, 6, 22)
+    assert (n["L2"], n["L3"] + n["L4"] + n["L5"], n["L1"]) == (45, 9, 24)
 
 
 def test_no_item_reaches_the_interventional_level(summary):
     x = summary["section_6"]
     assert x["given_L5"] == 0 and x["reading_a_version_with_one_change"] == 0
     assert x["given_L4"] == ["G48562-0305", "T01-0005", "T01-0006", "NAI100-01"]
-    assert x["needed_L4_or_L5"] == 13 and len(x["files_with_needed_L4_or_L5"]) == 6
+    assert x["needed_L4_or_L5"] == 16 and len(x["files_with_needed_L4_or_L5"]) == 7
 
 
 def test_command_line():

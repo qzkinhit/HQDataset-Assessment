@@ -145,7 +145,7 @@ Gradient boosting with automatic early stopping on more than 10000 records turns
 | Seeds | 0 to 4 for sizes S, M and L at the two main budgets, 0 to 2 for the other sizes and budgets |
 | Model | GPT-2 architecture, 256 positions, no dropout, trained from scratch |
 | Training | One pass over the tokens, at least 100 steps, batch size 48, sequence length 256, AdamW with learning rate $3\times 10^{-4}$, weight decay 0.01 and betas 0.9 and 0.99, warmup of 500 steps, cosine decay, gradient norm 1.0 |
-| Evaluation | Per-token loss on 4000 held-out C4 documents, 4000 of them without a near duplicate, and 4000 Wikipedia articles, at most 256 tokens each, sampled with seed 99 |
+| Evaluation | Per-token loss on 4000 held-out C4 documents, on another 4000 held-out documents without a near duplicate in the corpus, and on 4000 Wikipedia articles, at most 256 tokens each, sampled with seed 99 |
 
 | Size | Layers | Heads | Embedding | Parameters in millions |
 |---|---|---|---|---|
@@ -261,9 +261,9 @@ Gradient boosting with automatic early stopping on more than 10000 records turns
 
 | Parameter | Value |
 |---|---|
-| Score | $P=\tfrac{100}{8}(8-\sum_i r_i)$ over the rates $r_i$ that can be measured on the dataset, the formula of GB/T 48562-2026 on the data quality dimension |
+| Score | $P=\tfrac{100}{K}(K-\sum_i r_i)$ over the rates $r_i$ that can be measured on the dataset, the formula of GB/T 48562-2026 on the data quality dimension with equal weights, $K=7$ for the corpora and the image-text pools, which need no annotation, and $K=8$ otherwise |
 | CleanML tables | One rate per error type, records with a missing value, records removed by the deduplicated version, records with a cell changed by the inconsistency repair, and records with a cell changed by an outlier detector, the median over the detectors |
-| Corpora | Share of documents that fail the rule filter and share of documents in a near-duplicate group, on all documents of the shards |
+| Corpora | Share of documents that fail the rule filter and share of documents in a near-duplicate group, on all documents of the shards, and for the C4 held-out set the near-duplicate share among the 4000 held-out documents that the corpus track scores |
 | Image-text pools | One minus the consistency sub-indicator of the whole pool |
 | Synthetic images | One minus the precision of `native/fidelity.py` |
 | TEP, large | Missing cells, non-finite cells and duplicate records |

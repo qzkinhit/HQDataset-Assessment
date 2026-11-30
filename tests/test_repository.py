@@ -162,11 +162,16 @@ def test_reviewer_votes_match_the_stored_counts():
 
 def test_static_rates_of_the_corpus_on_small_arrays(tmp_path):
     np = pytest.importorskip("numpy")
-    np.savez(tmp_path / "c4.npz", alpha=np.array([.9, .9, .1, .9]), rep=np.array([.1, .1, .1, .9]), stop=np.array([.5, .5, .5, .5]), words=np.array([60, 60, 60, 60]))
-    np.save(tmp_path / "c4_group.npy", np.array([0, 0, 2, 3]))
+    # 50 documents: two fail the rule filter, documents 0 and 1 and documents 36 and 37 are near duplicates; of the held-out documents
+    # (hash split, indices 37 and 40) document 40 has fewer than 32 tokens, so the held-out set scored by the corpus track is document 37
+    n = 50; alpha = np.full(n, .9); alpha[2] = .1; rep = np.full(n, .1); rep[3] = .9
+    offsets = np.concatenate([[0], np.cumsum(np.where(np.arange(n) == 40, 10, 40))])
+    np.savez(tmp_path / "c4.npz", alpha=alpha, rep=rep, stop=np.full(n, .5), words=np.full(n, 60), offsets=offsets)
+    group = np.arange(n); group[1] = 0; group[37] = 36
+    np.save(tmp_path / "c4_group.npy", group)
     out = tmp_path / "out.json"
     done = subprocess.run([sys.executable, os.path.join(ROOT, "corpus", "static_corpus.py"), str(tmp_path), str(out)], capture_output=True, text=True, timeout=60)
     assert done.returncode == 0, done.stderr
     stored = json.load(open(out))
-    assert stored == dict(rule_fail=0.5, near_duplicate=0.5, docs=4)
+    assert stored == dict(rule_fail=pytest.approx(0.04), near_duplicate=pytest.approx(0.08), docs=50, held_out_near_duplicate=1.0, held_out_docs=1)
 

@@ -8,9 +8,8 @@ ITEMS = os.path.join(HERE, "..", "data", "requirements", "items.jsonl")
 LEVELS = ["L1", "L2", "L3", "L4", "L5"]
 CODES = ("given", "needed", "form")
 COLUMNS = ["Items"] + LEVELS + ["Sampling", "Threshold", "Scored", "N>G"]
-DUPLICATES = {"T04": "G48562", "T03": "G48561", "T02": "G48563"}     # technical document and the national standard draft with nearly the same content
 INTERNATIONAL = ("I25012", "I25024", "NAI100", "NAI600")
-ROWS = [("G48562 (T04)", ["G48562"]), ("G48560", ["G48560"]), ("G48561 (T03)", ["G48561"]), ("G48563 (T02)", ["G48563"]), ("DPQ", ["DPQ"]), ("T01", ["T01"]),
+ROWS = [("G48562", ["G48562"]), ("G48560", ["G48560"]), ("G48561", ["G48561"]), ("G48563", ["G48563"]), ("DPQ", ["DPQ"]), ("T01", ["T01"]),
         ("ISO/IEC 25012, 25024", ["I25012", "I25024"]), ("NIST AI 100-1", ["NAI100"]), ("NIST AI 600-1", ["NAI600"])]
 join = ", ".join
 
@@ -40,7 +39,7 @@ def compute(path=ITEMS):
     by = collections.defaultdict(list)
     for r in items:
         by[r["file"]].append(r)
-    files = [f for f in by if f not in DUPLICATES]                      # the 10 documents of Table 5
+    files = list(by)                                                    # the 10 documents of Table 5
     assert sorted(f for _, fs in ROWS for f in fs) == sorted(files)
     kept = [r for f in files for r in by[f]]
 
@@ -50,12 +49,6 @@ def compute(path=ITEMS):
     table = {name: row([r for f in fs for r in by[f]]) for name, fs in ROWS}
     table["Total"] = row(kept)
     table["Share (%)"] = [round(100 * v / len(kept), 1) for v in table["Total"]]
-    pairs = {}
-    for tech, draft in DUPLICATES.items():
-        a, b = ({r["name"]: r for r in by[f]} for f in (draft, tech))                # items of the two versions matched by name
-        assert len(a) == len(by[draft]) and len(b) == len(by[tech])
-        pairs[f"{draft}, {tech}"] = dict(items=[len(a), len(b)], only_in_draft=[a[k]["id"] for k in a if k not in b], only_in_technical_document=[b[k]["id"] for k in b if k not in a],
-                                         coded_differently=[a[k]["id"] for k in a if k in b and any(a[k][c] != b[k][c] for c in CODES)])
     l1 = [r for r in kept if r["given"] == "L1"]
     l2 = [r for r in kept if r["given"] == "L2"]
     with_l2 = where(lambda r: r["given"] == "L2")
@@ -78,18 +71,14 @@ def compute(path=ITEMS):
     rounds["items_with_disagreement"] = sum(r["round1"] != r["round2"] for r in items)
     # items of given level L1 whose needed level is L1 in one round and L2 in the other, the most frequent disagreement of the needed level
     rounds["needed_L1_against_L2_on_given_L1"] = sum(r["given"] == "L1" and {r["round1"]["needed"], r["round2"]["needed"]} == {"L1", "L2"} for r in items)
-    return dict(items_per_document={f: len(rs) for f, rs in by.items()}, pairs=pairs, table5=dict(columns=COLUMNS, rows=table), section_6=numbers, agreement=rounds)
+    return dict(items_per_document={f: len(rs) for f, rs in by.items()}, table5=dict(columns=COLUMNS, rows=table), section_6=numbers, agreement=rounds)
 
 
 def report(s):
     x, a = s["section_6"], s["agreement"]
     width = [max(len(c), 5) + 2 for c in COLUMNS]
-    lines = [f"{x['items']} items in {x['documents']} documents ({x['domestic']} domestic, {x['international']} international), "
-             f"{x['items_counted']} items in the {x['documents_counted']} documents without {join(DUPLICATES)}",
+    lines = [f"{x['items']} items in {x['documents']} documents ({x['domestic']} domestic, {x['international']} international)",
              "Items per document: " + join(f"{f} {n}" for f, n in s["items_per_document"].items())]
-    for pair, p in s["pairs"].items():
-        lines.append(f"{pair}: {p['items'][0]} and {p['items'][1]} items, only in the draft: {join(p['only_in_draft']) or 'none'}, "
-                     f"only in the technical document: {join(p['only_in_technical_document']) or 'none'}, coded differently: {join(p['coded_differently']) or 'none'}")
     lines += ["", "Table 5", f"{'Document':22s}" + "".join(f"{c:>{w}s}" for c, w in zip(COLUMNS, width))]
     for name, values in s["table5"]["rows"].items():
         lines.append(f"{name:22s}" + "".join(f"{v:>{w}.1f}" if isinstance(v, float) else f"{v:>{w}d}" for v, w in zip(values, width)))

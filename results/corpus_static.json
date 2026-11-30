@@ -1,1 +1,1 @@
-{"rule_fail": 0.12110459590327727, "near_duplicate": 0.011741406536495557, "docs": 1068952}
+{"rule_fail": 0.12110459590327727, "near_duplicate": 0.011741406536495557, "docs": 1068952, "held_out_near_duplicate": 0.01175, "held_out_docs": 4000}

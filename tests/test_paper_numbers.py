@@ -65,6 +65,7 @@ def test_floors_under_general_weights():
     assert weighted_item_floor(1 / 8) == pytest.approx(0.2)
     assert weighted_item_floor(0.1) == pytest.approx(0.0, abs=1e-12)
     assert weighted_item_floor(0.05) == 0.0
+    assert weighted_item_floor(0.0) == 0.0
     weights = [0.1] + [0.9 / 7] * 7
     assert passes(dimension_score([0.0] + [1.0] * 7, weights))
     weights = [0.2] + [0.8 / 7] * 7

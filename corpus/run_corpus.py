@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Web corpus track. A small language model is trained from scratch on real web text (C4) kept by a quality filter, with the token budget fixed, and scored by per-token held-out loss
-on three references: unseen C4 documents, C4 documents with no near duplicate in the pool, and Wikipedia. The filters are the ones named in standards and papers: lowest perplexity (the reading of the draft standard's Annex A),
+on three references: unseen C4 documents, C4 documents with no near duplicate in the pool, and Wikipedia. The filters are the ones named in standards and papers: lowest perplexity (the reading of Annex A of TC609-5-2025-04),
 middle perplexity, heuristic rules, near-duplicate removal, and random selection. Nothing is injected. Mode "ppl" scores every document once with a pretrained model."""
 import argparse, json, os, time, fcntl, zlib
 import numpy as np, torch

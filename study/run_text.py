@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Language-model track of the controlled study. A small pretrained model is fine-tuned on a five-domain pool under one controlled corpus defect or a
 quality filter, and scored by per-token held-out negative log-likelihood per domain. Low-quality documents come from the pool itself (truncated,
-template, cross-domain and low-tier web text). Document-level PPL under the untouched model is computed once, because the draft standard names PPL in its Annex A."""
+template, cross-domain and low-tier web text). Document-level PPL under the untouched model is computed once, because the technical document TC609-5-2025-04 names PPL in its Annex A."""
 import argparse, ast, json, os, time, fcntl, zlib
 import numpy as np, torch
 from transformers import AutoModelForCausalLM, AutoTokenizer

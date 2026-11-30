@@ -1,8 +1,9 @@
 """Scores of the standard and the compensation computation of Section 3.2 of the survey.
 
-The dimension scores follow the score formula of GB/T 48562-2026 as published in
-the public draft and in the technical document TC609-5-2025-04. Every ratio is a
-sub-indicator in [0, 1] and every dimension passes at 90 points.
+The dimension scores follow formulas (1) to (4) of GB/T 48562-2026 (Clauses 5.2 to
+5.4). The eight record ratios of the data quality dimension lie in [0, 1], and every
+dimension passes at 90 points. For data that need no annotation, annotation conformity (0203) and annotation
+accuracy (0304) take the weight 0 and the other weights are rescaled to sum to one.
 """
 from __future__ import annotations
 
@@ -96,15 +97,17 @@ def dimension_score(values: Iterable[float], weights: Optional[Sequence[float]] 
 
 
 def data_quality_score(rate_missing: float, rate_domain: float, rate_value: float,
-                       other_items: int = 5) -> float:
+                       other_items: int = 5, annotation_needed: bool = True) -> float:
     """Data quality score of a table with a dirty and a clean version.
 
     Missing values enter structural completeness, out-of-domain values enter format
     conformity and wrong values inside the domain enter content authenticity. The
     other five items of the dimension cannot be read from the two tables and count as
-    full marks. The rates are shares of records.
+    full marks. The rates are shares of records. When the data need no annotation,
+    annotation conformity takes the weight 0 (Clause 5.3.2) and one item fewer counts.
     """
-    items = [1.0 - rate_missing, 1.0 - rate_domain, 1.0 - rate_value] + [1.0] * other_items
+    rest = other_items if annotation_needed else other_items - 1
+    items = [1.0 - rate_missing, 1.0 - rate_domain, 1.0 - rate_value] + [1.0] * rest
     return dimension_score(items)
 
 
@@ -164,8 +167,11 @@ def weighted_item_floor(weight: float, line: float = PASS_LINE) -> float:
     """Lowest value of an item of a given weight when the other items are full.
 
     The floor is 1 - 0.1 divided by the weight, and an item with a weight of at most
-    0.1 can reach zero while the dimension still passes.
+    0.1 can reach zero while the dimension still passes. An item of weight 0, such as
+    annotation conformity for data that need no annotation, has no floor.
     """
+    if weight <= 0:
+        return 0.0
     return max(0.0, 1.0 - (1.0 - line / 100.0) / weight)
 
 

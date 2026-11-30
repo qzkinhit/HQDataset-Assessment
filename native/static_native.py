@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static scores and record counts of the native tracks. The score is P = 100 (8 - sum of the measurable rates) / 8, the formula of GB/T 48562-2026 on the data quality dimension, and every rate is measured on the data as published.
+"""Static scores and record counts of the native tracks. The score is P = 100 (8 - sum of the measurable rates) / 8, the formula of GB/T 48562-2026 on the data quality dimension with equal weights, and every rate is measured on the data as published. Data that need no annotation, the DCLM corpus and the image-text pools of DataComp and MIRFLICKR, give annotation conformity (0203) the weight 0 as Clause 5.3.2 of the standard prescribes, so their score is P = 100 (7 - sum of the rates) / 7.
 CleanML tables: one rate per error type of the benchmark, records with a missing value, records removed by the deduplicated version, records with a cell changed by the inconsistency repair, and records with a cell changed by an outlier detector, the median over the detectors. DCLM: the rule and near-duplicate rates computed for C4 (corpus/prep_corpus.py, corpus/run_corpus.py) on the unfiltered pool. DataComp and MIRFLICKR: one minus the consistency of the pool. Synthetic images: one minus precision. TEP large, Camelyon17 and CivilComments: a scan for format errors, missing values and duplicate records."""
 import argparse, glob, hashlib, io, json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "corpus")); sys.path.insert(0, HERE)
@@ -11,6 +11,7 @@ from multiprocessing import Pool
 import run_cleanml as M
 ap = argparse.ArgumentParser(); ap.add_argument("--native", default="."); ap.add_argument("--rieth"); ap.add_argument("--procs", type=int, default=48); ap.add_argument("--out", default="."); A = ap.parse_args(); A.native = os.path.abspath(A.native); A.out = os.path.abspath(A.out); A.rieth = os.path.abspath(A.rieth)
 P = lambda *rates: 100 * (8 - sum(rates)) / 8
+P_unlabeled = lambda *rates: 100 * (7 - sum(rates)) / 7     # data without annotation, 0203 has the weight 0 (GB/T 48562-2026, 5.3.2)
 def changed_rows(a, b):
     """records with at least one changed cell, a number compared as a number and two missing values as equal"""
     out = np.zeros(len(a), bool)
@@ -78,12 +79,12 @@ if __name__ == "__main__":
     native = {}
     for l in open(f"{A.native}/results_datacomp.jsonl"): native["datacomp"] = json.loads(l)["consistency_pool"]; break
     for l in open(f"{A.native}/results_mirflickr.jsonl"): native["mirflickr"] = json.loads(l)["consistency_pool"]; break
-    for k, c in native.items(): out[k] = dict(consistency_pool=c, rates=dict(consistency=1 - c), P=P(1 - c))
+    for k, c in native.items(): out[k] = dict(consistency_pool=c, rates=dict(consistency=1 - c), P=P_unlabeled(1 - c))
     F = json.load(open(f"{A.native}/results_fidelity.json"))
     for k in ("edm", "ddpm", "cifake"): out[k] = dict(precision=F[k]["precision"], rates=dict(precision=1 - F[k]["precision"]), P=P(1 - F[k]["precision"]))
     out["civil"] = civil(); print("civil", out["civil"], flush=True); out["camelyon"] = camelyon(); print("camelyon", out["camelyon"], flush=True); out["tepl"] = tep_large(); print("tepl", out["tepl"], flush=True)
     os.chdir(A.native)
     with Pool(A.procs) as pool: a = corpus("dclm_pool/*.zst", pool); b = corpus("dclm_base/*.zst", pool)
-    out["dclm"] = dict(pool=a, baseline=b, baseline_P=P(b["rule_fail"], b["near_duplicate"]), rates=dict(rule_fail=a["rule_fail"], near_duplicate=a["near_duplicate"]), P=P(a["rule_fail"], a["near_duplicate"])); print("dclm", out["dclm"], flush=True)
+    out["dclm"] = dict(pool=a, baseline=b, baseline_P=P_unlabeled(b["rule_fail"], b["near_duplicate"]), rates=dict(rule_fail=a["rule_fail"], near_duplicate=a["near_duplicate"]), P=P_unlabeled(a["rule_fail"], a["near_duplicate"])); print("dclm", out["dclm"], flush=True)
     sizes = {k: out[k]["records_raw"] for k in C.NAMES}; sizes.update(datacomp=int(json.loads(open(f"{A.native}/results_datacomp.jsonl").readline())["n_pool"]), dclm=a["docs"] + b["docs"], camelyon=out["camelyon"]["records"], civil=out["civil"]["records"])
     json.dump(sizes, open(f"{A.out}/results_sizes_native.json", "w"), indent=0); json.dump({k: round(v["P"], 3) for k, v in out.items()}, open(f"{A.out}/static_native.json", "w"), indent=0); json.dump(out, open(f"{A.out}/static_native_detail.json", "w"), indent=0); print("finished", round(time.time() - t0), flush=True)
