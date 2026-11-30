@@ -3515,7 +3515,7 @@
 "content": 40,
 "construction": 20,
 "application": 100,
-"note": "评分对象为 CleanML 文档、压缩包 Readme 和 Kaggle Titanic 竞赛页。DatasetDescriptions.pdf 写 11 个属性，压缩包 Readme 写 12 个属性，raw.csv 为 12 列。DatasetDescriptions.pdf 引用的 Kaggle 地址 upendr/titanic-machine-learning-from-disaster 已无法访问。B5 依据竞赛页的 Discord 入口，这是平台社区而不是数据支持，属判断项。C5 依据数据字典对家庭关系定义的括注，没有成段写明局限，属判断项。A5 依据竞赛页的滚动榜单说明。乘客名单如何整理没有写明，P2、P3 记 0。C2、C3、C4、P4、P5 记 0。 判断项: B5、C5、A5。",
+"note": "评分对象为 CleanML 文档、压缩包 Readme 和 Kaggle Titanic 竞赛页。DatasetDescriptions.pdf 写 11 个属性，压缩包 Readme 写 12 个属性，raw.csv 为 12 列。DatasetDescriptions.pdf 引用的 Kaggle 地址 upendr/titanic-machine-learning-from-disaster 本次查阅时无法访问。B5 依据竞赛页的 Discord 入口，这是平台社区而不是数据支持，属判断项。C5 依据数据字典对家庭关系定义的括注，没有成段写明局限，属判断项。A5 依据竞赛页的滚动榜单说明。乘客名单如何整理没有写明，P2、P3 记 0。C2、C3、C4、P4、P5 记 0。 判断项: B5、C5、A5。",
 "source_quotes": {
 "B1": {
 "quote": "This dataset [9] contains 891 records and 11 attributes from the Titanic including name, sex, etc.",
