@@ -323,7 +323,7 @@ python analysis/stored_runs.py --update docs/parameters.md
 ```bibtex
 @misc{hqd_assessment,
   title  = {Task-oriented assessment of multimodal high-quality datasets},
-  author = {Zekai Qian and Xiaoou Ding and Muyun Zhou and Hongzhi Wang and Chen Wang},
+  author = {Zekai Qian and Xiaoou Ding and Muyun Zhou and Yafeng Tang and Hongzhi Wang and Chen Wang},
   year   = {2026}
 }
 ```
