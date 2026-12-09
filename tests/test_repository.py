@@ -116,13 +116,17 @@ def test_every_script_named_in_the_readme_exists():
 
 
 def test_the_readmes_map_each_figure_and_table():
-    for name, figure, table in (("README.md", "Figure {}", "Table {}"), ("README_zh.md", "图 {}", "表 {}")):
+    for name, figure, table, sep in (("README.md", "Figure {}", "Table {}", ","), ("README_zh.md", "图 {}", "表 {}", "，")):
         text = read(name)
         for i in range(1, 9):
             assert figure.format(i) in text, (name, i)
-        for i in range(1, 7):
-            assert table.format(i) in text, (name, i)
-        assert figure.format(9) not in text and table.format(7) not in text, name
+        for numeral in ("I", "II", "III", "IV", "V", "VI"):
+            assert table.format(numeral) + sep in text, (name, numeral)
+        assert figure.format(9) not in text and table.format("VII") not in text, name
+        coverage_rows = [line for line in text.splitlines() if line.startswith("| " + figure.format(7))]
+        modality_rows = [line for line in text.splitlines() if line.startswith("| " + figure.format(8))]
+        assert coverage_rows and all("results/results_corpus" not in line and "results/results_synth" not in line for line in coverage_rows), name
+        assert modality_rows and all("results/results_taxi" not in line and "results/results_vision" not in line for line in modality_rows), name
 
 
 def test_plain_text_rules_of_the_readmes():

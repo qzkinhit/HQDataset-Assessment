@@ -1,20 +1,26 @@
-# Assessment of high-quality datasets
+# HQD-Bench
 
-This repository holds the code, the data and the results of the paper *Task-oriented assessment of multimodal high-quality datasets*. The paper organizes data quality standards and assessment methods by five assessment levels, counts the levels of the requirement items in ten assessment documents, and assesses 54 public datasets. The repository also provides the method package `hqd_assess` with its test suite, an operational six-stage assessment workflow, dataset and parameter documentation, and extended comparisons of tools, standards and published results.
+**A benchmark for task-oriented data quality assessment of heterogeneous datasets**
 
-The Chinese version is [README_zh.md](README_zh.md).
+HQD-Bench tests whether the quality score of a dataset predicts what the dataset does for a downstream task. It pairs 54 public datasets in 11 groups, about $3.39\times 10^8$ records in six modalities, with candidate versions, static quality scores and the records of 44,041 model trainings. A static score, an error detector, a corpus filter or a version-selection rule can therefore be scored against task outcomes on the same data. HQD-Bench also codes 402 requirement clauses of 10 data quality standards by the evidence level they require.
 
-## Scale of the work
+The benchmark accompanies the paper *Task-Oriented Data Quality Assessment of Heterogeneous Datasets: A Survey and Benchmark*, which organizes standards and assessment methods by five assessment levels and reports the findings below. The Chinese version of this page is [README_zh.md](README_zh.md).
+
+<p align="center"><img src="docs/assets/hqd_bench_overview.png" width="860" alt="Application background, basic concepts and assessment levels of HQD-Bench"></p>
+
+## At a glance
 
 | Item | Scale |
 |---|---|
-| Literature | 22 search queries on Semantic Scholar from 2010 to November 2026, 52213 hits, 21835 papers after screening by citations and removing duplicates, 190 references in the paper |
-| Standards and policies | National standards, drafts for comment, technical documents of TC609, ISO/IEC 5259, ISO 8000, the EU AI Act and the NIST AI RMF, read in full where a public text exists |
-| Datasets | 54 datasets in 11 groups, about $3.39\times 10^8$ records |
+| Datasets | 54 public datasets in 11 groups, about $3.39\times 10^8$ records |
+| Modalities | Relational tables, industrial time series, images, text, image-text pairs and audio |
+| Research questions | Six, RQ1 to RQ6, listed under [Benchmark tasks](#benchmark-tasks) |
+| Runs | 44,041 model trainings (each configuration counted once), about 760 hours of run time recorded in the result files, on a 64-core CPU server and A6000 GPUs |
+| Standards | 402 requirement clauses of 10 standards, coded by evidence level in two independent rounds |
+| Literature | 22 search queries on Semantic Scholar from 2010 to November 2026, 52,213 hits, 21,835 papers after screening by citations and removing duplicates |
 | Downloads | About 17 GiB from 146 files of the official sources, fetched by `scripts/download_data.sh`, besides the files in `data/` |
 | Assessment practices | 66 practices from the five method families of the paper |
-| Assessment of public datasets | 6 research questions over 11 groups of datasets, 44041 model trainings (each configuration counted once), about 760 hours of run time recorded in the result files, on a 64-core CPU server and A6000 GPUs |
-| Code | About 7200 lines of Python for the assessment and the package `hqd_assess`, and 164 tests |
+| Code | About 7200 lines of Python for the assessment and the package `hqd_assess`, and 165 tests |
 
 | Group of datasets | Datasets | Records |
 |---|---:|---:|
@@ -33,7 +39,81 @@ The Chinese version is [README_zh.md](README_zh.md).
 
 A static scan over a whole table counts its records. `analysis/big_tables.py` computes the records per dataset from the result files.
 
-## Basic concepts and assessment levels
+## Benchmark tasks
+
+Each research question fixes the data, the candidate versions or the protocol and the downstream task, and compares what a static check reports with what the task shows.
+
+| Question | What is tested | Data | Main measure | Scripts |
+|---|---|---|---|---|
+| RQ1 | Does the static score deficit predict the gain of full repair, how do partial-repair curves differ across models, and what does a task test on $n$ validation records gain over the static rule | 11 tables with benchmark errors | Task score of each candidate version, gain over the static rule | `study/run_real_tables.py`, `study/run_tables_fine.py`, `study/run_decision.py`, `study/run_decision_fine.py` |
+| RQ2 | How does full repair compare with full deletion and with random deletion of as many records, do operations flip sign across models, and are repairs of several error types additive | The same tables, 13 CleanML tables with real errors, CIFAR-10N and CIFAR-100N | Paired gains with Benjamini-Yekutieli correction | `study/run_real_tables.py`, `study/run_random_delete.py`, `native/run_cleanml.py`, `study/run_vision.py` |
+| RQ3 | How far do split rules, window lengths and fault-onset labels move a 90-point verdict, and do independent runs matter more than records within runs | Classic TEP, Rieth TEP | Macro-F1 under each protocol | `case_tep/run_case.py`, `case_tep/run_windows.py`, `big/run_rieth.py`, `big/run_rieth_models.py` |
+| RQ4 | Do record-level scores or in-distribution test sets reveal narrowed coverage and distribution shift, compared with leakage and test-label errors, and how do regime shifts and scale change rule filtering on a 72-month record stream | CIFAR-100 superclasses, WILDS, CIFAR-10.1, ciFAIR, ten test sets of Northcutt et al., NYC taxi records | Accuracy on seen and unseen classes, in-distribution and shifted scores, $R^2$ by training month | `study/run_vision.py`, `native/run_camelyon.py`, `native/run_civilcomments.py`, `study/fair.py`, `native/label_errors.py`, `big/run_taxi.py` |
+| RQ5 | Do perplexity, rule, deduplication and language-model filters keep their ranking across model scales and reference corpora, how do filters on image-text pairs act, and do fidelity metrics follow the task score of synthetic images | C4, DCLM, DataComp, MIRFLICKR-25000, COCO, EDM, DDPM, CIFAKE | Held-out loss against random selection, Recall@5, accuracy on CIFAR-10 and CIFAR-10.1 | `corpus/run_corpus.py`, `native/run_datacomp.py`, `native/run_mirflickr.py`, `study/run_synth.py`, `native/fidelity.py` |
+| RQ6 | How close do detector-based estimators come to the true error rate and how often do their 95% intervals cover it, can similarity thresholds estimate matched shares, and can a language model repair tables or check labels | 11 tables with benchmark errors, COCO, 20 News, IMDB | Mean absolute error and interval coverage, cell F1 and task gain | `study/run_detectors.py`, `study/run_multimodal.py`, `llm/` |
+
+The requirement audit codes the 402 clauses in `data/requirements/items.jsonl` by the evidence level each clause needs and the level its inputs give, and `analysis/requirement_levels.py` summarizes them.
+
+## Main findings
+
+| | Common premise | Finding on HQD-Bench | Assessment rule |
+|---|---|---|---|
+| F1 | A higher static score means higher utility, and full repair is best | The score deficit barely tracks the repair gain ($\rho=0.12$). 78% of the static regret sits in 3 tail table-model pairs | Screen gross defects statically, then run small task tests ($n\approx 100$) to bound the tail regret |
+| F2 | Deleting dirty tuples beats keeping them or deleting at random, and repairs add up | Deleting all dirty tuples loses to random deletion of as many tuples in 47.5% of pairs. Significant interactions are antagonistic on trees (8 of 8) | Audit the shift between retained and full tables before deletion, and bind version claims to a model class |
+| F3 | Random splits shift scores uniformly without changing ranks | The split alone flips 90-point verdicts and makes all 5 models peak at the longest window. Adding independent runs beats 16 times more records by 1.6 times on GB | Fix the split, the label onset and the independent units before scoring |
+| F4 | In-distribution test sets expose defects, and fresher or rule-filtered streams win | The median coverage and shift gap is 105 times the leakage and test-label gaps. Rule filtering turns negative in 6 of 9 months at the largest sizes | Require OOD and unseen-subgroup tests, attach validity windows and test again after drift alarms |
+| F5 | Lower perplexity, higher language-model ratings and higher density mean better data | Low-perplexity and top-rated corpus filters flip sign between C4 and Wikipedia as the reference at all 8 model scales. DDPM images have 1.4 times the density of real images, yet lower utility than EDM images | Bind proxy claims to the reference corpus, and prefer recall and coverage metrics for synthetic data |
+| F6 | High-separation detectors and high-F1 language models give valid measurements | Rogan-Gladen interval coverage drops with detector quality ($\rho=-0.49$, down to 1.6%). The cell F1 of language-model repair is uncorrelated with the task gain ($\rho=0.06$) | Use detectors as post-stratification covariates, and calibrate language-model edits with stratified human audits |
+| F7 | Scored standards and high documentation coverage make an assessment rigorous | 67.7% of 402 clauses exceed the evidence level of their inputs, and 0 of 94 scored items set a sampling plan | Require L3 sampling plans for scored items, L2 cross-checks between data and documents, and non-compensable safety vetoes |
+
+## Leaderboard of version-selection rules
+
+The table task of RQ1 asks which candidate version of a dirty table to train on. `results/results_decision_fine.jsonl` stores the test scores of up to 15 candidate versions per group, namely the raw table, repair of 25% to 100% of the dirty records, repair by column, by error type and of labels, and deletion of 25% to 100% of the dirty records. The 550 groups cover 11 tables, 5 model families and 10 seeds, 8,100 runs in total. A rule picks one version per group, and its score is the mean test gain over the raw table, in points of Macro-F1 for classification and of $R^2$ for regression.
+
+| Rule | What it reads | Classification | Regression |
+|---|---|---:|---:|
+| Static rule of the standards | Error rates of each version | 1.28 | 17.37 |
+| Repair half of the dirty records, the example `my_rule` | Nothing | 0.31 | 7.04 |
+| Task test, $n=25$ | Validation score on 25 records | 2.62 | 17.46 |
+| Task test, $n=100$ | Validation score on 100 records | 3.07 | 18.26 |
+| Task test, $n=400$ | Validation score on 400 records | 3.22 | 18.76 |
+| Task test, $n=800$ | Validation score on 800 records | 3.26 | 18.75 |
+| Best in hindsight | Test scores, an upper reference | 3.91 | 19.05 |
+
+`python examples/evaluate_rule.py` prints this table. To add a rule, edit `my_rule` in that file.
+
+## Quick start
+
+```bash
+pip install -r requirements.txt
+python examples/evaluate_rule.py                     # leaderboard of version-selection rules on the recorded runs
+python examples/tep_assessment.py                    # static scan, label check, split check, claims
+python examples/table_claims.py --table hospitals    # error rates, audit, calibration, version choice, judgement
+python analysis/print_tables.py                      # main results per dataset
+pytest
+```
+
+The examples and the tests run on the data of the repository.
+
+## Evaluate a new method
+
+HQD-Bench keeps the test score of every candidate version and the clean counterpart of every table with benchmark errors, so two kinds of methods are scored without training a model.
+
+**Version-selection rules and static scores.** A rule receives the candidate versions of one group as a dictionary from `(action, share)` to a run record. The record holds the error rates `rate_missing`, `rate_domain`, `rate_value` and `rate_label`, the training size `n_train` and the validation scores `val` by sample size. The evaluator passes a copy without `test` and the full-test score `score` to the rule. The rule returns the key of the version to train on. A static quality score becomes a rule that picks the version with the best score.
+
+**Error detectors and error-rate estimators.** The `detect` stage of `study/run_detectors.py` writes `flags/<table>.npz` with the true cell errors `E` of shape `(N, m)`, the label errors `yE` of shape `(N,)` and the boolean masks `D1`, `D2_iqr`, `D2_3sd`, `D3`, `D4` and `D5`. Here `m` counts feature columns, excluding the label column. `D4` has shape `(N,)`. The other masks have shape `(N, m)`. Add a boolean mask of either shape under a new key. The `measure` stage reads every key other than `E` and `yE`, and also reads `D6` from `flags/<table>.raha.npz` if that file exists. Cell estimates use the `(N, m)` masks. Record estimates reduce them with `any(axis=1)` and also use the `(N,)` masks. When `yE` contains errors, the stage also evaluates records with feature or label errors. It scores the direct, Rogan-Gladen, stratified, pooled and post-stratified estimators against the true error rate, next to the six unsupervised masks of the paper. The `check` stage checks the estimators and stored detection results.
+
+```bash
+DIR=downloads
+python study/run_detectors.py --root data/tables --meta data/tables/table_meta.json --out $DIR/detectors --stage detect
+# add the mask of the new detector to $DIR/detectors/flags/<table>.npz
+python study/run_detectors.py --root data/tables --meta data/tables/table_meta.json --out $DIR/detectors --stage measure
+python study/run_detectors.py --root data/tables --meta data/tables/table_meta.json --out $DIR/detectors --stage check
+```
+
+A new cleaning method, filter or generator enters as a new candidate version of a track and is scored by the job runner of that track, see [Reproduce the paper](#reproduce-the-paper).
+
+## Assessment levels
 
 Section 2 of the paper writes a quality claim about a dataset as a six-tuple of object, dimension, measure, estimate with uncertainty, assessment level and usage context. The level records how a conclusion is obtained, and the paper organizes standards and methods by these five levels.
 
@@ -84,36 +164,24 @@ print(verdict.passed, verdict.records[0].below_threshold)   # False True
 print(fit)
 ```
 
-The examples and the tests run on the data of the repository.
+## Datasets
 
-```bash
-pip install -r requirements.txt
-python examples/tep_assessment.py                    # static scan, label check, split check, claims
-python examples/table_claims.py --table hospitals    # error rates, audit, calibration, version choice, judgement
-python analysis/print_tables.py                      # main results per dataset
-pytest
-```
+[docs/datasets.md](docs/datasets.md) has one entry per dataset with its official source, the license as stated by the source, its use and the download command. The tables with benchmark errors and the 44 classic TEP files are in `data/`, with the ciFAIR lists and the reviewer votes of the test-set label errors. `scripts/download_data.sh DIR` downloads the other datasets from their public hosts into `DIR`, and `scripts/download_data.sh DIR rieth taxi` selects some of them. All links of the script were tested on 7 November 2026.
 
-## What is in the repository
-
-| Path | Content |
+| Group | Datasets |
 |---|---|
-| `hqd_assess/` | The method package |
-| `tests/` | Tests that reproduce every number the paper derives by calculation, and that compare the package with the stored results |
-| `examples/` | `tep_assessment.py` on classic TEP and `table_claims.py` on one table |
-| `docs/framework.md`, `docs/framework_zh.md` | The definitions and assessment levels of the paper, and the six-stage procedure with six algorithms that the repository documents |
-| `docs/datasets.md` | Official source, license as stated by the source, use, scale, errors, download command and scripts of every dataset |
-| `docs/parameters.md` | Hyperparameters, split rules and preprocessing settings by script, and the runs stored per result file |
-| `docs/release_assets.md` | The content of each release archive |
-| `docs/tools.md`, `docs/published_results.md`, `docs/standards.md` | Comparison of tools, published results on static quality and task utility, standards with the levels of their indicators |
-| `data/` | The small data files, see `data/README.md` |
-| `case_tep/`, `big/`, `study/`, `native/`, `corpus/`, `llm/` | Scripts of the assessment tracks |
-| `analysis/` | Summaries of the runs, the numbers of the paper and tables |
-| `figures/` | The result figures |
-| `results/` | Result records of the runs |
-| `scripts/download_data.sh` | Download commands for the datasets from their sources |
+| Tables with benchmark errors, from [REIN](https://github.com/mohamedyd/rein-benchmark) and UniClean | [Adult](https://archive.ics.uci.edu/dataset/2/adult), [Beers](https://www.kaggle.com/datasets/nickhould/craft-cans), [Breast Cancer](https://archive.ics.uci.edu/dataset/15/breast+cancer+wisconsin+original), [Flights](http://lunadong.com/fusionDataSets.htm), [Hospitals](https://github.com/BigDaMa/raha), [SmartFactory](https://www.kaggle.com/datasets/inIT-OWL/high-storage-system-data-for-energy-optimization), [Soccer](https://db.unibas.it/projects/bart/), [Bike](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset), [Mercedes](https://www.kaggle.com/competitions/mercedes-benz-greener-manufacturing/data), [NASA](https://archive.ics.uci.edu/dataset/291/airfoil+self+noise), [Soil Moisture](https://github.com/felixriese/hyperspectral-soilmoisture-dataset) |
+| Tables with real errors, from [CleanML](https://github.com/chu-data-lab/CleanML) | Airbnb, Citation, Company, Credit, EEG, KDD, Marketing, Movie, Restaurant, Sensor, Titanic, University, USCensus |
+| Image labels | [CIFAR-10N, CIFAR-100N](https://github.com/UCSC-REAL/cifar-10-100n) on [CIFAR](https://www.cs.toronto.edu/~kriz/cifar.html) |
+| Language-model corpora | [C4](https://huggingface.co/datasets/allenai/c4), [DCLM pool](https://huggingface.co/datasets/mlfoundations/dclm-pool-1b-1x), [DCLM baseline](https://huggingface.co/datasets/mlfoundations/dclm-baseline-1.0), [Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia) as a reference, a five-domain pool from [FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu) and four other sources |
+| Multimodal data | [DataComp](https://huggingface.co/datasets/mlfoundations/datacomp_small), [MIRFLICKR-25000](https://press.liacs.nl/mirflickr/), [COCO val2017](https://cocodataset.org/#download) |
+| Synthetic data | [EDM images](https://github.com/wzekai99/DM-Improves-AT), [DDPM images](https://github.com/google-deepmind/deepmind-research/tree/master/adversarial_robustness), [CIFAKE](https://www.kaggle.com/datasets/birdy654/cifake-real-and-ai-generated-synthetic-images) |
+| Dynamic data | [NYC TLC yellow taxi records](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) |
+| Evaluation protocol | [Classic TEP](http://web.mit.edu/braatzgroup/links.html), [Rieth TEP](https://doi.org/10.7910/DVN/6C3JR1), [Camelyon17 and CivilComments](https://wilds.stanford.edu/datasets/), [CIFAR-10.1](https://github.com/modestyachts/CIFAR-10.1), CIFAR-100 superclasses |
+| Near duplicates | [ciFAIR-10, ciFAIR-100](https://cvjena.github.io/cifair), the near-duplicate groups of C4 |
+| Test-set labels | [Northcutt et al.](https://github.com/cleanlab/label-errors) on MNIST, CIFAR-10, CIFAR-100, Caltech-256, ImageNet, QuickDraw, 20 News, IMDB, Amazon, AudioSet |
 
-## Assessment tracks
+## Tracks and scripts
 
 | Track | Data | Errors | Question | Scripts |
 |---|---|---|---|---|
@@ -136,24 +204,7 @@ pytest
 | Test-set label errors | Ten test sets of Northcutt et al. | Real | How far do reviewed labels move a test score | `native/label_errors.py` |
 | Language model baselines | The tables, C4 and three test sets | As above | What do a repair, a corpus judge and a labeller based on a language model reach | `llm/`, see `llm/README.md` |
 
-## Datasets
-
-[docs/datasets.md](docs/datasets.md) has one entry per dataset with its official source, the license as stated by the source, its use and the download command. The tables with benchmark errors and the 44 classic TEP files are in `data/`, with the ciFAIR lists and the reviewer votes of the test-set label errors. `scripts/download_data.sh DIR` downloads the other datasets from their public hosts into `DIR`, and `scripts/download_data.sh DIR rieth taxi` selects some of them. All links of the script were tested on 7 November 2026.
-
-| Group | Datasets |
-|---|---|
-| Tables with benchmark errors, from [REIN](https://github.com/mohamedyd/rein-benchmark) and UniClean | [Adult](https://archive.ics.uci.edu/dataset/2/adult), [Beers](https://www.kaggle.com/datasets/nickhould/craft-cans), [Breast Cancer](https://archive.ics.uci.edu/dataset/15/breast+cancer+wisconsin+original), [Flights](http://lunadong.com/fusionDataSets.htm), [Hospitals](https://github.com/BigDaMa/raha), [SmartFactory](https://www.kaggle.com/datasets/inIT-OWL/high-storage-system-data-for-energy-optimization), [Soccer](https://db.unibas.it/projects/bart/), [Bike](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset), [Mercedes](https://www.kaggle.com/competitions/mercedes-benz-greener-manufacturing/data), [NASA](https://archive.ics.uci.edu/dataset/291/airfoil+self+noise), [Soil Moisture](https://github.com/felixriese/hyperspectral-soilmoisture-dataset) |
-| Tables with real errors, from [CleanML](https://github.com/chu-data-lab/CleanML) | Airbnb, Citation, Company, Credit, EEG, KDD, Marketing, Movie, Restaurant, Sensor, Titanic, University, USCensus |
-| Image labels | [CIFAR-10N, CIFAR-100N](https://github.com/UCSC-REAL/cifar-10-100n) on [CIFAR](https://www.cs.toronto.edu/~kriz/cifar.html) |
-| Language-model corpora | [C4](https://huggingface.co/datasets/allenai/c4), [DCLM pool](https://huggingface.co/datasets/mlfoundations/dclm-pool-1b-1x), [DCLM baseline](https://huggingface.co/datasets/mlfoundations/dclm-baseline-1.0), [Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia) as a reference, a five-domain pool from [FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu) and four other sources |
-| Multimodal data | [DataComp](https://huggingface.co/datasets/mlfoundations/datacomp_small), [MIRFLICKR-25000](https://press.liacs.nl/mirflickr/), [COCO val2017](https://cocodataset.org/#download) |
-| Synthetic data | [EDM images](https://github.com/wzekai99/DM-Improves-AT), [DDPM images](https://github.com/google-deepmind/deepmind-research/tree/master/adversarial_robustness), [CIFAKE](https://www.kaggle.com/datasets/birdy654/cifake-real-and-ai-generated-synthetic-images) |
-| Dynamic data | [NYC TLC yellow taxi records](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) |
-| Evaluation protocol | [Classic TEP](http://web.mit.edu/braatzgroup/links.html), [Rieth TEP](https://doi.org/10.7910/DVN/6C3JR1), [Camelyon17 and CivilComments](https://wilds.stanford.edu/datasets/), [CIFAR-10.1](https://github.com/modestyachts/CIFAR-10.1), CIFAR-100 superclasses |
-| Near duplicates | [ciFAIR-10, ciFAIR-100](https://cvjena.github.io/cifair), the near-duplicate groups of C4 |
-| Test-set labels | [Northcutt et al.](https://github.com/cleanlab/label-errors) on MNIST, CIFAR-10, CIFAR-100, Caltech-256, ImageNet, QuickDraw, 20 News, IMDB, Amazon, AudioSet |
-
-## Reproduction
+## Reproduce the paper
 
 Each script takes its paths from the command line or from the environment variables `HQD_ROOT`, `HQD_POOL` and `HQD_CORPUS`, and the defaults are relative to the repository, with `downloads/` for downloaded data and `results/` for result files. The job runners append to their result file and skip finished jobs, so a run can stop and resume. `--procs`, `--threads`, `--gpus` and `--per-gpu` set the hardware use. `docs/parameters.md` lists the settings. The commands run from the repository root.
 
@@ -167,6 +218,7 @@ python study/run_real_tables.py
 python study/run_tables_fine.py
 python study/run_decision.py
 python study/run_decision_fine.py
+python study/run_random_delete.py
 python analysis/tables_summary.py results/results_real_tables.jsonl > results/tables_summary.json
 python analysis/table_sizes.py data/tables results/table_sizes.json
 
@@ -267,7 +319,7 @@ python native/static_native.py --native $DIR --rieth $DIR/rieth --out results
 python analysis/summaries.py results
 python analysis/make_numbers.py results                 # every number of the text as JSON
 python analysis/print_tables.py                         # plain tables per dataset
-python analysis/print_tables.py --latex                 # Table 3 and Table 4 of the paper in LaTeX
+python analysis/print_tables.py --latex                 # Tables III and IV of the paper in LaTeX
 python figures/plot_results.py results figures/plots    # the single panels res_*.pdf form Figures 4 to 8
 python native/audit_native.py results                   # finished runs of the native tracks against their job lists
 python analysis/stored_runs.py --update docs/parameters.md
@@ -275,15 +327,15 @@ python analysis/stored_runs.py --update docs/parameters.md
 
 The language model baselines have their own commands in [llm/README.md](llm/README.md). The documentation scores in `results/dataset_docs.json` come from reading the source pages named in that file, with a quotation per item.
 
-## Where each figure and table comes from
+### Where each figure and table comes from
 
 Figures 1 to 3 and the tables that summarize standards and methods are typeset with the text of the paper, and the sources of their content are listed here. The last column names the blocks of the commands above, or a command.
 
 | Item of the paper | Result file | Script | Commands |
 |---|---|---|---|
-| Figure 1, static checks, blind spots and verdict flip on TEP | `results/case_tep.json`, `results/tep_traces.json` | `case_tep/run_case.py`, `case_tep/make_traces.py` | `Classic TEP` |
-| Figure 2, evolution of the field | | | Works cited in the paper |
-| Figure 3, basic concepts and assessment levels | `docs/framework.md` | `hqd_assess/claim.py`, `hqd_assess/scoring.py` | Drawn from the definitions |
+| Figure 1, static checks, blind spots and task-verdict flip on TEP | `results/case_tep.json`, `results/tep_traces.json` | `case_tep/run_case.py`, `case_tep/make_traces.py` | `Classic TEP` |
+| Figure 2, evolution of data quality management and dataset assessment | | | Works cited in the paper |
+| Figure 3, application background, basic concepts and assessment levels | `docs/framework.md` | `hqd_assess/claim.py`, `hqd_assess/scoring.py` | Drawn from the definitions |
 | Figure 4(a), choice of a version | `results/results_decision.jsonl`, `results/results_decision_fine.jsonl` | `study/run_decision.py`, `study/run_decision_fine.py`, `figures/plot_results.py` | `Tables and version choice`, `Numbers, tables and figures` |
 | Figure 4(b), partial repair as a share of the full-repair gain | `results/results_real_tables.jsonl`, `results/results_tables_fine.jsonl` | `study/run_tables_fine.py`, `figures/plot_results.py` | `Tables and version choice`, `Numbers, tables and figures` |
 | Figure 4(c), cleaning methods on the CleanML tables | `results/results_cleanml.jsonl` | `native/clean_cleanml.py`, `native/run_cleanml.py`, `figures/plot_results.py` | `CleanML tables`, `Numbers, tables and figures` |
@@ -299,16 +351,36 @@ Figures 1 to 3 and the tables that summarize standards and methods are typeset w
 | Figure 8(a), (b), filters on C4 and by model size | `results/results_corpus.jsonl` | `corpus/run_corpus.py`, `figures/plot_results.py` | `Web corpus and DCLM`, `Numbers, tables and figures` |
 | Figure 8(c), synthetic images | `results/results_synth.jsonl` | `study/run_synth.py`, `figures/plot_results.py` | `Synthetic images`, `Numbers, tables and figures` |
 | Figure 8(d), filters on image-text pools | `results/results_datacomp.jsonl`, `results/results_mirflickr.jsonl` | `native/run_datacomp.py`, `native/run_mirflickr.py`, `figures/plot_results.py` | `COCO image-text pairs`, `Numbers, tables and figures` |
-| Table 1, main standards and specifications on data quality | `docs/standards.md` | | |
-| Table 2, comparison of the five method families | `docs/framework.md` | | |
-| Table 3, public datasets by data category | `results/table_sizes.json`, `results/results_sizes_native.json`, `results/label_errors.json`, `results/results_audioset_labels.json`, `results/case_tep.json`, `results/results_rieth.json`, `results/results_taxi.json`, `results/corpus_stats.json`, `results/results_cleanml.jsonl`, `results/results_datacomp.jsonl`, `results/results_wilds.jsonl`, `results/results_multimodal.jsonl` | `analysis/datasets.py`, `analysis/big_tables.py` | `python analysis/print_tables.py --latex` |
-| Table 4, assessment results on all datasets | `results/tables_summary.json`, `results/static_native.json`, `results/corpus_static.json`, `results/dataset_docs.json`, `results/results_decision_fine.jsonl`, `results/results_versions.jsonl`, `results/results_cleanml.jsonl`, `results/results_corpus.jsonl`, `results/results_taxi.json`, `results/results_datacomp.jsonl`, `results/results_mirflickr.jsonl`, `results/case_tep.json`, `results/results_rieth.json`, `results/results_wilds.jsonl`, `results/results_synth.jsonl`, `results/results_vision.jsonl`, `results/results_fair.json`, `results/results_multimodal.jsonl`, `results/label_errors.json` | `analysis/datasets.py`, `analysis/big_tables.py` | `python analysis/print_tables.py --latex` |
-| Table 5, assessment levels of the requirement items of ten assessment documents | `data/requirements/items.jsonl` | `analysis/requirement_levels.py` | `python analysis/requirement_levels.py` |
-| Table 6, summary of common assumptions, empirical findings and assessment rules | `results/insights_summary.json`, `results/tables_summary.json`, `data/requirements/items.jsonl` | `analysis/insights.py`, `analysis/requirement_levels.py` | `Numbers, tables and figures` |
+| Table I, standards of four classes | `docs/standards.md` | | |
+| Table II, comparison of the five method families | `docs/framework.md` | | |
+| Table III, the 54 public datasets | `results/table_sizes.json`, `results/results_sizes_native.json`, `results/label_errors.json`, `results/results_audioset_labels.json`, `results/case_tep.json`, `results/results_rieth.json`, `results/results_taxi.json`, `results/corpus_stats.json`, `results/results_cleanml.jsonl`, `results/results_datacomp.jsonl`, `results/results_wilds.jsonl`, `results/results_multimodal.jsonl` | `analysis/datasets.py`, `analysis/big_tables.py` | `python analysis/print_tables.py --latex` |
+| Table IV, results per dataset | `results/tables_summary.json`, `results/static_native.json`, `results/corpus_static.json`, `results/dataset_docs.json`, `results/results_decision_fine.jsonl`, `results/results_versions.jsonl`, `results/results_cleanml.jsonl`, `results/results_corpus.jsonl`, `results/results_taxi.json`, `results/results_datacomp.jsonl`, `results/results_mirflickr.jsonl`, `results/case_tep.json`, `results/results_rieth.json`, `results/results_wilds.jsonl`, `results/results_synth.jsonl`, `results/results_vision.jsonl`, `results/results_fair.json`, `results/results_multimodal.jsonl`, `results/label_errors.json` | `analysis/datasets.py`, `analysis/big_tables.py` | `python analysis/print_tables.py --latex` |
+| Table V, evidence levels of the 402 clauses of 10 standards | `data/requirements/items.jsonl` | `analysis/requirement_levels.py` | `python analysis/requirement_levels.py` |
+| Table VI, premises, findings and assessment rules | `results/insights_summary.json`, `results/tables_summary.json`, `data/requirements/items.jsonl` | `analysis/insights.py`, `analysis/requirement_levels.py` | `Numbers, tables and figures` |
 | Numbers in the text | `results/numbers_*.json`, `results/tables_summary.json`, `results/insights_summary.json`, `results/results_random_delete.jsonl` | `analysis/summaries.py`, `analysis/insights.py`, `study/run_random_delete.py`, `analysis/make_numbers.py` | `Numbers, tables and figures` |
 | Numbers that the paper derives by calculation | | `hqd_assess/`, `tests/test_paper_numbers.py` | `pytest tests/test_paper_numbers.py` |
 
-## Results
+## Repository layout
+
+| Path | Content |
+|---|---|
+| `hqd_assess/` | The method package |
+| `tests/` | Tests that reproduce every number the paper derives by calculation, and that compare the package with the stored results |
+| `examples/` | `evaluate_rule.py` scores version-selection rules on the recorded runs, `tep_assessment.py` assesses classic TEP and `table_claims.py` assesses one table |
+| `docs/assets/` | The overview figure |
+| `docs/framework.md`, `docs/framework_zh.md` | The definitions and assessment levels of the paper, and the six-stage procedure with six algorithms that the repository documents |
+| `docs/datasets.md` | Official source, license as stated by the source, use, scale, errors, download command and scripts of every dataset |
+| `docs/parameters.md` | Hyperparameters, split rules and preprocessing settings by script, and the runs stored per result file |
+| `docs/release_assets.md` | The content of each release archive |
+| `docs/tools.md`, `docs/published_results.md`, `docs/standards.md` | Comparison of tools, published results on static quality and task utility, standards with the levels of their indicators |
+| `data/` | The small data files, see `data/README.md` |
+| `case_tep/`, `big/`, `study/`, `native/`, `corpus/`, `llm/` | Scripts of the assessment tracks |
+| `analysis/` | Summaries of the runs, the numbers of the paper and tables |
+| `figures/` | The result figures |
+| `results/` | Result records of the runs |
+| `scripts/download_data.sh` | Download commands for the datasets from their sources |
+
+## Result files
 
 `results/` holds the result record of each track, one JSON object per run in the JSONL files and a list of runs in the JSON files. `docs/parameters.md` gives the number of scored runs per file. The files `results/numbers_*.json` hold the numbers of the text, `results/tables_summary.json` holds the summary of the table runs, `results/audit_native.json` holds the comparison of the native tracks with their job lists, `results/audit_cleanml_published.json` holds the accuracies of the CleanML runs next to the published ones, `results/results_detectors.jsonl`, `results/detectors_summary.json` and `results/sanity_detectors.json` hold the detector estimates with their summary and checks, and `results/dataset_docs.json` holds the documentation scores with their quotations. A row with an `error` field is a run that was not scored, for example a deletion that leaves fewer than 30 records.
 
@@ -321,10 +393,11 @@ The code, documents and result records are under the MIT license in `LICENSE`. D
 ## Citation
 
 ```bibtex
-@misc{hqd_assessment,
-  title  = {Task-oriented assessment of multimodal high-quality datasets},
+@misc{hqdbench2026,
+  title  = {Task-Oriented Data Quality Assessment of Heterogeneous Datasets: A Survey and Benchmark},
   author = {Zekai Qian and Xiaoou Ding and Muyun Zhou and Yafeng Tang and Hongzhi Wang and Chen Wang},
-  year   = {2026}
+  year   = {2026},
+  note   = {HQD-Bench, https://github.com/qzkinhit/HQDataset-Assessment}
 }
 ```
 
