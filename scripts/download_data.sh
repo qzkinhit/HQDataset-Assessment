@@ -48,8 +48,9 @@ for name in $SETS; do
       done
       ;;
     cifar)
-      # CIFAR-10 in the original batch order and the human labels of CIFAR-N. CIFAR-100 comes through the datasets package in study/prep_vision.py
+      # CIFAR-10 in the original batch order and the human labels of CIFAR-N. CIFAR-100 for training comes through the datasets package in study/prep_vision.py, the official archive serves the static scan of native/static_images.py
       fetch https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz "$ROOT/cifar-10-python.tar.gz"
+      fetch https://www.cs.toronto.edu/~kriz/cifar-100-python.tar.gz "$ROOT/cifar-100-python.tar.gz"
       fetch https://github.com/UCSC-REAL/cifar-10-100n/raw/main/data/CIFAR-10_human.pt "$ROOT/cifar_n/CIFAR-10_human.pt"
       fetch https://github.com/UCSC-REAL/cifar-10-100n/raw/main/data/CIFAR-100_human.pt "$ROOT/cifar_n/CIFAR-100_human.pt"
       ;;

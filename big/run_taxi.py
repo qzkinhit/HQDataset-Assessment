@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """New York City yellow taxi records (TLC, public): 72 months, 2019 to 2024, real errors and real change over time, nothing injected.
 Static side: the share of records breaking simple validity rules from the published data dictionary, month by month, on a full scan.
-Task side: trip duration from what is known at pickup, a model trained on one month and scored on the clean records of later months."""
+Task side: trip duration estimated from the trip record (distance, zones, rate code, passengers, vendor and pickup time), a model trained on one month and scored on the clean records of later months."""
 import argparse, glob, hashlib, json, os, time
 import numpy as np, pandas as pd, pyarrow.parquet as pq, lightgbm as lgb
 from sklearn.metrics import r2_score, mean_absolute_error

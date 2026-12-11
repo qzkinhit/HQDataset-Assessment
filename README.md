@@ -18,7 +18,7 @@ The benchmark accompanies the paper *Task-Oriented Data Quality Assessment of He
 | Runs | 44,041 model trainings (each configuration counted once), about 750 hours of run time recorded in the result files, on a 64-core CPU server and A6000 GPUs |
 | Standards | 402 requirement clauses of 10 standards, coded by evidence level in two independent rounds |
 | Literature | 22 search queries on Semantic Scholar from 2010 to November 2026, 52,213 hits, 21,835 distinct papers retrieved by citation count, see [docs/literature_search.md](docs/literature_search.md) |
-| Downloads | About 17 GiB from 146 files of the official sources, fetched by `scripts/download_data.sh`, besides the files in `data/` |
+| Downloads | About 17 GiB from 147 files of the official sources, fetched by `scripts/download_data.sh`, besides the files in `data/` |
 | Assessment practices | 66 practices from the five method families of the paper |
 | Code | About 7200 lines of Python for the assessment and the package `hqd_assess`, and 165 tests |
 
@@ -58,7 +58,7 @@ The requirement audit codes the 402 clauses in `data/requirements/items.jsonl` b
 
 | | Common premise | Finding on HQD-Bench | Assessment rule |
 |---|---|---|---|
-| F1 | A higher static score means a better version | Across tables, the score deficit and the repair gain correlate at only $\rho=0.12$. The highest-scoring version falls below the raw data on 9 of 34 datasets, and 3 of 55 table-model pairs carry 78% of the regret | Screen gross defects by score, then catch the rare wrong pick with a small task test |
+| F1 | A higher static score means a better version | Across tables, the score deficit does not predict the repair gain ($\rho=0.09$ for classification, $-0.80$ for regression). The highest-scoring version falls below the raw data on 9 of 34 datasets, and 3 of 55 table-model pairs carry 78% of the regret | Screen gross defects by score, and run a small task test where errors can break a dependency the task needs |
 | F2 | Deleting dirty tuples is safe, and repairs add up | Deleting all dirty tuples loses to random deletion of as many tuples in 19 of 40 pairs. All 8 significant interactions on trees are negative, and all 5 positive ones occur on other models | Compare the retained with the full data before deleting, and name the model class in each claim |
 | F3 | The split is neutral, and scale counts records | The split rule alone flips a 90-point verdict and makes 4 of 5 model families favor the longest window. Five runs per class beat 16 times more records by a factor of 1.6 on GB | Fix the split, the label onset and the independent unit before scoring |
 | F4 | A held-out test set exposes data defects, and fresh or more data win | Uncovered or shifted data cost 0.080 to 0.686 while static scores stay above 99. Matched 10K taxi records beat 0.8M shifted ones | Test unseen subgroups and shifted data, attach a validity window and test again after drift alarms |
@@ -315,6 +315,7 @@ python native/label_errors_audioset.py $DIR/label_errors $DIR/label_errors/class
 # Static quality scores of the native tracks, which read the result files next to the data
 cp results/results_datacomp.jsonl results/results_mirflickr.jsonl results/results_fidelity.json $DIR/
 python native/static_native.py --native $DIR --rieth $DIR/rieth --out results
+python native/static_images.py --native $DIR --cifar100 $DIR/cifar-100-python.tar.gz --out results
 
 # Numbers, tables and figures
 python analysis/summaries.py results

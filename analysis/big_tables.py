@@ -235,7 +235,7 @@ def _static(R):
     x = _coco(R)
     if x: out["coco"] = P(1 - mean(r["consistency_est"] for r in x))     # the estimate of the detector, as for the image-text pools
     out.update(_load(R, "static_native.json") or {})     # measured on the data as published, native/static_native.py
-    for k in ("coverage", "cifar101", "camelyon", "civil", "tepl"): out.setdefault(k, 100.0)
+    for k in ("camelyon", "civil", "tepl"): out.setdefault(k, 100.0)
     return out
 def _static_cleanml_rates(R):
     """Fallback static scores for CleanML tables derived from run logs."""

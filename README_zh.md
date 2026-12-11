@@ -18,7 +18,7 @@ HQD-Bench 检验数据集的质量得分能否预测它在下游任务上的效�
 | 运行 | 44041 次模型训练（每个配置计一次），结果文件记录的运行时间约 750 小时，在 64 核 CPU 服务器和 A6000 GPU 上完成 |
 | 标准 | 10 项标准的 402 个要求条款，按证据层级做了两轮独立编码 |
 | 文献 | 在 Semantic Scholar 上用 22 组检索式检索 2010 年至 2026 年 11 月的文献，命中 52213 篇，按被引次数取回并去重后 21835 篇，见 [docs/literature_search.md](docs/literature_search.md) |
-| 下载数据 | 除 `data/` 中的文件外，`scripts/download_data.sh` 从官方来源下载 146 个文件，共约 17 GiB |
+| 下载数据 | 除 `data/` 中的文件外，`scripts/download_data.sh` 从官方来源下载 147 个文件，共约 17 GiB |
 | 测评做法 | 论文五类方法中的 66 种具体做法 |
 | 代码 | 测评脚本和软件包 `hqd_assess` 共约 7200 行 Python 代码，165 项测试 |
 
@@ -58,7 +58,7 @@ HQD-Bench 检验数据集的质量得分能否预测它在下游任务上的效�
 
 | | 常见预设 | HQD-Bench 上的发现 | 测评准则 |
 |---|---|---|---|
-| F1 | 静态得分越高，版本越好 | 跨表看，得分缺口与修复增益的相关系数仅为 $\rho=0.12$。34 个数据集中有 9 个，静态得分最高的版本不如原始数据，55 个表与模型组合中的 3 个占去 78% 的遗憾 | 先用得分筛掉明显缺陷，再用小规模任务测试找出少数错选 |
+| F1 | 静态得分越高，版本越好 | 跨表看，得分缺口不能预测修复增益（分类 $\rho=0.09$，回归 $-0.80$）。34 个数据集中有 9 个，静态得分最高的版本不如原始数据，55 个表与模型组合中的 3 个占去 78% 的遗憾 | 先用得分筛掉明显缺陷，在错误可能破坏任务所需关系时做小规模任务测试 |
 | F2 | 删除脏元组没有风险，各项修复的效果可以相加 | 在 40 个组合中有 19 个，删除全部脏元组不如随机删除同样多的元组。树模型上 8 个显著交互全部为负，5 个显著为正的交互都在其他模型上 | 删除前比较保留数据与全表，版本结论写明模型类别 |
 | F3 | 划分方式不影响结论，规模按记录数计 | 仅划分规则就能翻转 90 分判定，并让 5 类模型中的 4 类偏好最长的窗口。在 GB 上，每类取 5 次独立运行的收益是记录增至 16 倍的 1.6 倍 | 评分前固定划分、标注起点和独立单元 |
 | F4 | 留出测试集能暴露数据缺陷，更新或更多的数据更好 | 未覆盖或偏移的数据损失 0.080 到 0.686，静态得分仍在 99 以上。状态匹配的 1 万条出租车记录胜过 80 万条偏移记录 | 测试未见子群与偏移数据，结论附有效期，漂移告警后再次测试 |
@@ -315,6 +315,7 @@ python native/label_errors_audioset.py $DIR/label_errors $DIR/label_errors/class
 # 原生数据上各组测评的静态质量得分，脚本从数据目录读取结果文件
 cp results/results_datacomp.jsonl results/results_mirflickr.jsonl results/results_fidelity.json $DIR/
 python native/static_native.py --native $DIR --rieth $DIR/rieth --out results
+python native/static_images.py --native $DIR --cifar100 $DIR/cifar-100-python.tar.gz --out results
 
 # 数字、表格和图
 python analysis/summaries.py results

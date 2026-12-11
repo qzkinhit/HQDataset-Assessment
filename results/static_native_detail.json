@@ -260,5 +260,25 @@
 "near_duplicate": 0.07789611731510551
 },
 "P": 91.05398515961645
+},
+"cifar101": {
+"records": 2000,
+"duplicate_records": 0,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0
+},
+"P": 100.0
+},
+"coverage": {
+"records": 50000,
+"duplicate_records": 14,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.00028
+},
+"P": 99.9965
 }
 }
