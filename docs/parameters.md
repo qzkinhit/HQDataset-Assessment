@@ -234,7 +234,7 @@ Gradient boosting with automatic early stopping on more than 10000 records turns
 | Pairs per run | At most 200000 kept pairs of the DataComp shard, the arm `all` uses every pair. 20000 pairs of MIRFLICKR after 5000 held-out images from `default_rng(7)` |
 | Head | The two networks of the COCO track, 800 steps, batch size 256, AdamW with learning rate $10^{-3}$ and weight decay 0.01, cosine schedule, symmetric InfoNCE loss |
 | Scores | Recall@1, Recall@5 and mean reciprocal rank of image to text retrieval on 1000 validation pairs and 1000 test pairs of COCO, permutation from `default_rng(seed + 11)` |
-| Consistency sub-indicator | Share of kept pairs above the 5th percentile of the CLIP similarity of clean COCO pairs |
+| Consistency sub-indicator | Share of kept pairs above the 5th percentile of the CLIP similarity of the clean COCO pairs outside the test part of the seed, `native/consistency_outside_test.py` applies the same threshold to stored runs |
 | Concept precision on MIRFLICKR | Precision at 1 and 5 of the retrieved tag strings among the held-out images, a retrieved string counts when its image shares a manual concept |
 
 ## WILDS, `native/prep_camelyon.py`, `native/run_camelyon.py` and `native/run_civilcomments.py`
