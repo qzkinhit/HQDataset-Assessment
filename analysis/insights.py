@@ -266,11 +266,12 @@ def sec3(R):
         if ("keep", 0.0) not in arms or len(arms) < 14: continue
         s0 = min(arms.items(), key=lambda kv: (kv[1]["rate_missing"] + kv[1]["rate_domain"] + kv[1]["rate_value"], kv[1]["rate_label"], -kv[1]["n_train"]))
         best = max(r["test"] for r in arms.values()); t100 = max(arms.values(), key=lambda r: val(r, 100))["test"]
-        out.append(dict(ds=k[0], model=k[1], static=s0[1]["test"], static_arm=s0[0], best=best, t100=t100))
+        out.append(dict(ds=k[0], model=k[1], task=arms[("keep", 0.0)]["task"], static=s0[1]["test"], static_arm=s0[0], best=best, t100=t100))
     X = pd.DataFrame(out); X["regret"] = X.best - X.static; X["reg_t"] = X.best - X.t100
-    C = X.groupby(["ds", "model"])[["regret", "reg_t"]].mean().reset_index().sort_values("regret", ascending=False); tot = C.regret.sum(); d = C.regret - C.reg_t
+    C = X.groupby(["ds", "model", "task"])[["regret", "reg_t"]].mean().reset_index().sort_values("regret", ascending=False); tot = C.regret.sum(); d = C.regret - C.reg_t
+    by_task = {t_: dict(pairs=int(len(g)), over05=int((g.regret > .05).sum()), share_over05=float(100 * g.regret[g.regret > .05].sum() / g.regret.sum())) for t_, g in C.groupby("task")}     # Macro-F1 and R2 regret kept apart
     T = load_tables_summary(R); top = C.head(3)
-    return dict(pairs=len(C), small=int((C.regret < .01).sum()), top3_share=float(100 * top.regret.sum() / tot), top3=[dict(ds=a, model=b, regret=float(c), P=float(T["base"][a]["P_data"]) if T else None) for a, b, c in top[["ds", "model", "regret"]].values],
+    return dict(pairs=len(C), small=int((C.regret < .01).sum()), by_task=by_task, top3_share=float(100 * top.regret.sum() / tot), top3=[dict(ds=a, model=b, regret=float(c), P=float(T["base"][a]["P_data"]) if T else None) for a, b, c in top[["ds", "model", "regret"]].values],
                 cases=len(X), static_is_full_repair=int((X.static_arm == ("repair_records", 1.0)).sum()), task_better=int((d > .002).sum()), task_worse=int((d < -.002).sum()), task_tie=int((d.abs() <= .002).sum()),
                 same_static={k: T["same_static"][k] for k in ("n", "ge05")} if T and "same_static" in T else None, decision=decision_gain(R))
 
@@ -282,7 +283,7 @@ def sec4(R):
         def a(arm, k, n): return float(np.mean([r["macro_f1"] for r in rr if r["arm"] == arm and r.get("k") == k and r.get("n") == n]))
         n0 = min(r["n"] for r in rr if r["arm"] == "runs_fixed_records")
         out["rieth"] = dict(per_class=n0 // 21, run1=a("runs_fixed_records", 1, n0), run5=a("runs_fixed_records", 5, n0), gain_runs=a("runs_fixed_records", 5, n0) - a("runs_fixed_records", 1, n0),
-                            gain_rec5x4=a("records_fixed_runs", 5, 4 * n0) - a("records_fixed_runs", 5, n0), gain_rec500x16=a("records_fixed_runs", 500, 16 * n0) - a("records_fixed_runs", 500, n0))
+                            gain_rec5x4=a("records_fixed_runs", 5, 4 * n0) - a("records_fixed_runs", 5, n0), gain_rec480x16=a("records_fixed_runs", 480, 16 * n0) - a("records_fixed_runs", 480, n0))
         sp = [r for r in rr if r["arm"] == "split_protocol"]
         if sp: out["rieth_split"] = dict(record=float(np.mean([r["record_split"] for r in sp])), run=float(np.mean([r["run_split"] for r in sp])))
     W = _jsonl(R, "results_tep_windows.jsonl")
@@ -521,7 +522,7 @@ def macros_from(S):
     if "hospitals_flip" in b:
         hf = b["hospitals_flip"]; M.update(InsHospKnnGain=f3(hf["pos"]), InsHospGbLoss=f3(hf["neg"]), InsHospDelSwing=f3(hf["swing"]))
     c = S["3"]
-    if c: M.update(InsLossPairs=str(c["pairs"]), InsLossSmall=str(c["small"]), InsLossTopShare=f0(c["top3_share"]), InsLossTaskBetter=str(c["task_better"]), InsLossTaskWorse=str(c["task_worse"]),
+    if c: M.update(InsLossPairs=str(c["pairs"]), InsLossSmall=str(c["small"]), InsLossTopShare=f0(c["top3_share"]), InsLossClsBig=str(c["by_task"]["cls"]["over05"]), InsLossClsShare=f0(c["by_task"]["cls"]["share_over05"]), InsLossRegBig=str(c["by_task"]["reg"]["over05"]), InsLossRegShare=f0(c["by_task"]["reg"]["share_over05"]), InsLossTaskBetter=str(c["task_better"]), InsLossTaskWorse=str(c["task_worse"]),
                    InsLossTaskTie=str(c["task_tie"]), InsLossStaticFull=str(c["static_is_full_repair"]), InsLossCases=str(c["cases"]),
                    InsLossHospKNN=f3(c["top3"][0]["regret"]), InsLossFlightsKNN=f3(c["top3"][1]["regret"]), InsLossMercMLP=f3(c["top3"][2]["regret"]),
                    InsLossStaticFullPct=f0(100 * c["static_is_full_repair"] / c["cases"]))
@@ -533,7 +534,7 @@ def macros_from(S):
         if oth: M.update(InsDecOtherLo=f2(min(oth)), InsDecOtherHi=f2(max(oth)))
         if dg["gain"]["all"][top]: M["InsDecHundredShare"] = f0(100 * dg["gain"]["all"]["100"] / dg["gain"]["all"][top])
     d = S["4"]
-    if "rieth" in d: M.update(InsRunOne=f3(d["rieth"]["run1"]), InsRunFive=f3(d["rieth"]["run5"]), InsRunGain=f3(d["rieth"]["gain_runs"]), InsRecFourGain=f3(d["rieth"]["gain_rec5x4"]), InsRecSixteenGain=f3(d["rieth"]["gain_rec500x16"]))
+    if "rieth" in d: M.update(InsRunOne=f3(d["rieth"]["run1"]), InsRunFive=f3(d["rieth"]["run5"]), InsRunGain=f3(d["rieth"]["gain_runs"]), InsRecFourGain=f3(d["rieth"]["gain_rec5x4"]), InsRecSixteenGain=f3(d["rieth"]["gain_rec480x16"]))
     if "rieth_split" in d: M.update(InsSplitRecord=f"{d['rieth_split']['record']:.4f}", InsSplitRun=f"{d['rieth_split']['run']:.4f}")
     if "windows" in d:
         w = d["windows"]; rnd = w["random"]["change"]; run = w["run"]["change"]; tri = [rnd[m] for m in ("gb", "rf", "knn") if m in rnd]
@@ -609,7 +610,7 @@ def macros_from(S):
     if "titanic" in a1: put("InsTitanicRemovedPct", a1["titanic"]["removed"], a1["titanic"]["records"], f0, 100)
     if ls:
         q_ = [v["repair"] / v["delete"] for v in ls.values() if v["delete"]]; M.update(InsLabRatioLo=f1(min(q_)), InsLabRatioHi=f1(max(q_)))
-    if "rieth" in d: put("InsRunOverRec", d["rieth"]["gain_runs"], d["rieth"]["gain_rec500x16"])
+    if "rieth" in d: put("InsRunOverRec", d["rieth"]["gain_runs"], d["rieth"]["gain_rec480x16"])
     if "rieth_split" in d: M["InsSplitGap"] = f"{abs(d['rieth_split']['record'] - d['rieth_split']['run']):.4f}"
     if t:
         tr = t["train_2023"]; M["InsTaxiGapNineteen"] = f3(abs(tr["2019-07"] - tr["2023-01"])); M["InsTaxiGapTwenty"] = f2(min(tr["2019-07"], tr["2023-01"]) - tr["2020-07"])

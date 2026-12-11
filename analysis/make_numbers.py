@@ -38,9 +38,9 @@ if C:
 
 Q = load("results_rieth.json")
 if Q:
-    rr = Q["runs"]; a = lambda k: mean(r["macro_f1"] for r in rr if r.get("k") == k and r.get("arm") == "runs_fixed_records"); N["RiethOne"] = f3(a(1)); N["RiethAll"] = f3(a(500)); N["RiethRecords"] = sci(Q["records_total"]); QM = jsonl("results_rieth_models.jsonl"); N["RunsRieth"] = f"{sum(2 if r['arm'] == 'split_protocol' else 1 for r in rr) + len(QM)}"; N["RiethGain"] = f3(a(500) - a(1))
+    rr = Q["runs"]; a = lambda k: mean(r["macro_f1"] for r in rr if r.get("k") == k and r.get("arm") == "runs_fixed_records"); N["RiethOne"] = f3(a(1)); N["RiethAll"] = f3(a(480)); N["RiethRecords"] = sci(Q["records_total"]); QM = jsonl("results_rieth_models.jsonl"); N["RunsRieth"] = f"{sum(2 if r['arm'] == 'split_protocol' else 1 for r in rr) + len(QM)}"; N["RiethGain"] = f3(a(480) - a(1))
     qm = lambda md, k: mean(r["macro_f1"] for r in QM if r["model"] == md and r["k"] == k and r.get("n") == 480)
-    if QM: N["RiethGainMLP"] = f3(qm("mlp", 500) - qm("mlp", 1))
+    if QM: N["RiethGainMLP"] = f3(qm("mlp", 480) - qm("mlp", 1))
     sp = [r for r in rr if r["arm"] == "split_protocol"]
     if sp: N["RiethSplitGap"] = f1(100 * mean(r["record_split"] - r["run_split"] for r in sp))
 

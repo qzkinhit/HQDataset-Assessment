@@ -34,7 +34,7 @@ for l in open(path):
     except Exception: pass
 D = pd.DataFrame(rows)
 D["s_struct"] = 1 - D.rate_missing; D["s_format"] = 1 - D.rate_domain; D["s_auth"] = 1 - D.rate_value; D["s_label"] = 1 - D.rate_label
-D["P_data"] = 100 * (D.s_struct + D.s_format + D.s_auth + 5) / 8
+D["P_data"] = 100 * (D.s_struct + D.s_format + D.s_auth + D.s_label + 4) / 8     # missing values, domain, value and label errors, the other 4 sub-indicators unmeasured
 D["scale"] = D.n_train / D.n0
 out = dict(n_runs=len(D), n_ds=D.ds.nunique(), by_task=D.groupby("ds").task.first().to_dict())
 base = D[D.action == "keep"].groupby("ds")[["cell_error", "rate_clean_records", "rate_missing", "rate_domain", "rate_value", "rate_label", "P_data", "n0"]].mean()

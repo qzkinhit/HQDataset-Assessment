@@ -185,7 +185,7 @@ def protocol_rows(R):
     if C: out["tep"] = (mean(r["macro_f1"] for r in C["runs"] if r["arm"] == "window_random"), mean(r["macro_f1"] for r in C["runs"] if r["arm"] == "window_run"))
     if Q:
         a = lambda k: mean(r["macro_f1"] for r in Q["runs"] if r.get("k") == k and r.get("arm") == "runs_fixed_records")
-        out["tepl"] = (a(500), a(1))
+        out["tepl"] = (a(480), a(1))
     x = [r for r in W if r["id"].startswith("cam")]
     if x: out["camelyon"] = (mean(r["score_id"] for r in x), mean(r["score_ood"] for r in x))
     x = [r for r in W if r["id"].startswith("civil")]
@@ -199,8 +199,9 @@ def protocol_rows(R):
             if F[d]["runs"]: out[k] = (mean(r["all"] for r in F[d]["runs"]), mean(r["rest"] for r in F[d]["runs"]))
     x = [r for r in CO if r.get("arm") == "random" and r.get("size") == "M" and r.get("budget") == 30000000]
     if x: out["c4dup"] = (mean(r["nll_c4"] for r in x), mean(r["nll_c4_unique"] for r in x))
-    for k, v in _label_errors(R).items():
-        if "acc_original" in v: out[k] = (v["acc_original"], v["acc_corrected"])
+    for k, v in _label_errors(R).items():     # models trained apart from the proposal of the corrections where they exist, the cross-validated predictions otherwise
+        if "own_original" in v: out[k] = (v["own_original"], v["own_corrected"])
+        elif "acc_original" in v: out[k] = (v["acc_original"], v["acc_corrected"])
     x = _coco(R)
     if x: out["coco"] = (mean(r["consistency_est"] for r in x), mean(r["consistency_true"] for r in x))
     return out

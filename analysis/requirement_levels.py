@@ -9,6 +9,7 @@ LEVELS = ["L1", "L2", "L3", "L4", "L5"]
 CODES = ("given", "needed", "form")
 COLUMNS = ["Items"] + LEVELS + ["Sampling", "Threshold", "Scored", "N>G"]
 INTERNATIONAL = ("I25012", "I25024", "NAI100", "NAI600")
+DRAFT_OR_PREVIEW = ("DPQ", "I25012", "I25024")     # a public draft and two standards available only as previews
 ROWS = [("G48562", ["G48562"]), ("G48560", ["G48560"]), ("G48561", ["G48561"]), ("G48563", ["G48563"]), ("DPQ", ["DPQ"]), ("T01", ["T01"]),
         ("ISO/IEC 25012, 25024", ["I25012", "I25024"]), ("NIST AI 100-1", ["NAI100"]), ("NIST AI 600-1", ["NAI600"])]
 join = ", ".join
@@ -66,6 +67,9 @@ def compute(path=ITEMS):
         given_L4=[r["id"] for r in kept if r["given"] == "L4"], given_L5=sum(r["given"] == "L5" for r in kept),
         reading_a_version_with_one_change=sum("controlled_variant" in r["inputs"] for r in kept),
         needed_L4_or_L5=sum(rank(r["needed"]) >= 4 for r in kept), files_with_needed_L4_or_L5=where(lambda r: rank(r["needed"]) >= 4))
+    full = [r for f in files if f not in DRAFT_OR_PREVIEW for r in by[f]]     # the issued documents read in full
+    numbers["full_text"] = dict(files=[f for f in files if f not in DRAFT_OR_PREVIEW], items=len(full), declared_or_matched_pct=round(100 * sum(r["given"] in ("L1", "L2") for r in full) / len(full), 1),
+                                needed_higher_pct=round(100 * sum(rank(r["needed"]) > rank(r["given"]) > 0 for r in full) / len(full), 1))
     groups = dict(all=items, domestic=[r for r in items if r["file"] not in INTERNATIONAL], international=[r for r in items if r["file"] in INTERNATIONAL])
     rounds = {g: dict(items=len(rs), **{c: agreement([(r["round1"][c], r["round2"][c]) for r in rs]) for c in CODES}) for g, rs in groups.items()}
     rounds["items_with_disagreement"] = sum(r["round1"] != r["round2"] for r in items)

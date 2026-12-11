@@ -92,7 +92,7 @@ def tep():
         table("Classic TEP, Macro-F1 by window length", ["model", "split"] + [str(l) for l in lengths], [[m, s] + [f(g(m, l, s)) for l in lengths] for m in ("gb", "rf", "mlp", "linear", "knn") for s in ("run", "random")])
     Q = load("results_rieth.json"); QM = jsonl("results_rieth_models.jsonl")
     if Q or QM:
-        ks = (1, 2, 5, 10, 20, 50, 100, 200, 500); rows = []
+        ks = (1, 2, 5, 10, 20, 40, 80, 160, 480); rows = []
         if Q: rows.append(["gb"] + [f(mean(r["macro_f1"] for r in Q["runs"] if r.get("arm") == "runs_fixed_records" and r["k"] == k)) for k in ks])
         for m in ("rf", "mlp", "linear", "knn"): rows.append([m] + [f(mean(r["macro_f1"] for r in QM if r["model"] == m and r["k"] == k and r["n"] == 480)) for k in ks])
         table("Large TEP, Macro-F1 at 480 records per class, by the number of independent runs", ["model"] + [str(k) for k in ks], rows)

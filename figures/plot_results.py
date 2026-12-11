@@ -278,7 +278,7 @@ rawv = 100 * mean(r["mean_abs_error"] for r in DE if r["method"] == "raw"); scie
 i_.set_xscale("log"); i_.set_yscale("log"); i_.set_xticks([50, 100, 200, 400, 800]); i_.set_xticklabels(["50", "100", "200", "400", "800"], fontsize=7.0); i_.set_yticks([1, 3, 10, 30]); i_.set_yticklabels(["1", "3", "10", "30"]); i_.minorticks_off(); i_.set_ylim(.6, 50); i_.set_xlabel("Labeled records", labelpad=1.5); ylab(i_, "Absolute error (pp)"); frame(i_)
 key_groups(fig, i_, [[hl(DARK, None, "Raw", lw=1.2, ls=DASH)], [hl(BLUE, "o", "Sample", ms=3.0), hl(GRAY, "v", "Pooled", ms=3.0), hl(ORANGE, "D", "Corrected", ms=3.0), hl(RED, "*", "Post-strat.", ms=4.0)]], size=5.6)
 # (j) large TEP, the same number of records from k independent runs
-ks = [1, 2, 5, 10, 20, 50, 100, 200, 500]; RM = jsonl("results_rieth_models.jsonl"); rows = [r for r in Q["runs"] if r.get("arm") == "runs_fixed_records"]; science["runs"] = {}
+ks = [1, 2, 5, 10, 20, 40, 80, 160, 480]; RM = jsonl("results_rieth_models.jsonl"); rows = [r for r in Q["runs"] if r.get("arm") == "runs_fixed_records"]; science["runs"] = {}
 FAM = [("GB", rows, RED, "*"), ("RF", [r for r in RM if r["model"] == "rf" and r["n"] == 480], BLUE, "o"), ("MLP", [r for r in RM if r["model"] == "mlp" and r["n"] == 480], ORANGE, "D"), ("Lin", [r for r in RM if r["model"] == "linear" and r["n"] == 480], GREEN, "^"), ("KNN", [r for r in RM if r["model"] == "knn" and r["n"] == 480], PURPLE, "s")]; hf = []
 for n_, rr, col, mk in FAM:
     kk = [k for k in ks if any(r["k"] == k for r in rr)]

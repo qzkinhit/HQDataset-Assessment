@@ -89,10 +89,11 @@ Gradient boosting with automatic early stopping on more than 10000 records turns
 
 | Parameter | Value |
 |---|---|
-| Seeds | `--seeds` 3 in `run_rieth.py` and 5 in `run_rieth_models.py`, the stored results of both hold seeds 0 to 4 |
+| Seeds | `--seeds` 5 in both scripts, seeds 0 to 4 |
 | Fault-present records | Training records after record 20, test records after record 160 |
-| Runs per class | 1, 2, 5, 10, 20, 50, 100, 200 and 500 |
-| Records per class | 480 at every number of runs. More records use 960 and 1920 per class with 5 runs, and 960 to 7680 per class with 500 runs in `run_rieth.py` or 960 to 3840 in `run_rieth_models.py` |
+| Training sets | `big/rieth_design.py` fixes per seed an order of the runs of every class and of the records inside every run, and takes the first m records of each of the first k runs. Every class then holds exactly k runs with m records from each, which both scripts check before training, and the sets of one seed with the same k are nested |
+| Runs per class | 1, 2, 5, 10, 20, 40, 80, 160 and 480, the divisors of 480 up to 480 |
+| Records per class | 480 at every number of runs, 480 divided by the number of runs from each run. More records take 960 and 1920 per class from the same 5 runs, and 960 to 7680 per class from the same 480 runs in `run_rieth.py` or 960 to 3840 in `run_rieth_models.py` |
 | Split protocol | Pool of 1500000 records, 80 percent training capped at 400000, against 20 percent of the runs held out with 400000 training records and 300000 test records |
 | Test sample | A quarter of the test records in `run_rieth.py`, 400000 records in `run_rieth_models.py` |
 | Gradient boosting | LightGBM, `n_estimators=150`, `learning_rate=0.05`, `num_leaves=31`, `min_child_samples=50`, `reg_lambda=1.0`, `subsample=0.8`, `colsample_bytree=0.8` |
@@ -199,6 +200,7 @@ Gradient boosting with automatic early stopping on more than 10000 records turns
 | Training | The recipe of the vision track, 30 epochs and batch size 128 |
 | Scores | Accuracy on the CIFAR-10 test set and on CIFAR-10.1 |
 | Wrong test label | At least three of five reviewers chose the suggested label and fewer than three kept the given one |
+| Accuracy on original and corrected test labels | For CIFAR-10 and CIFAR-100 the mean over the 20 models of the vision track trained on the clean training set, 10 ResNet-18 and 10 VGG-11, which take no part in proposing the corrections. For the other datasets the cross-validated predictions of Northcutt et al. that proposed them |
 | DCLM corpora in the corpus track | `dclm_pool` and `dclm_baseline`, seeds 0 to 2, model sizes `XS`, `S`, `M` and `L`, budget of 30000000 tokens, documents of at least 200 characters |
 
 ## CleanML tables, `native/clean_cleanml.py` and `native/run_cleanml.py`
