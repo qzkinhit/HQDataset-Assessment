@@ -72,7 +72,7 @@ Gradient boosting with automatic early stopping on more than 10000 records turns
 | Row split by run | Training files for training, test files for testing |
 | Row split at random | A random 30 percent of the post-onset test records for testing, and from the other records as many for training as the split by run uses, random stream `seed + 7` |
 | Window length and stride | 20 records and stride 1, `run_windows.py` uses the lengths 5, 10, 15, 20, 30, 40, 60 and 80 with `--seeds` 5 |
-| Window subsample | 8000 training windows and 6000 test windows |
+| Window subsample | 8000 training windows and 6000 test windows. Both splits score the same windows of the test files, the split by run trains on windows of the training files and the random split on windows of all files but the scored ones |
 | Bootstrap | 200 resamples of the test records |
 | Label intervention | Train on the test files with file-name labels, onset labels or without the pre-onset records, score on the training files |
 | Expected performance | $a^{*}=0.80$ for the model fit example, in `analysis/make_numbers.py` |
@@ -216,6 +216,7 @@ Gradient boosting with automatic early stopping on more than 10000 records turns
 | Validation and test parts | Half and half of the raw test part, permutation from `default_rng(seed + 900)`, the same rows and values for every version of a seed |
 | Nested validation sizes | 5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150, 200, 300, 400, 600, 800, 1200, 1600 and 3200 |
 | Caps | The first 40000 training rows and 15000 test rows in dirty order |
+| Static rule | The version with the smallest share of training records in error, the raw version included. `native/static_cleanml.py` scans every version with the same rules, a missing value, a repeated key, an inconsistent spelling listed by the benchmark, or an outlier, the median over three standard deviations, 1.5 interquartile ranges and an Isolation Forest fitted on the raw training part. Among equal shares the versions with the most records stay |
 | Models | The five classifiers of the tables |
 | Class imbalance | Down-sampling of the benchmark, per seed from `default_rng(seed + 500)` |
 | Text columns | TF-IDF with English stop words, then the 200 best words by chi square |

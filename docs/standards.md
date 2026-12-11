@@ -103,8 +103,8 @@ Each item has two levels on the scale of [framework.md](framework.md), L1 Declar
 The given level follows five rules.
 
 1. L1 when the item reads only statements in documents, metadata or logs and checks whether something is stated, without a comparison with the data. An item that lists what a log, a document or a delivery must contain and checks whether it is contained is also L1.
-2. L2 when some part of the decision rests on people, a detector or facts outside the records, such as an external source, a synchronization log or the true time, and the item does not derive a sample size from a confidence level and a tolerated error. A fixed sampling share without such a derivation stays at L2.
-3. L3 when a program decides from the fields of the records with an explicit rule, code table or reference distribution, over all records and with an exact result. An item that prescribes a sampling method and derives the sample size from a confidence level and a tolerated error is also L3.
+2. L2 when some part of the decision rests on people, a detector or facts outside the records, such as an external source, a synchronization log or the true time, and the item prescribes no probability sample with a stated uncertainty. A fixed sampling share without a stated uncertainty stays at L2.
+3. L3 when a program decides from the fields of the records with an explicit rule, code table or reference distribution, over all records and with an exact result. An item that prescribes a probability sample and states its uncertainty, for example by a sample size derived from a confidence level and a tolerated error, is also L3.
 4. L4 when the item reads the performance of a trained model on held-out data.
 5. L5 when the item reads a version of the data in which only one aspect changes.
 

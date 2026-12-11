@@ -58,13 +58,13 @@ HQD-Bench 检验数据集的质量得分能否预测它在下游任务上的效�
 
 | | 常见预设 | HQD-Bench 上的发现 | 测评准则 |
 |---|---|---|---|
-| F1 | 静态得分越高，版本越好 | 得分缺口与修复增益的相关系数仅为 $\rho=0.12$。34 个数据集中有 10 个，静态得分最高的版本不如原始数据，55 个表与模型组合中的 3 个占去 78% 的遗憾 | 先用得分筛掉明显缺陷，再用约 100 条验证记录做任务测试 |
+| F1 | 静态得分越高，版本越好 | 跨表看，得分缺口与修复增益的相关系数仅为 $\rho=0.12$。34 个数据集中有 9 个，静态得分最高的版本不如原始数据，55 个表与模型组合中的 3 个占去 78% 的遗憾 | 先用得分筛掉明显缺陷，再用小规模任务测试找出少数错选 |
 | F2 | 删除脏元组没有风险，各项修复的效果可以相加 | 在 40 个组合中有 19 个，删除全部脏元组不如随机删除同样多的元组。树模型上 8 个显著交互全部为负，5 个显著为正的交互都在其他模型上 | 删除前比较保留数据与全表，版本结论写明模型类别 |
-| F3 | 划分方式不影响结论，规模按记录数计 | 仅划分规则就能翻转 90 分判定，并让 5 类模型都偏好最长的窗口。在 GB 上，每类取 5 次独立运行的收益是记录增至 16 倍的 1.6 倍 | 评分前固定划分、标注起点和独立单元 |
-| F4 | 留出测试集能暴露数据缺陷，更新或更多的数据更好 | 覆盖与偏移的损失中位数为 0.478，泄漏与测试标签错误为 0.005。状态匹配的 1 万条出租车记录胜过 80 万条偏移记录 | 测试未见子群与偏移数据，结论附有效期，漂移告警后再次测试 |
+| F3 | 划分方式不影响结论，规模按记录数计 | 仅划分规则就能翻转 90 分判定，并让 5 类模型中的 4 类偏好最长的窗口。在 GB 上，每类取 5 次独立运行的收益是记录增至 16 倍的 1.6 倍 | 评分前固定划分、标注起点和独立单元 |
+| F4 | 留出测试集能暴露数据缺陷，更新或更多的数据更好 | 未覆盖或偏移的数据损失 0.080 到 0.686，静态得分仍在 99 以上。状态匹配的 1 万条出租车记录胜过 80 万条偏移记录 | 测试未见子群与偏移数据，结论附有效期，漂移告警后再次测试 |
 | F5 | 困惑度越低、语言模型评分越高、样本越密集，数据越好 | 困惑度最低与评分最高的 C4 子集在 C4 上输给随机选择，在 Wikipedia 上胜出，8 个模型规模全部如此。DDPM 图像的密度是真实图像的 1.4 倍，训练出的模型却不如 EDM 图像 | 给出代理指标时写明参考语料，合成数据看召回与覆盖 |
-| F6 | 强的检测器或语言模型可以测量错误率 | 检测器越强，Rogan-Gladen 区间的覆盖率越低（$\rho=-0.49$）。语言模型修复的单元格 F1 与任务增益无关（$\rho=0.06$） | 把检测器的标记用作抽样分层，抽样核查语言模型的修改 |
-| F7 | 打分式标准和完整的文档能保证测评严谨 | 402 个条款中 67.7% 所需的证据强于其要求的输入，94 个打分项都没有规定抽样方案 | 打分项规定抽样方案，文档与数据核对，安全项一票否决 |
+| F6 | 强的检测器或语言模型可以测量错误率 | 基于检测器的估计可以很准，区间却可能失效。检测器越强，区间覆盖率越低（$\rho=-0.49$）。语言模型修复的单元格 F1 与任务增益无关（$\rho=0.06$） | 把检测器的标记用作抽样分层，抽样核查语言模型的修改 |
+| F7 | 打分式标准和完整的文档能保证测评严谨 | 402 个条款中 84.1% 只读取声明或逐条核对，94 个打分项都没有规定抽样方案 | 打分项规定抽样方案，文档与数据核对，安全项一票否决 |
 
 ## 版本选择规则排行
 
@@ -293,6 +293,7 @@ do
   (cd $DIR/cleanml/repo && python $REPO/native/clean_cleanml.py --dataset $t)
 done
 python native/run_cleanml.py --repo $DIR/cleanml/repo --out results/results_cleanml.jsonl
+python native/static_cleanml.py --repo $DIR/cleanml/repo --out results/cleanml_static.json
 python native/audit_cleanml_acc.py --repo $DIR/cleanml/repo --results results/results_cleanml.jsonl --published $DIR/cleanml/published/result --out $DIR/cleanml/audit_cleanml_acc.jsonl
 cp $DIR/cleanml/audit_cleanml_acc.jsonl.published.json results/audit_cleanml_published.json
 
@@ -382,7 +383,7 @@ python analysis/stored_runs.py --update docs/parameters.md
 
 ## 结果文件
 
-`results/` 存放每组测评的结果记录，JSONL 文件每行一次运行，JSON 文件中为运行列表。`docs/parameters.md` 给出每个文件的已计分运行数。`results/numbers_*.json` 存放正文中的数字，`results/tables_summary.json` 存放表格测评的汇总，`results/audit_native.json` 存放原生数据上各组测评与作业清单的比较，`results/audit_cleanml_published.json` 存放 CleanML 运行的准确率与已发表数值的对照，`results/results_detectors.jsonl`、`results/detectors_summary.json` 和 `results/sanity_detectors.json` 存放检测器估计及其汇总和检查结果，`results/dataset_docs.json` 存放说明文档得分及其原文。带 `error` 字段的行是未计分的运行，例如删除后不足 30 条记录。
+`results/` 存放每组测评的结果记录，JSONL 文件每行一次运行，JSON 文件中为运行列表。`docs/parameters.md` 给出每个文件的已计分运行数。`results/numbers_*.json` 存放正文中的数字，`results/tables_summary.json` 存放表格测评的汇总，`results/audit_native.json` 存放原生数据上各组测评与作业清单的比较，`results/cleanml_static.json` 存放 CleanML 各版本的静态错误率，`results/audit_cleanml_published.json` 存放 CleanML 运行的准确率与已发表数值的对照，`results/results_detectors.jsonl`、`results/detectors_summary.json` 和 `results/sanity_detectors.json` 存放检测器估计及其汇总和检查结果，`results/dataset_docs.json` 存放说明文档得分及其原文。带 `error` 字段的行是未计分的运行，例如删除后不足 30 条记录。
 
 图像测评保存的测试预测和语料文档的评分需要 GPU 时间重新计算，它们放在 GitHub Release [v1.0](https://github.com/qzkinhit/HQDataset-Assessment/releases/tag/v1.0) 中。`scripts/download_data.sh DIR release` 下载并解包这些文件，[docs/release_assets.md](docs/release_assets.md) 列出其内容。
 

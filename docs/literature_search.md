@@ -26,3 +26,7 @@ The search ran on November 6, 2026 on the bulk interface of the Semantic Scholar
 | Contamination | `"data contamination" \| "benchmark contamination" \| "test set contamination" \| "train-test overlap"` | 1,183 | 843 | 1,843 |
 | LLM judges | `"LLM-as-a-judge" \| "LLM judge" \| "self-preference bias"` | 3,251 | 3,249 | 2,000 |
 | Drift | `("data drift" \| "concept drift" \| "dataset shift") + (monitoring \| "data quality") + "machine learning"` | 426 | 316 | 742 |
+
+## From the search to the references
+
+The paper cites 188 works, listed with their source in [references.csv](references.csv). The search supplies 68 of them. The other 120 were added by hand, 25 standards, laws and official documents, 18 sources of the assessed datasets and 77 studies that predate 2010, use other terms or are too recent to be cited often. For each class of standards, method family and data type, the paper takes the work that introduced an approach, the largest comparison and recent studies whose results disagree with earlier ones.

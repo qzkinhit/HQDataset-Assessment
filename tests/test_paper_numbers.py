@@ -93,7 +93,7 @@ def test_excess_ratio_compensates_only_without_truncation():
 
 
 def test_tep_model_fit_example():
-    performance_by_run, performance_random = 0.6966, 0.8742
+    performance_by_run, performance_random = 0.6966, 0.8570
     s_run = model_fit_value(performance_by_run, 0.80)
     assert round(s_run, 3) == 0.871
     assert round(model_application_score(s_run), 1) == 87.9
@@ -102,8 +102,8 @@ def test_tep_model_fit_example():
     assert s_random > 1
     assert model_application_score(s_random) == 100.0
     low, high = expected_performance_band(performance_by_run, performance_random)
-    assert low < 0.78 and 0.97 < high
-    for expected in (0.78, 0.85, 0.90, 0.97):
+    assert low < 0.78 and 0.95 < high
+    for expected in (0.78, 0.85, 0.90, 0.95):
         assert not passes(model_application_score(model_fit_value(performance_by_run, expected)))
         assert passes(model_application_score(model_fit_value(performance_random, expected)))
 

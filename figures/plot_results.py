@@ -240,7 +240,7 @@ for (ds, et, _, _), arms in GC.items():
     d0 = arms["dirty"]["test"]
     for me, r in arms.items():
         if me != "dirty": EG[(ds, et, me)].append(100 * (r["test"] - d0))
-    CS[ds][et].append(100 * (mean(r["test"] for r in big_tables._static_cleanml(arms, et)) - d0) if len(arms) > 1 else 0.0); CT[ds][et].append(100 * (max(arms.values(), key=at_n)["test"] - d0))
+    CS[ds][et].append(100 * (mean(r["test"] for r in big_tables._static_cleanml(arms, et, R)) - d0) if len(arms) > 1 else 0.0); CT[ds][et].append(100 * (max(arms.values(), key=at_n)["test"] - d0))
 science["cleanml"] = {}
 for ds in sorted(CS):
     gm = {k: mean(v) for k, v in EG.items() if k[0] == ds}; lo_, hi_ = min(gm, key=gm.get), max(gm, key=gm.get)

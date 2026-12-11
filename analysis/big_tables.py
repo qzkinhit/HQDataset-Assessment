@@ -129,9 +129,9 @@ def table_versions(R):
         rows = [r for r in V if r["ds"] == ds and (st_ is labels or r["model"] == SYNTH_MODEL)]
         if rows: out[ds] = _versions(rows, ver, st_)
     return out
-def _static_cleanml(a, err):
-    """the versions of CleanML with the highest static score. After any repair of missing values no value is missing, so these versions tie and the ones that keep the most records stay, otherwise the score rises with the cells changed and the records removed."""
-    v = [r for k, r in a.items() if k != "dirty"]; size = (lambda r: r["records"]) if err == "missing_values" else (lambda r: r["cells_changed"] + r["records_removed"]); top = max(size(r) for r in v); return [r for r in v if size(r) == top]
+def _static_cleanml(a, err, R):
+    """the versions of CleanML that the static rule takes, those with the smallest share of records in error by the same rules for every version (native/static_cleanml.py), the raw version included, and among them those that keep the most records"""
+    S = _load(R, "cleanml_static.json")[next(iter(a.values()))["ds"]][err]; low = min(S[k]["share"] for k in a); v = [k for k in a if S[k]["share"] == low]; top = max(S[k]["records"] for k in v); return [a[k] for k in v if S[k]["records"] == top]
 def cleanml_versions(R):
     G = {}; out = {}
     for r in _jsonl(R, "results_cleanml.jsonl"):
@@ -140,7 +140,7 @@ def cleanml_versions(R):
         raw, sta, tas, bes = [], [], [], []
         for (_, _, err), a in groups.items():
             if "dirty" not in a or len(a) < 2: continue
-            raw.append(a["dirty"]["test"]); sta.append(mean(r["test"] for r in _static_cleanml(a, err))); tas.append(_pick_val(a)); bes.append(max(v["test"] for v in a.values()))
+            raw.append(a["dirty"]["test"]); sta.append(mean(r["test"] for r in _static_cleanml(a, err, R))); tas.append(_pick_val(a)); bes.append(max(v["test"] for v in a.values()))
         out[ds] = (mean(raw), mean(sta), mean(tas), mean(bes))
     return out
 def corpus_versions(R):

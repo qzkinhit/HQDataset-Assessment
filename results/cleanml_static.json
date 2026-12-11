@@ -1,0 +1,574 @@
+{
+"Airbnb": {
+"duplicates": {
+"dirty": {
+"share": 0.09812,
+"records": 18406
+},
+"clean": {
+"share": 0.0,
+"records": 16600
+},
+"AutoER": {
+"share": 0.079312,
+"records": 18030
+}
+},
+"outliers": {
+"dirty": {
+"share": 0.325329,
+"records": 18406
+},
+"clean_HC_impute_holoclean": {
+"share": 0.078833,
+"records": 18406
+},
+"clean_SD_impute_mean_dummy": {
+"share": 0.077638,
+"records": 18406
+},
+"clean_SD_impute_mode_dummy": {
+"share": 0.077638,
+"records": 18406
+},
+"clean_SD_impute_median_dummy": {
+"share": 0.077638,
+"records": 18406
+},
+"clean_IQR_impute_mean_dummy": {
+"share": 0.000435,
+"records": 18406
+},
+"clean_IQR_impute_mode_dummy": {
+"share": 0.000435,
+"records": 18406
+},
+"clean_IQR_impute_median_dummy": {
+"share": 0.000435,
+"records": 18406
+},
+"clean_IF_impute_mean_dummy": {
+"share": 0.257307,
+"records": 18406
+},
+"clean_IF_impute_mode_dummy": {
+"share": 0.261165,
+"records": 18406
+},
+"clean_IF_impute_median_dummy": {
+"share": 0.259155,
+"records": 18406
+}
+},
+"missing_values": {
+"dirty": {
+"share": 0.206706,
+"records": 23202
+},
+"delete": {
+"share": 0.0,
+"records": 18406
+},
+"impute_holoclean": {
+"share": 0.0,
+"records": 23202
+},
+"impute_mean_mode": {
+"share": 0.0,
+"records": 23202
+},
+"impute_mean_dummy": {
+"share": 0.0,
+"records": 23202
+},
+"impute_median_mode": {
+"share": 0.0,
+"records": 23202
+},
+"impute_median_dummy": {
+"share": 0.0,
+"records": 23202
+},
+"impute_mode_mode": {
+"share": 0.0,
+"records": 23202
+},
+"impute_mode_dummy": {
+"share": 0.0,
+"records": 23202
+}
+}
+},
+"Citation": {
+"duplicates": {
+"dirty": {
+"share": 0.144733,
+"records": 3503
+},
+"clean": {
+"share": 0.0,
+"records": 2996
+},
+"AutoER": {
+"share": 0.125523,
+"records": 3346
+}
+}
+},
+"Company": {
+"inconsistency": {
+"dirty": {
+"share": 0.00139,
+"records": 44600
+},
+"clean": {
+"share": 0.0,
+"records": 44600
+}
+}
+},
+"Credit": {
+"outliers": {
+"dirty": {
+"share": 0.071969,
+"records": 84120
+},
+"clean_HC_impute_holoclean": {
+"share": 0.041203,
+"records": 84120
+},
+"clean_SD_impute_mean_dummy": {
+"share": 0.038921,
+"records": 84120
+},
+"clean_SD_impute_mode_dummy": {
+"share": 0.038921,
+"records": 84120
+},
+"clean_SD_impute_median_dummy": {
+"share": 0.038921,
+"records": 84120
+},
+"clean_IQR_impute_mean_dummy": {
+"share": 0.010699,
+"records": 84120
+},
+"clean_IQR_impute_mode_dummy": {
+"share": 0.010699,
+"records": 84120
+},
+"clean_IQR_impute_median_dummy": {
+"share": 0.010699,
+"records": 84120
+},
+"clean_IF_impute_mean_dummy": {
+"share": 0.007109,
+"records": 84120
+},
+"clean_IF_impute_mode_dummy": {
+"share": 0.007109,
+"records": 84120
+},
+"clean_IF_impute_median_dummy": {
+"share": 0.007109,
+"records": 84120
+}
+},
+"missing_values": {
+"dirty": {
+"share": 0.198857,
+"records": 105000
+},
+"delete": {
+"share": 0.0,
+"records": 84120
+},
+"impute_holoclean": {
+"share": 0.0,
+"records": 105000
+},
+"impute_mean_mode": {
+"share": 0.0,
+"records": 105000
+},
+"impute_mean_dummy": {
+"share": 0.0,
+"records": 105000
+},
+"impute_median_mode": {
+"share": 0.0,
+"records": 105000
+},
+"impute_median_dummy": {
+"share": 0.0,
+"records": 105000
+},
+"impute_mode_mode": {
+"share": 0.0,
+"records": 105000
+},
+"impute_mode_dummy": {
+"share": 0.0,
+"records": 105000
+}
+}
+},
+"EEG": {
+"outliers": {
+"dirty": {
+"share": 0.046443,
+"records": 10486
+},
+"clean_HC_impute_holoclean": {
+"share": 0.046443,
+"records": 10486
+},
+"clean_SD_impute_mean_dummy": {
+"share": 0.046443,
+"records": 10486
+},
+"clean_SD_impute_mode_dummy": {
+"share": 0.046443,
+"records": 10486
+},
+"clean_SD_impute_median_dummy": {
+"share": 0.046443,
+"records": 10486
+},
+"clean_IQR_impute_mean_dummy": {
+"share": 0.0,
+"records": 10486
+},
+"clean_IQR_impute_mode_dummy": {
+"share": 0.0,
+"records": 10486
+},
+"clean_IQR_impute_median_dummy": {
+"share": 0.0,
+"records": 10486
+},
+"clean_IF_impute_mean_dummy": {
+"share": 0.006103,
+"records": 10486
+},
+"clean_IF_impute_mode_dummy": {
+"share": 0.01049,
+"records": 10486
+},
+"clean_IF_impute_median_dummy": {
+"share": 0.006199,
+"records": 10486
+}
+}
+},
+"KDD": {
+"missing_values": {
+"dirty": {
+"share": 0.758689,
+"records": 91931
+},
+"delete": {
+"share": 0.0,
+"records": 22184
+},
+"impute_mean_mode": {
+"share": 0.0,
+"records": 91931
+},
+"impute_mean_dummy": {
+"share": 0.0,
+"records": 91931
+},
+"impute_median_mode": {
+"share": 0.0,
+"records": 91931
+},
+"impute_median_dummy": {
+"share": 0.0,
+"records": 91931
+},
+"impute_mode_mode": {
+"share": 0.0,
+"records": 91931
+},
+"impute_mode_dummy": {
+"share": 0.0,
+"records": 91931
+}
+},
+"outliers": {
+"dirty": {
+"share": 0.493509,
+"records": 22184
+},
+"clean_SD_impute_mean_dummy": {
+"share": 0.171069,
+"records": 22184
+},
+"clean_SD_impute_mode_dummy": {
+"share": 0.171069,
+"records": 22184
+},
+"clean_SD_impute_median_dummy": {
+"share": 0.171069,
+"records": 22184
+},
+"clean_IQR_impute_mean_dummy": {
+"share": 0.019789,
+"records": 22184
+},
+"clean_IQR_impute_mode_dummy": {
+"share": 0.019789,
+"records": 22184
+},
+"clean_IQR_impute_median_dummy": {
+"share": 0.019789,
+"records": 22184
+},
+"clean_IF_impute_mean_dummy": {
+"share": 0.347142,
+"records": 22184
+},
+"clean_IF_impute_mode_dummy": {
+"share": 0.35165,
+"records": 22184
+},
+"clean_IF_impute_median_dummy": {
+"share": 0.347142,
+"records": 22184
+}
+}
+},
+"Marketing": {
+"missing_values": {
+"dirty": {
+"share": 0.23777,
+"records": 6296
+},
+"delete": {
+"share": 0.0,
+"records": 4799
+},
+"impute_holoclean": {
+"share": 0.0,
+"records": 6296
+},
+"impute_mean_mode": {
+"share": 0.0,
+"records": 6296
+},
+"impute_mean_dummy": {
+"share": 0.0,
+"records": 6296
+},
+"impute_median_mode": {
+"share": 0.0,
+"records": 6296
+},
+"impute_median_dummy": {
+"share": 0.0,
+"records": 6296
+},
+"impute_mode_mode": {
+"share": 0.0,
+"records": 6296
+},
+"impute_mode_dummy": {
+"share": 0.0,
+"records": 6296
+}
+}
+},
+"Movie": {
+"duplicates": {
+"dirty": {
+"share": 0.323277,
+"records": 6530
+},
+"clean": {
+"share": 0.0,
+"records": 4419
+},
+"AutoER": {
+"share": 0.298196,
+"records": 5654
+}
+},
+"inconsistency": {
+"dirty": {
+"share": 0.507351,
+"records": 6530
+},
+"clean": {
+"share": 0.0,
+"records": 6530
+}
+}
+},
+"Restaurant": {
+"duplicates": {
+"dirty": {
+"share": 0.078763,
+"records": 8405
+},
+"clean": {
+"share": 0.0,
+"records": 7743
+},
+"AutoER": {
+"share": 0.072014,
+"records": 7929
+}
+},
+"inconsistency": {
+"dirty": {
+"share": 0.053183,
+"records": 8405
+},
+"clean": {
+"share": 0.0,
+"records": 8405
+}
+}
+},
+"Sensor": {
+"outliers": {
+"dirty": {
+"share": 0.038547,
+"records": 43454
+},
+"clean_HC_impute_holoclean": {
+"share": 0.038063,
+"records": 43454
+},
+"clean_SD_impute_mean_dummy": {
+"share": 0.038063,
+"records": 43454
+},
+"clean_SD_impute_mode_dummy": {
+"share": 0.038063,
+"records": 43454
+},
+"clean_SD_impute_median_dummy": {
+"share": 0.038063,
+"records": 43454
+},
+"clean_IQR_impute_mean_dummy": {
+"share": 0.000483,
+"records": 43454
+},
+"clean_IQR_impute_mode_dummy": {
+"share": 0.000483,
+"records": 43454
+},
+"clean_IQR_impute_median_dummy": {
+"share": 0.000483,
+"records": 43454
+},
+"clean_IF_impute_mean_dummy": {
+"share": 0.010172,
+"records": 43454
+},
+"clean_IF_impute_mode_dummy": {
+"share": 0.004303,
+"records": 43454
+},
+"clean_IF_impute_median_dummy": {
+"share": 0.002762,
+"records": 43454
+}
+}
+},
+"Titanic": {
+"missing_values": {
+"dirty": {
+"share": 0.799679,
+"records": 624
+},
+"delete": {
+"share": 0.0,
+"records": 125
+},
+"impute_holoclean": {
+"share": 0.0,
+"records": 624
+},
+"impute_mean_mode": {
+"share": 0.0,
+"records": 624
+},
+"impute_mean_dummy": {
+"share": 0.0,
+"records": 624
+},
+"impute_median_mode": {
+"share": 0.0,
+"records": 624
+},
+"impute_median_dummy": {
+"share": 0.0,
+"records": 624
+},
+"impute_mode_mode": {
+"share": 0.0,
+"records": 624
+},
+"impute_mode_dummy": {
+"share": 0.0,
+"records": 624
+}
+}
+},
+"University": {
+"inconsistency": {
+"dirty": {
+"share": 0.163265,
+"records": 147
+},
+"clean": {
+"share": 0.0,
+"records": 147
+}
+}
+},
+"USCensus": {
+"missing_values": {
+"dirty": {
+"share": 0.074409,
+"records": 22793
+},
+"delete": {
+"share": 0.0,
+"records": 21097
+},
+"impute_holoclean": {
+"share": 0.0,
+"records": 22793
+},
+"impute_mean_mode": {
+"share": 0.0,
+"records": 22793
+},
+"impute_mean_dummy": {
+"share": 0.0,
+"records": 22793
+},
+"impute_median_mode": {
+"share": 0.0,
+"records": 22793
+},
+"impute_median_dummy": {
+"share": 0.0,
+"records": 22793
+},
+"impute_mode_mode": {
+"share": 0.0,
+"records": 22793
+},
+"impute_mode_dummy": {
+"share": 0.0,
+"records": 22793
+}
+}
+}
+}

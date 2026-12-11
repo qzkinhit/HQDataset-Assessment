@@ -28,10 +28,10 @@ def windows(view, L):
     return np.asarray(Xs, np.float32), np.asarray(ys)
 def job(key):
     name, seed, L, arm = key; rng = np.random.default_rng(seed + 7 + 1000 * L); t0 = time.time(); m = mdl(name, seed); Xa, ya = windows(TR, L); Xb, yb = windows(POST, L)
-    if arm == "run":
-        s = rng.permutation(len(ya))[:8000]; t = rng.permutation(len(yb))[:6000]; m.fit(Xa[s], ya[s]); sc = f1_score(yb[t], m.predict(Xb[t]), average="macro")
-    else:
-        X = np.vstack([Xa, Xb]); y = np.r_[ya, yb]; p = rng.permutation(len(y)); cut = int(0.7 * len(y)); tri, tei = p[:cut], p[cut:]; s = rng.permutation(len(tri))[:8000]; t = rng.permutation(len(tei))[:6000]; m.fit(X[tri[s]], y[tri[s]]); sc = f1_score(y[tei[t]], m.predict(X[tei[t]]), average="macro")
+    # both splits score the same 6000 windows of the test files and train on 8000 windows, the split by run on windows of the training files, the random split on windows of all files but the scored ones
+    s = rng.permutation(len(ya))[:8000]; t = rng.permutation(len(yb))[:6000]; X, y = Xa, ya
+    if arm == "random": rest = np.setdiff1d(np.arange(len(yb)), t); X, y = np.vstack([Xa, Xb[rest]]), np.r_[ya, yb[rest]]; s = rng.permutation(len(y))[:8000]
+    m.fit(X[s], y[s]); sc = f1_score(yb[t], m.predict(Xb[t]), average="macro")
     return dict(model=name, seed=seed, length=L, split=arm, macro_f1=float(sc), sec=round(time.time() - t0, 1))
 if __name__ == "__main__":
     done = set()

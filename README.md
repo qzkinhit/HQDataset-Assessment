@@ -58,13 +58,13 @@ The requirement audit codes the 402 clauses in `data/requirements/items.jsonl` b
 
 | | Common premise | Finding on HQD-Bench | Assessment rule |
 |---|---|---|---|
-| F1 | A higher static score means a better version | The score deficit and the repair gain correlate at only $\rho=0.12$. The highest-scoring version falls below the raw data on 10 of 34 datasets, and 3 of 55 table-model pairs carry 78% of the regret | Screen gross defects by score, then run a task test on about 100 validation records |
+| F1 | A higher static score means a better version | Across tables, the score deficit and the repair gain correlate at only $\rho=0.12$. The highest-scoring version falls below the raw data on 9 of 34 datasets, and 3 of 55 table-model pairs carry 78% of the regret | Screen gross defects by score, then catch the rare wrong pick with a small task test |
 | F2 | Deleting dirty tuples is safe, and repairs add up | Deleting all dirty tuples loses to random deletion of as many tuples in 19 of 40 pairs. All 8 significant interactions on trees are negative, and all 5 positive ones occur on other models | Compare the retained with the full data before deleting, and name the model class in each claim |
-| F3 | The split is neutral, and scale counts records | The split rule alone flips a 90-point verdict and makes all 5 model families favor the longest window. Five runs per class beat 16 times more records by a factor of 1.6 on GB | Fix the split, the label onset and the independent unit before scoring |
-| F4 | A held-out test set exposes data defects, and fresh or more data win | Coverage and shift cost a median of 0.478, leakage and test labels 0.005. Matched 10K taxi records beat 0.8M shifted ones | Test unseen subgroups and shifted data, attach a validity window and test again after drift alarms |
+| F3 | The split is neutral, and scale counts records | The split rule alone flips a 90-point verdict and makes 4 of 5 model families favor the longest window. Five runs per class beat 16 times more records by a factor of 1.6 on GB | Fix the split, the label onset and the independent unit before scoring |
+| F4 | A held-out test set exposes data defects, and fresh or more data win | Uncovered or shifted data cost 0.080 to 0.686 while static scores stay above 99. Matched 10K taxi records beat 0.8M shifted ones | Test unseen subgroups and shifted data, attach a validity window and test again after drift alarms |
 | F5 | Lower perplexity, higher language-model ratings and denser samples mean better data | Low-perplexity and top-rated subsets of C4 lose on C4 and win on Wikipedia at all 8 model scales. DDPM images are 1.4 times as dense as real ones yet train worse models than EDM images | State the reference corpus with every proxy, and judge synthetic data by recall and coverage |
-| F6 | A strong detector or language model can measure the error rate | The stronger the detector, the lower the coverage of Rogan-Gladen intervals ($\rho=-0.49$). The cell F1 of language-model repair is unrelated to the task gain ($\rho=0.06$) | Use detector flags as strata of a labeled sample, and check language-model edits on a sample |
-| F7 | Scored standards and full documentation ensure rigor | 67.7% of 402 clauses need more evidence than they request, and none of the 94 scored items states a sampling plan | Require sampling plans for scored items, checks of documents against data, and safety vetoes |
+| F6 | A strong detector or language model can measure the error rate | Detector-based estimates can be accurate and their intervals wrong. Interval coverage falls as the detector gets stronger ($\rho=-0.49$). The cell F1 of language-model repair is unrelated to the task gain ($\rho=0.06$) | Use detector flags as strata of a labeled sample, and check language-model edits on a sample |
+| F7 | Scored standards and full documentation ensure rigor | 84.1% of 402 clauses rest on declarations or item-by-item checks, and none of the 94 scored items states a sampling plan | Require sampling plans for scored items, checks of documents against data, and safety vetoes |
 
 ## Leaderboard of version-selection rules
 
@@ -293,6 +293,7 @@ do
   (cd $DIR/cleanml/repo && python $REPO/native/clean_cleanml.py --dataset $t)
 done
 python native/run_cleanml.py --repo $DIR/cleanml/repo --out results/results_cleanml.jsonl
+python native/static_cleanml.py --repo $DIR/cleanml/repo --out results/cleanml_static.json
 python native/audit_cleanml_acc.py --repo $DIR/cleanml/repo --results results/results_cleanml.jsonl --published $DIR/cleanml/published/result --out $DIR/cleanml/audit_cleanml_acc.jsonl
 cp $DIR/cleanml/audit_cleanml_acc.jsonl.published.json results/audit_cleanml_published.json
 
@@ -382,7 +383,7 @@ Figures 1 to 3 and the tables that summarize standards and methods are typeset w
 
 ## Result files
 
-`results/` holds the result record of each track, one JSON object per run in the JSONL files and a list of runs in the JSON files. `docs/parameters.md` gives the number of scored runs per file. The files `results/numbers_*.json` hold the numbers of the text, `results/tables_summary.json` holds the summary of the table runs, `results/audit_native.json` holds the comparison of the native tracks with their job lists, `results/audit_cleanml_published.json` holds the accuracies of the CleanML runs next to the published ones, `results/results_detectors.jsonl`, `results/detectors_summary.json` and `results/sanity_detectors.json` hold the detector estimates with their summary and checks, and `results/dataset_docs.json` holds the documentation scores with their quotations. A row with an `error` field is a run that was not scored, for example a deletion that leaves fewer than 30 records.
+`results/` holds the result record of each track, one JSON object per run in the JSONL files and a list of runs in the JSON files. `docs/parameters.md` gives the number of scored runs per file. The files `results/numbers_*.json` hold the numbers of the text, `results/tables_summary.json` holds the summary of the table runs, `results/audit_native.json` holds the comparison of the native tracks with their job lists, `results/cleanml_static.json` holds the static error rates of the CleanML versions, `results/audit_cleanml_published.json` holds the accuracies of the CleanML runs next to the published ones, `results/results_detectors.jsonl`, `results/detectors_summary.json` and `results/sanity_detectors.json` hold the detector estimates with their summary and checks, and `results/dataset_docs.json` holds the documentation scores with their quotations. A row with an `error` field is a run that was not scored, for example a deletion that leaves fewer than 30 records.
 
 The saved test predictions of the image runs and the scores of the corpus documents, which take GPU time to compute again, are attached to the GitHub Release [v1.0](https://github.com/qzkinhit/HQDataset-Assessment/releases/tag/v1.0). `scripts/download_data.sh DIR release` fetches and unpacks them. [docs/release_assets.md](docs/release_assets.md) lists their content.
 

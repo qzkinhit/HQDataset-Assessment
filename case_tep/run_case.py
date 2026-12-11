@@ -65,17 +65,14 @@ def job(k):
         Xa, ya = np.vstack([Xt, Xp[rest]]), np.r_[yt, yp[rest]]; q = rng.permutation(len(ya))[:len(yt)]; m.fit(Xa[q], ya[q])
         r["n_train"], r["n_test"] = len(q), len(te); r["macro_f1"] = mf1(yp[te], m.predict(Xp[te]))
     elif arm in ("window_run", "window_random"):
-        Xa, ya, ra, sa = windows(TR, 0); Xb, yb, rb, sb = windows(POST, 100)
-        if arm == "window_run":
-            s = rng.permutation(len(ya))[:8000]; t = rng.permutation(len(yb))[:6000]; m.fit(Xa[s], ya[s]); r["macro_f1"] = mf1(yb[t], m.predict(Xb[t]))
-        else:
-            X = np.vstack([Xa, Xb]); y = np.r_[ya, yb]; run = np.r_[ra, rb]; st = np.r_[sa, sb]; p = rng.permutation(len(y)); cut = int(0.7 * len(y)); tri, tei = p[:cut], p[cut:]
-            cov = {}
-            for i in tri:
-                cov.setdefault(int(run[i]), np.zeros(1200, bool))[st[i]:st[i] + L] = True
-            ov = np.array([cov[int(run[i])][st[i]:st[i] + L].mean() if int(run[i]) in cov else 0.0 for i in tei])
+        # both arms score the same 6000 windows of the test files and train on 8000 windows, the split by run on windows of the training files, the random split on windows of all files but the scored ones
+        Xa, ya, ra, sa = windows(TR, 0); Xb, yb, rb, sb = windows(POST, 100); s = rng.permutation(len(ya))[:8000]; t = rng.permutation(len(yb))[:6000]; X, y, run, st = Xa, ya, ra, sa
+        if arm == "window_random":
+            rest = np.setdiff1d(np.arange(len(yb)), t); X, y, run, st = np.vstack([Xa, Xb[rest]]), np.r_[ya, yb[rest]], np.r_[ra, rb[rest]], np.r_[sa, sb[rest]]; s = rng.permutation(len(y))[:8000]; cov = {}
+            for i in s: cov.setdefault(int(run[i]), np.zeros(1200, bool))[st[i]:st[i] + L] = True
+            ov = np.array([cov[int(rb[i])][sb[i]:sb[i] + L].mean() if int(rb[i]) in cov else 0.0 for i in t])
             r["window_rows_also_in_train"] = float(ov.mean()); r["windows_with_any_overlap"] = float((ov > 0).mean())
-            s = rng.permutation(len(tri))[:8000]; t = rng.permutation(len(tei))[:6000]; m.fit(X[tri[s]], y[tri[s]]); r["macro_f1"] = mf1(y[tei[t]], m.predict(X[tei[t]]))
+        m.fit(X[s], y[s]); r["macro_f1"] = mf1(yb[t], m.predict(Xb[t]))
     elif arm == "repair":
         # intervention on the label defect: train on the test files, score on the training files, change only the labels of the pre-onset rows
         Xc = np.vstack(TE); yn = np.concatenate([np.full(len(a), k) for k, a in enumerate(TE)]); pre = np.zeros(len(yn), bool); o = 0
