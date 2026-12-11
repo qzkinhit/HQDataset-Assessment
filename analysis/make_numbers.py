@@ -241,7 +241,7 @@ if Df:
     Rw = []
     for k_, a in G_.items():
         if ("keep", 0.0) not in a or len(a) < 14: continue
-        b_ = a[("keep", 0.0)]["test"]; st_ = min(a.values(), key=lambda r: (r["rate_missing"] + r["rate_domain"] + r["rate_value"], r["rate_label"], -r["n_train"]))["test"]; or_ = max(r["test"] for r in a.values())
+        b_ = a[("keep", 0.0)]["test"]; st_ = min(a.values(), key=lambda r: (r["rate_missing"] + r["rate_domain"] + r["rate_value"] + r["rate_label"], -r["n_train"]))["test"]; or_ = max(r["test"] for r in a.values())
         Rw.append(dict(ds=k_[0], model=k_[1], task=k_[3], s=100 * (st_ - b_), t=100 * (pick_(a, 100)["test"] - b_), o=100 * (or_ - b_), low=st_ < b_ - 1e-9, best=abs(st_ - or_) < 1e-9))
     N["DecCases"] = f"{len(Rw)}"; N["DecStaticBest"] = f"{sum(r['best'] for r in Rw)}"; N["DecStaticLow"] = f"{sum(r['low'] for r in Rw)}"
     def rw(f, fld): return f1(mean(r[fld] for r in Rw if f(r)))

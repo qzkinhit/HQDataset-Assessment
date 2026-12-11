@@ -117,8 +117,8 @@ def _versions(rows, version, static):
         raw.append(v0["test"]); s_ = static["pick"](arms); sta.append(s_["test"] if s_ else None); tas.append(_pick_val(arms)); bes.append(max(r["test"] for r in arms.values()))
     return mean(raw), mean(sta), mean(tas), mean(bes)
 def _static_tables():
-    P = lambda r: r["rate_missing"] + r["rate_domain"] + r["rate_value"]
-    return dict(raw=lambda a: a.get(("keep", 0.0)), pick=lambda a: min(a.values(), key=lambda r: (P(r), r["rate_label"], -r["n_train"])))
+    P = lambda r: r["rate_missing"] + r["rate_domain"] + r["rate_value"] + r["rate_label"]     # the static errors that the score counts
+    return dict(raw=lambda a: a.get(("keep", 0.0)), pick=lambda a: min(a.values(), key=lambda r: (P(r), -r["n_train"])))
 SYNTH_MODEL = "resnet18"
 def table_versions(R):
     """Dataset key to (raw, static rule, task test, best), for the tables with benchmark errors, the image labels and the synthetic images."""

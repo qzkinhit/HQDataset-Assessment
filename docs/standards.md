@@ -98,7 +98,7 @@ Each line of the file is one item with the following fields. The texts of `name`
 
 ### Levels
 
-Each item has two levels on the scale of [framework.md](framework.md), L1 Declared, L2 Matched, L3 Measured, L4 Task-tested and L5 Interventional. The given level is the level reached by the inputs the item reads. The needed level is the level of the question the item answers. The five questions are whether the documents state a property, whether the statements agree with the data, what share of the dataset has a property, whether the data serve a given task, and which change of the data causes a difference.
+Each item has two levels on the scale of [framework.md](framework.md), L1 Declared, L2 Matched, L3 Measured, L4 Task-tested and L5 Interventional. The given level is the level reached by the inputs the item reads. The needed level is the level that verifies what the item scores, the level of the question it answers. The five questions are whether the documents state a property, whether the statements agree with the data, what share of the dataset has a property, whether the data serve a given task, and which change of the data causes a difference.
 
 The given level follows five rules.
 

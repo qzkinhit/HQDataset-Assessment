@@ -33,8 +33,8 @@ def _data_dir(R):
 
 
 def static_score(df):
-    """Score of the standard for a state of the training set, as in tables_summary.py: three record-level rates and five full items, out of 100."""
-    return 100 * ((1 - df.rate_missing) + (1 - df.rate_domain) + (1 - df.rate_value) + 5) / 8
+    """Score of the standard for a state of the training set, as in tables_summary.py: four record-level rates (missing values, domain, value and label errors) and four full items, out of 100."""
+    return 100 * ((1 - df.rate_missing) + (1 - df.rate_domain) + (1 - df.rate_value) + (1 - df.rate_label) + 4) / 8
 
 
 def table_runs(R):
@@ -72,7 +72,8 @@ def _tables(R, names=None):
     """Table data as run_real_tables.py reads them, so that errors are defined exactly as in the experiments."""
     import run_real_tables as rt
     root = _data_dir(R); meta = json.load(open(os.path.join(root, "table_meta.json")))
-    return {k: rt.load(root, k, m) for k, m in meta.items() if names is None or k in names}
+    here = {k for k in meta if os.path.exists(os.path.join(root, k, "dirty_index.csv"))}     # mercedes is downloaded separately, see data/tables/README.md
+    return {k: rt.load(root, k, m) for k, m in meta.items() if k in here and (names is None or k in names)}
 
 
 def population_shift(D, keep):
@@ -104,7 +105,7 @@ def sec1(R, D, TD):
             p = pd.concat([k, g[g.action == a]]).sort_values("f")
             if len(p) >= 5 and p.P.nunique() > 2:
                 rows.append(dict(ds=d, model=m, path=a, rho=_sp(p.P, p.score)[0], dP=float(p.P.iloc[-1] - p.P.iloc[0])))
-    S = pd.DataFrame(rows); rep = S[S.path == "repair_records"]; dele = S[(S.path == "delete_records") & (S.dP > 1)]
+    S = pd.DataFrame(rows); rep = S[(S.path == "repair_records") & (S.dP > 1)]; dele = S[(S.path == "delete_records") & (S.dP > 1)]     # paths that raise the static score by more than one point, as in Figure 4(c)
     out["path"] = dict(repair_n=len(rep), repair_med=float(rep.rho.median()), repair_tables=int(rep.ds.nunique()), delete_n=len(dele), delete_med=float(dele.rho.median()),
                        delete_tables=int(dele.ds.nunique()), delete_neg=int((dele.rho < 0).sum()), repair_neg=int((rep.rho < 0).sum()))
     # versions that raise the static score, and whether the task score drops significantly, on the coarse grid that tables_summary.py tests
@@ -122,6 +123,7 @@ def sec1(R, D, TD):
     # the population represented by the records that survive deletion, per table, on the full table and the clean values
     tab = []
     for ds in sorted(T.index.get_level_values(0).unique()):
+        if ds not in TD: continue
         X = TD[ds]; rec = X["E"].any(axis=1) | X["yE"]; keep = ~rec; ls, fs, sh = population_shift(X, keep); g = T.loc[ds]
         tab.append(dict(ds=ds, shift=sh, shift_label=ls, shift_feature=fs, gap=float((g.rep - g.dele).mean()), deleted=float(1 - (g.nd / g.n0).mean()), kept=int(keep.sum())))
     S1 = pd.DataFrame(tab); rs, ps = _sp(S1["shift"], S1.gap); rd, pd_ = _sp(S1.deleted, S1.gap)
@@ -191,6 +193,10 @@ def sec2(R, D, G, TD):
     g = pd.DataFrame(dict(gain=r.score - k.score, P=k.P)).groupby(level=0).mean()
     g10 = g.drop(index=[d for d in g.index if g.loc[d, "P"] >= 100 - 1e-9])   # tables whose static score already is 100 carry only label errors
     rho, p = _sp(100 - g10.P, g10.gain); out["amount_gain"] = dict(n=len(g10), rho=rho, p=p, excluded=sorted(set(g.index) - set(g10.index)))
+    task = D.groupby("ds").task.first()     # Macro-F1 and R2 gains are not ranked together
+    for t_ in ("cls", "reg"):
+        gt = g10[[task.get(d) == t_ for d in g10.index]]
+        if len(gt) >= 3: r_, p_ = _sp(100 - gt.P, gt.gain); out["amount_gain"][t_] = dict(n=len(gt), rho=r_, p=p_)
     for ds in ("nasa", "mercedes"):
         if ds in g.index: out[ds] = dict(P=float(g.loc[ds, "P"]), gain=float(g.loc[ds, "gain"]))
     # size of the errors in two NASA columns, in standard deviations of the clean column
@@ -242,11 +248,11 @@ def decision_gain(R, n_top=1600):
     sizes = sorted({int(x) for r in rows for x in r["val"] if int(x) <= n_top})
     def val(r, n):
         av = sorted(int(x) for x in r["val"]); return r["val"][str(max([x for x in av if x <= n] or av[:1]))]
-    P = lambda r: r["rate_missing"] + r["rate_domain"] + r["rate_value"]
+    P = lambda r: r["rate_missing"] + r["rate_domain"] + r["rate_value"] + r["rate_label"]     # the static errors that the score counts
     per = collections.defaultdict(lambda: {"static": [], **{n: [] for n in sizes}})
     for k, arms in G.items():
         if ("keep", 0.0) not in arms or len(arms) < 14 or arms[("keep", 0.0)]["task"] != "cls": continue
-        base = arms[("keep", 0.0)]["test"]; s0 = min(arms.values(), key=lambda r: (P(r), r["rate_label"], -r["n_train"]))
+        base = arms[("keep", 0.0)]["test"]; s0 = min(arms.values(), key=lambda r: (P(r), -r["n_train"]))
         for grp in ("all", k[1]):
             per[grp]["static"].append(s0["test"] - base)
             for n in sizes: per[grp][n].append(max(arms.values(), key=lambda r: val(r, n))["test"] - base)
@@ -264,7 +270,7 @@ def sec3(R):
     out = []
     for k, arms in G.items():
         if ("keep", 0.0) not in arms or len(arms) < 14: continue
-        s0 = min(arms.items(), key=lambda kv: (kv[1]["rate_missing"] + kv[1]["rate_domain"] + kv[1]["rate_value"], kv[1]["rate_label"], -kv[1]["n_train"]))
+        s0 = min(arms.items(), key=lambda kv: (kv[1]["rate_missing"] + kv[1]["rate_domain"] + kv[1]["rate_value"] + kv[1]["rate_label"], -kv[1]["n_train"]))
         best = max(r["test"] for r in arms.values()); t100 = max(arms.values(), key=lambda r: val(r, 100))["test"]
         out.append(dict(ds=k[0], model=k[1], task=arms[("keep", 0.0)]["task"], static=s0[1]["test"], static_arm=s0[0], best=best, t100=t100))
     X = pd.DataFrame(out); X["regret"] = X.best - X.static; X["reg_t"] = X.best - X.t100
@@ -510,6 +516,8 @@ def macros_from(S):
         if "soccer_loss" in x: M.update(InsSoccerDelLossLo=f3(x["soccer_loss"]["lo"]), InsSoccerDelLossHi=f3(x["soccer_loss"]["hi"]))
     b = S["2"]
     M.update(InsAmountRho=f2(b["amount_gain"]["rho"]), InsAmountP=f2(b["amount_gain"]["p"]), InsAmountN=str(b["amount_gain"]["n"]))
+    for t_, nm in (("cls", "Cls"), ("reg", "Reg")):
+        if t_ in b["amount_gain"]: x_ = b["amount_gain"][t_]; M.update({f"InsAmountRho{nm}": f2(x_["rho"]), f"InsAmountP{nm}": f2(x_["p"]), f"InsAmountN{nm}": str(x_["n"])})
     if "nasa" in b: M.update(InsNasaP=f1(b["nasa"]["P"]), InsNasaGain=f3(b["nasa"]["gain"]), InsMercP=f1(b["mercedes"]["P"]), InsMercGain=f3(b["mercedes"]["gain"]))
     if "nasa_linear" in b: M.update(InsNasaLinNinety=f3(b["nasa_linear"]["gain90"]), InsNasaLinAll=f3(b["nasa_linear"]["gain100"]), InsNasaLinP=f1(b["nasa_linear"]["P90"]))
     h = b["half"]; M.update(InsHalfN=str(h["n"]), InsHalfTree=f0(h["tree_share"]), InsHalfTreeN=str(h["tree_n"]), InsHalfLinear=f0(h["linear_share"]), InsHalfMLP=f0(h["mlp_share"]))

@@ -109,7 +109,7 @@ if rows:
         out = {"static": [], "oracle": [], **{n: [] for n in ns}}
         for k, arms in G.items():
             if ("keep", 0.0) not in arms or len(arms) < 14 or arms[("keep", 0.0)]["task"] != task or (only and k[0] != only): continue
-            base = arms[("keep", 0.0)]["test"]; P = lambda r: r["rate_missing"] + r["rate_domain"] + r["rate_value"]; s0 = min(arms.values(), key=lambda r: (P(r), r["rate_label"], -r["n_train"])); out["static"].append(s0["test"] - base); out["oracle"].append(max(r["test"] for r in arms.values()) - base)
+            base = arms[("keep", 0.0)]["test"]; P = lambda r: r["rate_missing"] + r["rate_domain"] + r["rate_value"] + r["rate_label"]; s0 = min(arms.values(), key=lambda r: (P(r), -r["n_train"])); out["static"].append(s0["test"] - base); out["oracle"].append(max(r["test"] for r in arms.values()) - base)
             for n in ns:
                 def v(r):
                     av = sorted(int(x) for x in r["val"]); use = max([x for x in av if x <= n] or av[:1]); return r["val"][str(use)]

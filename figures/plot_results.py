@@ -171,7 +171,7 @@ for r in RT:
     k = (r["ds"], r["model"], r["seed"], r["action"], r["f"])
     if k in seen: continue
     seen.add(k); G[(r["ds"], r["model"], r["action"], round(r["f"], 3))][r["seed"]] = r["score"]
-    if r.get("rate_missing") is not None: PS[(r["ds"], r["model"], r["action"], round(r["f"], 3))][r["seed"]] = 100 * (8 - r["rate_missing"] - r["rate_domain"] - r["rate_value"]) / 8
+    if r.get("rate_missing") is not None: PS[(r["ds"], r["model"], r["action"], round(r["f"], 3))][r["seed"]] = 100 * (8 - r["rate_missing"] - r["rate_domain"] - r["rate_value"] - r["rate_label"]) / 8
 def path(ds, m, action):
     """The raw table and every share of one operation, as (share, static score, task score), seed means."""
     return sorted((k[3], mean(PS[k].values()), mean(G[k].values())) for k in G if k[:2] == (ds, m) and k[2] in ("keep", action) and PS.get(k))
@@ -330,7 +330,7 @@ def replay(group, model=None):
     out = {"static": [], "oracle": [], **{n: [] for n in SZ_}}
     for k, arms in GD.items():
         if k[0] not in group or (model and k[1] != model) or ("keep", 0.0) not in arms or len(arms) < 14: continue
-        base_ = arms[("keep", 0.0)]["test"]; P_ = lambda r: r["rate_missing"] + r["rate_domain"] + r["rate_value"]; st_ = min(arms.values(), key=lambda r: (P_(r), r["rate_label"], -r["n_train"])); out["static"].append(st_["test"] - base_); out["oracle"].append(max(r["test"] for r in arms.values()) - base_)
+        base_ = arms[("keep", 0.0)]["test"]; P_ = lambda r: r["rate_missing"] + r["rate_domain"] + r["rate_value"] + r["rate_label"]; st_ = min(arms.values(), key=lambda r: (P_(r), -r["n_train"])); out["static"].append(st_["test"] - base_); out["oracle"].append(max(r["test"] for r in arms.values()) - base_)
         for n in SZ_:
             def v(r):
                 av = sorted(int(x) for x in r["val"]); use = max([x for x in av if x <= n] or av[:1]); return r["val"][str(use)]
