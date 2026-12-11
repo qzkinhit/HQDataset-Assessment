@@ -153,7 +153,9 @@ def calibrate_from_audit(flags: np.ndarray, audit_index: np.ndarray, audit_truth
     records at audit_index. When s_e + s_p is at most one, or a rate is undefined, the
     function returns the audit error rate with its Wilson interval. Otherwise it
     returns the corrected rate, cut to [0, 1], with a percentile bootstrap interval
-    that resamples both the audit and all records.
+    that resamples both the audit and all records. The detector experiment of the
+    paper (study/run_detectors.py) resamples the audit only, as p_hat is exact for
+    the table, and its interval collapses when the audit holds no detector error.
     """
     flags = np.asarray(flags, bool)
     audit_index = np.asarray(audit_index)

@@ -116,7 +116,7 @@ Input is a data version $D$, a detector $g$, an audit size $n$ and strata. Outpu
 4. Set $s_p$ to the share of truly correct records that $g$ passes.
 5. If $s_e+s_p\le 1$, the detector has no discriminating power, and the algorithm returns the Wilson interval of the audit error rate.
 6. Set $\hat{\pi}=\tfrac{\hat{p}+s_p-1}{s_e+s_p-1}$, cut to $[0,1]$.
-7. Resample the audit and all records to get the interval of $\hat{\pi}$.
+7. Resample the audit and all records to get the interval of $\hat{\pi}$. Finding 6 of the paper resamples the audit only, because the flags of all records give $\hat{p}$ exactly for the table itself. That interval collapses to one value when the audit holds none of the detector's errors, and resampling the records as well keeps it from collapsing.
 
 ### Algorithm 2, independence of the split (`check_split_independence`)
 

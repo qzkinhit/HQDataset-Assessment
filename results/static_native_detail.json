@@ -272,6 +272,7 @@
 "P": 100.0
 },
 "coverage": {
+"full_training_set": {
 "records": 50000,
 "duplicate_records": 14,
 "rates": {
@@ -280,5 +281,251 @@
 "duplicates": 0.00028
 },
 "P": 99.9965
+},
+"reduced_sets": [
+{
+"job": "v_super_resnet18_s0_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 0,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0
+},
+"P": 100.0
+},
+{
+"job": "v_super_resnet18_s1_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 0,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0
+},
+"P": 100.0
+},
+{
+"job": "v_super_resnet18_s2_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 0,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0
+},
+"P": 100.0
+},
+{
+"job": "v_super_resnet18_s3_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 0,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0
+},
+"P": 100.0
+},
+{
+"job": "v_super_resnet18_s4_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 0,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0
+},
+"P": 100.0
+},
+{
+"job": "v_super_resnet18_s5_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 0,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0
+},
+"P": 100.0
+},
+{
+"job": "v_super_resnet18_s6_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 0,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0
+},
+"P": 100.0
+},
+{
+"job": "v_super_resnet18_s7_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 5,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0005
+},
+"P": 99.99375
+},
+{
+"job": "v_super_resnet18_s8_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 5,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0005
+},
+"P": 99.99375
+},
+{
+"job": "v_super_resnet18_s9_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 1,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0001
+},
+"P": 99.99875
+},
+{
+"job": "v_super_vgg11_s0_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 1,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0001
+},
+"P": 99.99875
+},
+{
+"job": "v_super_vgg11_s1_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 0,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0
+},
+"P": 100.0
+},
+{
+"job": "v_super_vgg11_s2_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 0,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0
+},
+"P": 100.0
+},
+{
+"job": "v_super_vgg11_s3_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 5,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0005
+},
+"P": 99.99375
+},
+{
+"job": "v_super_vgg11_s4_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 7,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0007
+},
+"P": 99.99125
+},
+{
+"job": "v_super_vgg11_s5_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 0,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0
+},
+"P": 100.0
+},
+{
+"job": "v_super_vgg11_s6_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 0,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0
+},
+"P": 100.0
+},
+{
+"job": "v_super_vgg11_s7_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 0,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0
+},
+"P": 100.0
+},
+{
+"job": "v_super_vgg11_s8_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 0,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0
+},
+"P": 100.0
+},
+{
+"job": "v_super_vgg11_s9_cov1",
+"fine_classes": 20,
+"records": 10000,
+"duplicate_records": 5,
+"rates": {
+"missing": 0.0,
+"format": 0.0,
+"duplicates": 0.0005
+},
+"P": 99.99375
+}
+],
+"P": 99.9981875,
+"P_min": 99.99125,
+"fine_class_share": 0.2
 }
 }

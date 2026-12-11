@@ -287,6 +287,9 @@ Ll = jsonl("results_llm_labels.jsonl")
 if Ll:
     def ll(ds, sh): return next(r for r in Ll if r["ds"] == ds and r["shots"] == sh)
     N["LLMImdbAcc"] = f3(ll("imdb", 5)["acc_original"]); N["LLMNewsAcc"] = f3(ll("20news", 5)["acc_original"]); x_ = ll("imdb", 5); N["LLMImdbRecall"] = f"{100 * x_['confirmed_recall']:.0f}"; N["LLMImdbPrec"] = f"{100 * x_['confirmed_flagged'] / x_['flagged_reviewed']:.0f}"
+Sd = load("static_native_detail.json")
+if Sd and isinstance(Sd.get("coverage"), dict) and "reduced_sets" in Sd["coverage"]:     # the reduced training sets of the coverage track, native/static_images.py
+    cv = Sd["coverage"]; N["CovFineKept"] = f"{100 * cv['fine_class_share']:.0f}"; N["CovStaticMin"] = f"{int(cv['P_min'] * 100) / 100:.2f}"
 Lj = load("results_llm_judge.json")
 if Lj: N["LLMJudgeN"] = f"{Lj['scored']}"; N["LLMJudgeMed"] = f2(Lj["quantiles"]["0.5"]); N["LLMJudgeQ"] = f2(Lj["quantiles"]["0.9"])
 
