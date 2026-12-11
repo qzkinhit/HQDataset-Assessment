@@ -1,0 +1,69 @@
+year,title,topics
+2022,Can foundation models wrangle your data?,Cleaning with LLMs
+2025,A survey of LLM $\times$ DATA,Cleaning with LLMs
+2023,NLP evaluation in trouble: on the need to measure LLM data contamination for each benchmark,Contamination
+2024,ConStat: performance-based contamination detection in large language models,Contamination
+2024,Evading data contamination detection for language models is (too) easy,Contamination
+2024,Proving test set contamination in black box language models,Contamination
+2024,Time travel in LLMs: tracing data contamination in large language models,Contamination
+2024,To the cutoff... and beyond? a longitudinal perspective on LLM data contamination,Contamination
+2025,How much can we forget about data contamination?,Contamination
+2026,Contamination inflates scores but rarely reorders large language model leaderboards,Contamination
+2015,SCREEN: stream data cleaning under speed constraints,Data cleaning
+2019,Raha: a configuration-free error detection system,Data cleaning
+2020,Nearest neighbor classifiers over incomplete information: from certain answers to certain predictions,Data cleaning
+2023,REIN: a comprehensive benchmark framework for data cleaning methods in ML pipelines,Data cleaning
+2024,Data cleaning and machine learning: a systematic literature review,Data cleaning
+2024,From data imputation to data cleaning---automated cleaning of tabular data improves downstream predictive performance,Data cleaning
+2024,Time series data cleaning under expressive constraints on both rows and columns,Data cleaning
+2025,Auto-Test: learning semantic-domain constraints for unsupervised error detection in tables,Data cleaning
+2026,Saga++: a scalable framework for optimizing data cleaning pipelines for machine learning applications,Data cleaning; Data validation
+2025,The five facets of data quality assessment,Data quality assessment
+2026,DataPrep-Bench: benchmarking LLMs as training data preparators,Data quality assessment
+2018,Automating large-scale data quality verification,Data quality for ML
+2023,A survey of data quality requirements that matter in ML development pipelines,Data quality for ML
+2024,Analyzing dataset annotation quality management in the wild,Data quality for ML; Annotation quality; Data validation
+2022,Data cleaning and AutoML: would an optimizer choose to clean?,Data quality for ML; Data cleaning
+2021,CleanML: a study for evaluating the impact of data cleaning on ML classification tasks,Data quality for ML; Data cleaning; Impact on models
+2024,Automated data cleaning can hurt fairness in machine learning-based decision making,Data quality for ML; Data cleaning; Impact on models
+2023,Data Banzhaf: a robust data valuation framework for machine learning,Data quality for ML; Data valuation; Impact on models
+2023,OpenDataVal: a unified benchmark for data valuation,Data quality for ML; Data valuation; Impact on models
+2025,Data readiness for AI: a 360-degree survey,Data quality for ML; Data-centric AI
+2023,Data collection and quality challenges in deep learning: a data-centric AI perspective,Data quality for ML; Data-centric AI; Data validation
+2019,Data validation for machine learning,Data validation
+2021,Auto-Validate: unsupervised data validation using data-domain patterns inferred from data lakes,Data validation
+2019,Data Shapley: equitable valuation of data for machine learning,Data valuation
+2019,Efficient task-specific data valuation for nearest neighbor algorithms,Data valuation
+2024,Rethinking data Shapley for data selection tasks: misleads and merits,Data valuation
+2023,DataPerf: benchmarks for data-centric AI development,Data-centric AI
+2025,Data-centric artificial intelligence: a survey,Data-centric AI
+2023,A survey on dataset quality in machine learning,Dataset quality
+2024,The FineWeb datasets: decanting the web for the finest text data at scale,Dataset quality
+2024,What makes a high-quality training dataset for large language models: a practitioners' perspective,Dataset quality; Data quality assessment
+2021,Datasheets for datasets,Documentation
+2022,Data cards: purposeful and transparent dataset documentation for responsible AI,Documentation
+2024,Navigating dataset documentations in AI: a large-scale analysis of dataset cards on Hugging Face,Documentation
+2024,DsDm: model-aware dataset selection with datamodels,Impact on models
+2025,Assessing the role of data quality in training bilingual language models,Impact on models
+2025,DemandClean: a multi-objective learning framework for balancing model tolerance to data authenticity and diversity,Impact on models
+2025,Meta-rater: a multi-dimensional data selection method for pre-training language models,Impact on models
+2026,"Removing noise, not finding gold: quality filtering for large-scale pretraining",Impact on models
+2016,Detecting data errors: where are we and what needs to be done?,Integrity constraints; Data cleaning
+2021,Documenting large webtext corpora: a case study on the Colossal Clean Crawled Corpus,LLM corpora
+2024,A critical analysis of the largest source for generative AI training data: Common Crawl,LLM corpora
+2024,DataComp-LM: in search of the next generation of training sets for language models,LLM corpora
+2024,Dolma: an open corpus of three trillion tokens for language model pretraining research,LLM corpora
+2024,QuRating: selecting high-quality data for training language models,LLM corpora
+2025,DataMan: data manager for pre-training large language models,LLM corpora
+2025,Organize the web: constructing domains enhances pre-training data curation,LLM corpora
+2022,Deduplicating training data makes language models better,LLM corpora; Contamination
+2023,Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena,LLM judges
+2026,Judging the judges: a systematic evaluation of bias mitigation strategies in LLM-as-a-Judge pipelines,LLM judges
+2021,Confident learning: estimating uncertainty in dataset labels,Label errors
+2021,Pervasive label errors in test sets destabilize machine learning benchmarks,Label errors
+2025,ZeroED: hybrid zero-shot error detection through large language model reasoning,Label errors; Cleaning with LLMs
+2021,Learning with noisy correspondence for cross-modal matching,Multimodal data
+2024,A large-scale audit of dataset licensing and attribution in AI,Provenance; LLM corpora
+2022,How faithful is your synthetic data? sample-level metrics for evaluating and auditing generative models,Synthetic data
+2023,Synthetic data from diffusion models improves ImageNet classification,Synthetic data
+2025,Position: all current generative fidelity and diversity metrics are flawed,Synthetic data
