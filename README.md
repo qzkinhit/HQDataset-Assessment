@@ -15,7 +15,7 @@ The benchmark accompanies the paper *Task-Oriented Data Quality Assessment of He
 | Datasets | 54 public datasets in 11 groups, about $3.39\times 10^8$ records |
 | Modalities | Relational tables, industrial time series, images, text, image-text pairs and audio |
 | Research questions | Six, RQ1 to RQ6, listed under [Benchmark tasks](#benchmark-tasks) |
-| Runs | 44,041 model trainings (each configuration counted once), about 760 hours of run time recorded in the result files, on a 64-core CPU server and A6000 GPUs |
+| Runs | 44,041 model trainings (each configuration counted once), about 750 hours of run time recorded in the result files, on a 64-core CPU server and A6000 GPUs |
 | Standards | 402 requirement clauses of 10 standards, coded by evidence level in two independent rounds |
 | Literature | 22 search queries on Semantic Scholar from 2010 to November 2026, 52,213 hits, 21,835 distinct papers retrieved by citation count, see [docs/literature_search.md](docs/literature_search.md) |
 | Downloads | About 17 GiB from 146 files of the official sources, fetched by `scripts/download_data.sh`, besides the files in `data/` |
