@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""CleanML tables. Thirteen real tables with their native errors and the cleaning methods of the benchmark (Li et al. 2021), nothing is injected and the mislabel variants are left out. For every table, error type and cleaning method, plus the dirty version, a model is trained on that version of the training part and scored by Macro-F1 on the same version of the test part.
-The script stores nested validation scores, so that every decision rule can be replayed, and the records and cells the method changed against the dirty version. The rows of a seed fall into validation or test by one permutation of the dirty test part, so that a row keeps its side in every version. Text columns are encoded as in the benchmark, class imbalance is treated as in the benchmark by down-sampling the training part."""
+"""CleanML tables. Thirteen real tables with their native errors and the cleaning methods of the benchmark (Li et al. 2021), nothing is injected and the mislabel variants are left out. For every table, error type and cleaning method, plus the dirty version, a model is trained on that version of the training part and scored by Macro-F1 on the raw test part, whose rows and values are the same for every version.
+The script stores nested validation scores, so that every decision rule can be replayed, and the records and cells the method changed against the dirty version. The rows of a seed fall into validation or test by one permutation of the raw test part. Text columns are encoded as in the benchmark, class imbalance is treated as in the benchmark by down-sampling the training part."""
 import argparse, json, os, sys, time, warnings
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "study"))
 import run_real_tables as R     # sets the thread limits, models and caps
@@ -58,8 +58,8 @@ def init(repo):
     for n in C.NAMES: TABLES[n] = C.table(n)
 def run(key):
     t0 = time.time(); root = key["root"]; ds = TABLES[key["ds"]]; err, method, seed = key["error_type"], key["method"], key["seed"]; y = ds["label"]
-    Dtr, Dte = read(root, ds, err, "dirty", "train"), read(root, ds, err, "dirty", "test"); Vtr, Vte = (Dtr, Dte) if method == "dirty" else (read(root, ds, err, method, "train"), read(root, ds, err, method, "test"))
-    ktr, kte = kept(root, ds, err, method, "train", len(Dtr), len(Vtr)), kept(root, ds, err, method, "test", len(Dte), len(Vte)); ntr, nte = min(len(Dtr), R.CAP_TRAIN), min(len(Dte), R.CAP_TEST)     # the first rows in dirty order, the split of the archive is random
+    Dtr, Dte = read(root, ds, err, "dirty", "train"), read(root, ds, err, "dirty", "test"); Vtr = Dtr if method == "dirty" else read(root, ds, err, method, "train"); own = key.get("test_part") == "own" and method != "dirty"; Vte = read(root, ds, err, method, "test") if own else Dte     # own, the test part of the same version as in the benchmark, only for native/audit_cleanml_acc.py
+    ktr, kte = kept(root, ds, err, method, "train", len(Dtr), len(Vtr)), kept(root, ds, err, method, "test", len(Dte), len(Vte)) if own else np.ones(len(Dte), bool); ntr, nte = min(len(Dtr), R.CAP_TRAIN), min(len(Dte), R.CAP_TEST)     # the first rows in dirty order, the split of the archive is random
     rtr, rte = np.where(ktr[:ntr])[0], np.where(kte[:nte])[0]; Atr, Ate = Vtr.iloc[(np.cumsum(ktr) - 1)[rtr]].reset_index(drop=True), Vte.iloc[(np.cumsum(kte) - 1)[rte]].reset_index(drop=True)
     cells, cells_te = (0, 0) if method == "dirty" else (changed(Dtr.iloc[rtr][Atr.columns].reset_index(drop=True), Atr), changed(Dte.iloc[rte][Ate.columns].reset_index(drop=True), Ate))
     Atr = Atr[Atr[y].notna().values].reset_index(drop=True); ya, yb = label(Atr[y]), label(Ate[y]); loc = np.full(nte, -1); loc[rte] = np.where(Ate[y].notna().values, np.arange(len(rte)), -1)     # a dirty test row to its row in this version

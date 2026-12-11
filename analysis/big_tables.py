@@ -146,16 +146,13 @@ def cleanml_versions(R):
 def corpus_versions(R):
     CO = _jsonl(R, "results_corpus.jsonl"); out = {}; BU = 30000000
     def cross(arms, raw, sta, fld="nll_c4", size="M"):
-        """raw, static rule, task test and best on the seeds that have every version. These corpora have no validation part, the task test takes the version with the lowest loss on the other seeds."""
+        """raw, static rule and best on the seeds that have every version. These corpora have no validation part, so the task test is left out."""
         G = {}
         for r in CO:
             if r.get("arm") in arms and r.get("size") == size and r.get("budget") == BU and fld in r: G.setdefault(r["seed"], {})[r["arm"]] = r[fld]
         G = {s: v for s, v in G.items() if len(v) == len(arms)}
         if not G: return None, None, None, None
-        pick = []
-        for s, v in G.items():
-            others = [u for t, u in G.items() if t != s] or [v]; a = min(arms, key=lambda x: mean(u[x] for u in others)); pick.append(v[a])
-        return mean(v[raw] for v in G.values()), mean(v[sta] for v in G.values()), mean(pick), mean(min(v.values()) for v in G.values())
+        return mean(v[raw] for v in G.values()), mean(v[sta] for v in G.values()), None, mean(min(v.values()) for v in G.values())
     out["c4"] = cross(["random", "ppl_low", "ppl_mid", "ppl_high", "rule", "dedup", "rule_dedup"], "random", "rule_dedup")     # the static score counts rule failures and near duplicates, rule_dedup has neither
     out["dclm"] = cross(["dclm_pool", "dclm_baseline"], "dclm_pool", "dclm_baseline")
     return out
@@ -288,7 +285,7 @@ def main_table(R):
                 shown = row["shown"]; pl = place([x if x is not None else (float("inf") if low else -float("inf")) for x in shown], low)
                 def c(i):
                     x = shown[i]
-                    if x is None: return TBD
+                    if x is None: return "--"
                     t = f"{x:.3f}"; return f"\\best{{{t}}}" if pl[i] == 1 else (f"\\secondbest{{{t}}}" if pl[i] == 2 else t)
                 if all(x is not None for x in shown):
                     ranks.setdefault(gi, []).append([1 + sum(1 for j in range(3) if (shown[j] < shown[i] if low else shown[j] > shown[i])) + (sum(1 for j in range(3) if j != i and shown[j] == shown[i]) / 2) for i in range(3)])

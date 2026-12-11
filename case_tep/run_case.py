@@ -60,7 +60,10 @@ def job(k):
             o += len(a)
         pc = m.predict(Xc); r["eval_file_name_labels"] = mf1(yn, pc); r["eval_onset_labels"] = mf1(yt, pc)
     elif arm == "row_random":
-        Xt, yt, _, _ = rows(TR); Xp, yp, _, _ = rows(POST); Xa = np.vstack([Xt, Xp]); ya = np.r_[yt, yp]; p = rng.permutation(len(ya)); cut = int(0.7 * len(ya)); m.fit(Xa[p[:cut]], ya[p[:cut]]); r["macro_f1"] = mf1(ya[p[cut:]], m.predict(Xa[p[cut:]]))
+        # as many training rows as the official split, drawn from all rows but a 30% sample of the test files that is scored
+        Xt, yt, _, _ = rows(TR); Xp, yp, _, _ = rows(POST); p = rng.permutation(len(yp)); cut = int(0.3 * len(yp)); te, rest = p[:cut], p[cut:]
+        Xa, ya = np.vstack([Xt, Xp[rest]]), np.r_[yt, yp[rest]]; q = rng.permutation(len(ya))[:len(yt)]; m.fit(Xa[q], ya[q])
+        r["n_train"], r["n_test"] = len(q), len(te); r["macro_f1"] = mf1(yp[te], m.predict(Xp[te]))
     elif arm in ("window_run", "window_random"):
         Xa, ya, ra, sa = windows(TR, 0); Xb, yb, rb, sb = windows(POST, 100)
         if arm == "window_run":

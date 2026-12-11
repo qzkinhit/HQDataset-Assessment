@@ -70,7 +70,7 @@ Gradient boosting with automatic early stopping on more than 10000 records turns
 | Fault onset | Test faults start after record 160, the run split scores records from there on |
 | Hard faults | 3, 9 and 15 |
 | Row split by run | Training files for training, test files for testing |
-| Row split at random | 70 and 30 percent of the records of the training files and the post-onset test records, random stream `seed + 7` |
+| Row split at random | A random 30 percent of the post-onset test records for testing, and from the other records as many for training as the split by run uses, random stream `seed + 7` |
 | Window length and stride | 20 records and stride 1, `run_windows.py` uses the lengths 5, 10, 15, 20, 30, 40, 60 and 80 with `--seeds` 5 |
 | Window subsample | 8000 training windows and 6000 test windows |
 | Bootstrap | 200 resamples of the test records |
@@ -213,14 +213,14 @@ Gradient boosting with automatic early stopping on more than 10000 records turns
 | Inconsistency | `clean` |
 | KDD | The versions without HoloClean |
 | Split | The split of the archive, the seed of the benchmark is 1 for a table without a split |
-| Validation and test parts | Half and half of the dirty test part, permutation from `default_rng(seed + 900)`, the same rows for every version of a seed |
+| Validation and test parts | Half and half of the raw test part, permutation from `default_rng(seed + 900)`, the same rows and values for every version of a seed |
 | Nested validation sizes | 5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150, 200, 300, 400, 600, 800, 1200, 1600 and 3200 |
 | Caps | The first 40000 training rows and 15000 test rows in dirty order |
 | Models | The five classifiers of the tables |
 | Class imbalance | Down-sampling of the benchmark, per seed from `default_rng(seed + 500)` |
 | Text columns | TF-IDF with English stop words, then the 200 best words by chi square |
 | Metric | Macro-F1 |
-| Accuracy against the published values | `native/audit_cleanml_acc.py` repeats the runs with accuracy and compares them with `result.zip` of the benchmark |
+| Accuracy against the published values | `native/audit_cleanml_acc.py` scores every version on its own test part, as the benchmark does, and compares the accuracy with `result.zip` of the benchmark |
 
 ## Image-text pools, `native/run_datacomp.py`, `native/embed_mirflickr.py` and `native/run_mirflickr.py`
 

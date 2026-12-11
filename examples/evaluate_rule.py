@@ -4,7 +4,7 @@ Each group of runs holds the candidate versions of one table under one model fam
 11 tables with benchmark errors, 5 model families and 10 seeds in results/results_decision_fine.jsonl.
 A rule reads the records of the candidates and returns the key (action, share) of the version it
 trains on. The script reports the mean test gain of each rule over the raw table, in points of
-Macro-F1 for classification and of R^2 for regression, next to the static rule of the standards,
+Macro-F1 for classification and of R^2 for regression, next to the static rule,
 task tests on n validation records and the best version in hindsight.
 
     python examples/evaluate_rule.py
@@ -33,7 +33,7 @@ def task_test(n):
 
 
 RULES = {
-    "static rule of the standards": static_rule,
+    "static rule": static_rule,
     "my_rule (repair half)": my_rule,
     "task test, n=25": task_test(25),
     "task test, n=100": task_test(100),

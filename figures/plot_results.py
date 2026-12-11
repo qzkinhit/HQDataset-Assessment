@@ -262,8 +262,8 @@ for k, v in T["table"].items():
         if ga and g0: TB.append((100 * abs(mean(ga.values()) - mean(g0.values())), a_))     # seed means before rounding, so that no small change is lost
         elif a_ in v and "keep" in v: TB.append((100 * abs(v[a_] - v["keep"]), a_))
 TB.sort(reverse=True); xs_ = np.arange(1, len(TB) + 1); h.bar(xs_, [max(t[0], .013) for t in TB], width=1.0, color=[BLUE if t[1] == "repair_records" else ORANGE for t in TB], lw=0, zorder=2, bottom=0)
-gaps = [("Rows", 100 * (mf("rf", "row_random") - mf("rf", "official")), RED, "-"), ("Windows", 100 * (mf("rf", "window_random") - mf("rf", "window_run")), PURPLE, "-"), ("Labels", 100 * abs(mf("rf", "official", "eval_onset_labels") - mf("rf", "official", "eval_file_name_labels")), DARK, DASH)]
-for n, v, col, ls in gaps: h.axhline(v, color=col, lw=1.2, ls=ls, zorder=4)
+gaps = [("Rows", 100 * (mf("rf", "row_random") - mf("rf", "official")), RED, "--"), ("Windows", 100 * (mf("rf", "window_random") - mf("rf", "window_run")), PURPLE, "-"), ("Labels", 100 * abs(mf("rf", "official", "eval_onset_labels") - mf("rf", "official", "eval_file_name_labels")), DARK, DASH)]
+for n, v, col, ls in gaps: h.axhline(v, color=col, lw=1.2, ls=ls, zorder=5 if n == "Rows" else 4)
 science["protocol_vs_data"] = dict(changes=[t[0] for t in TB], gaps={n: v for n, v, _, _ in gaps})
 h.set_yscale("log"); h.set_ylim(.012, 110); h.set_yticks([.1, 1, 10]); h.set_yticklabels([".1", "1", "10"]); h.minorticks_off(); h.set_xlim(0, len(TB) + 1); h.set_xticks([1, 20, 40, len(TB)]); h.set_xticklabels(["1", "20", "40", str(len(TB))]); h.set_xlabel("Sorted pairs", labelpad=1.5); ylab(h, "Macro-F1 gap (pp)"); frame(h)
 key_groups(fig, h, [[Patch(facecolor=BLUE, label="Repair"), Patch(facecolor=ORANGE, label="Delete")], [hl(col, None, n, lw=1.2, ls=ls) for n, _, col, ls in gaps]], size=5.8)

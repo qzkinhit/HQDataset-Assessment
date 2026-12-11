@@ -134,7 +134,7 @@
    ]
   },
   "titanic": {
-   "drop_pp": 12.258830802691506,
+   "drop_pp": 15.419558656292095,
    "records": 624,
    "removed": 499
   }
@@ -1528,23 +1528,25 @@
  },
  "main": {
   "versions": {
-   "n": 34,
-   "static_below_raw": 8,
+   "n": 32,
+   "static_below_raw": 10,
    "static_below_raw_rows": [
     "Adult",
     "Hospitals",
     "Airbnb",
-    "Citation",
+    "Company",
     "Credit",
     "KDD",
+    "Movie",
+    "Sensor",
     "Titanic",
     "NYC taxi"
    ],
-   "task_loss_n": 11,
-   "task_gain_n": 14,
-   "task_tie_n": 9,
-   "task_loss_max": 0.007,
-   "task_loss_max_ds": "University",
+   "task_loss_n": 7,
+   "task_gain_n": 18,
+   "task_tie_n": 7,
+   "task_loss_max": 0.004,
+   "task_loss_max_ds": "SmartFactory",
    "task_gain_max": 0.103,
    "task_gain_max_ds": "Hospitals"
   },

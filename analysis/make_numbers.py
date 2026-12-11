@@ -178,7 +178,7 @@ if Do:
             if v_ is None: continue
             if Sm.get(d_["key"]) is not None: x1.append((v_, Sm[d_["key"]]))
             a_ = Am.get(d_["key"]) if d_["part"] == "versions" else None
-            if a_ and None not in a_: x2.append((v_, a_[0] - a_[3] if d_["metric"] == "Loss" else a_[3] - a_[0]))
+            if a_ and a_[0] is not None and a_[3] is not None: x2.append((v_, a_[0] - a_[3] if d_["metric"] == "Loss" else a_[3] - a_[0]))
             b_ = Bm.get(d_["key"]) if d_["part"] != "versions" else None
             if b_ and None not in b_: x3.append((v_, abs(b_[0] - b_[1])))
         for k_, q_ in (("DocRhoStatic", x1), ("DocRhoGain", x2), ("DocRhoGap", x3)): N[k_] = f2(float(_st2.spearmanr(*zip(*q_)).statistic))

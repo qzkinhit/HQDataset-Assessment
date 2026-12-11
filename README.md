@@ -17,7 +17,7 @@ The benchmark accompanies the paper *Task-Oriented Data Quality Assessment of He
 | Research questions | Six, RQ1 to RQ6, listed under [Benchmark tasks](#benchmark-tasks) |
 | Runs | 44,041 model trainings (each configuration counted once), about 760 hours of run time recorded in the result files, on a 64-core CPU server and A6000 GPUs |
 | Standards | 402 requirement clauses of 10 standards, coded by evidence level in two independent rounds |
-| Literature | 22 search queries on Semantic Scholar from 2010 to November 2026, 52,213 hits, 21,835 papers after screening by citations and removing duplicates |
+| Literature | 22 search queries on Semantic Scholar from 2010 to November 2026, 52,213 hits, 21,835 distinct papers retrieved by citation count, see [docs/literature_search.md](docs/literature_search.md) |
 | Downloads | About 17 GiB from 146 files of the official sources, fetched by `scripts/download_data.sh`, besides the files in `data/` |
 | Assessment practices | 66 practices from the five method families of the paper |
 | Code | About 7200 lines of Python for the assessment and the package `hqd_assess`, and 165 tests |
@@ -58,13 +58,13 @@ The requirement audit codes the 402 clauses in `data/requirements/items.jsonl` b
 
 | | Common premise | Finding on HQD-Bench | Assessment rule |
 |---|---|---|---|
-| F1 | A higher static score means higher utility, and full repair is best | The score deficit barely tracks the repair gain ($\rho=0.12$). 78% of the static regret sits in 3 tail table-model pairs | Screen gross defects statically, then run small task tests ($n\approx 100$) to bound the tail regret |
-| F2 | Deleting dirty tuples beats keeping them or deleting at random, and repairs add up | Deleting all dirty tuples loses to random deletion of as many tuples in 47.5% of pairs. Significant interactions are antagonistic on trees (8 of 8) | Audit the shift between retained and full tables before deletion, and bind version claims to a model class |
-| F3 | Random splits shift scores uniformly without changing ranks | The split alone flips 90-point verdicts and makes all 5 models peak at the longest window. Adding independent runs beats 16 times more records by 1.6 times on GB | Fix the split, the label onset and the independent units before scoring |
-| F4 | In-distribution test sets expose defects, and fresher or rule-filtered streams win | The median coverage and shift gap is 105 times the leakage and test-label gaps. Rule filtering turns negative in 6 of 9 months at the largest sizes | Require OOD and unseen-subgroup tests, attach validity windows and test again after drift alarms |
-| F5 | Lower perplexity, higher language-model ratings and higher density mean better data | Low-perplexity and top-rated corpus filters flip sign between C4 and Wikipedia as the reference at all 8 model scales. DDPM images have 1.4 times the density of real images, yet lower utility than EDM images | Bind proxy claims to the reference corpus, and prefer recall and coverage metrics for synthetic data |
-| F6 | High-separation detectors and high-F1 language models give valid measurements | Rogan-Gladen interval coverage drops with detector quality ($\rho=-0.49$, down to 1.6%). The cell F1 of language-model repair is uncorrelated with the task gain ($\rho=0.06$) | Use detectors as post-stratification covariates, and calibrate language-model edits with stratified human audits |
-| F7 | Scored standards and high documentation coverage make an assessment rigorous | 67.7% of 402 clauses exceed the evidence level of their inputs, and 0 of 94 scored items set a sampling plan | Require L3 sampling plans for scored items, L2 cross-checks between data and documents, and non-compensable safety vetoes |
+| F1 | A higher static score means a better version | The score deficit and the repair gain correlate at only $\rho=0.12$. The highest-scoring version falls below the raw data on 10 of 34 datasets, and 3 of 55 table-model pairs carry 78% of the regret | Screen gross defects by score, then run a task test on about 100 validation records |
+| F2 | Deleting dirty tuples is safe, and repairs add up | Deleting all dirty tuples loses to random deletion of as many tuples in 19 of 40 pairs. All 8 significant interactions on trees are negative, and all 5 positive ones occur on other models | Compare the retained with the full data before deleting, and name the model class in each claim |
+| F3 | The split is neutral, and scale counts records | The split rule alone flips a 90-point verdict and makes all 5 model families favor the longest window. Five runs per class beat 16 times more records by a factor of 1.6 on GB | Fix the split, the label onset and the independent unit before scoring |
+| F4 | A held-out test set exposes data defects, and fresh or more data win | Coverage and shift cost a median of 0.478, leakage and test labels 0.005. Matched 10K taxi records beat 0.8M shifted ones | Test unseen subgroups and shifted data, attach a validity window and test again after drift alarms |
+| F5 | Lower perplexity, higher language-model ratings and denser samples mean better data | Low-perplexity and top-rated subsets of C4 lose on C4 and win on Wikipedia at all 8 model scales. DDPM images are 1.4 times as dense as real ones yet train worse models than EDM images | State the reference corpus with every proxy, and judge synthetic data by recall and coverage |
+| F6 | A strong detector or language model can measure the error rate | The stronger the detector, the lower the coverage of Rogan-Gladen intervals ($\rho=-0.49$). The cell F1 of language-model repair is unrelated to the task gain ($\rho=0.06$) | Use detector flags as strata of a labeled sample, and check language-model edits on a sample |
+| F7 | Scored standards and full documentation ensure rigor | 67.7% of 402 clauses need more evidence than they request, and none of the 94 scored items states a sampling plan | Require sampling plans for scored items, checks of documents against data, and safety vetoes |
 
 ## Leaderboard of version-selection rules
 
@@ -72,7 +72,7 @@ The table task of RQ1 asks which candidate version of a dirty table to train on.
 
 | Rule | What it reads | Classification | Regression |
 |---|---|---:|---:|
-| Static rule of the standards | Error rates of each version | 1.28 | 17.37 |
+| Static rule | Error rates of each version | 1.28 | 17.37 |
 | Repair half of the dirty records, the example `my_rule` | Nothing | 0.31 | 7.04 |
 | Task test, $n=25$ | Validation score on 25 records | 2.62 | 17.46 |
 | Task test, $n=100$ | Validation score on 100 records | 3.07 | 18.26 |
@@ -125,7 +125,7 @@ Section 2 of the paper writes a quality claim about a dataset as a six-tuple of 
 | L4 | Task-tested | A given model is trained on the dataset and task utility is measured on held-out data |
 | L5 | Interventional | One aspect of the data changes while the other conditions stay fixed, and the downstream results are compared |
 
-The running example is the classic Tennessee Eastman fault-diagnosis benchmark. It has no missing values and almost no duplicates, so its record-level score is near full marks. On the same files the Macro-F1 of one random forest moves by 0.233 when the split changes, every test window of a random window split shares rows with training windows, and labels taken from file names mark 16.7 percent of each test fault file wrongly.
+The running example is the classic Tennessee Eastman fault-diagnosis benchmark. It has no missing values and almost no duplicates, so its record-level score is near full marks. On the same files the Macro-F1 of one random forest moves by 0.172 when the split changes at the same training size, every test window of a random window split shares rows with training windows, and labels taken from file names mark 16.7 percent of each test fault file wrongly.
 
 [docs/framework.md](docs/framework.md) summarizes the definitions of the paper and organizes the functions of `hqd_assess` into a six-stage workflow (Algorithms 1 to 6).
 

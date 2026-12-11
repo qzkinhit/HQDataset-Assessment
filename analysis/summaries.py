@@ -131,7 +131,8 @@ if rows:
     D["DecWinN"] = f"{win}"
 dump("numbers_decision.json", D)
 # the four table grids share fits with the same configuration, each fit counts once
-fits = {r["fit_id"] for fn in ("results_real_tables.jsonl", "results_tables_fine.jsonl", "results_decision_fine.jsonl", "results_cleanml.jsonl") for r in jsonl(fn) if "error" not in r and "fit_id" in r}
+fit_key = lambda r: tuple(r.get(k) for k in ("ds", "model", "seed", "action", "f", "error_type", "method"))
+fits = {fit_key(r) for fn in ("results_real_tables.jsonl", "results_tables_fine.jsonl", "results_decision_fine.jsonl", "results_cleanml.jsonl") for r in jsonl(fn) if "error" not in r}
 tot = len(fits); T = load("tables_summary.json"); C = load("case_tep.json"); tot += sum(3 if r["arm"] == "repair" else 1 for r in C["runs"]) if C else 0
 base_k = {(r["ds"], r["model"], r["seed"], r["action"], r["f"]) for r in jsonl("results_real_tables.jsonl") if "score" in r}; fine_k = {(r["ds"], r["model"], r["seed"], r["action"], r["f"]) for r in jsonl("results_tables_fine.jsonl") if "score" in r} - base_k; W_ = [r for r in jsonl("results_tep_windows.jsonl") if "macro_f1" in r]; tot += len(W_)
 D["RunsTablesAll"] = f"{(T['n_runs'] if T else 0) + len(fine_k) + int(D.get('RunsDecision', 0))}"; D["RunsCaseAll"] = f"{(sum(3 if r['arm'] == 'repair' else 1 for r in C['runs']) if C else 0) + len(W_)}"; dump("numbers_decision.json", D)
@@ -147,7 +148,7 @@ sec = lambda R: sum(r.get("sec", 0) or 0 for r in R if "error" not in r)
 fit_sec = {}
 for fn in ("results_real_tables.jsonl", "results_tables_fine.jsonl", "results_decision_fine.jsonl", "results_cleanml.jsonl"):
     for r in jsonl(fn):
-        if "error" not in r and "fit_id" in r: fit_sec.setdefault(r["fit_id"], r.get("sec", 0) or 0)
+        if "error" not in r: fit_sec.setdefault(fit_key(r), r.get("sec", 0) or 0)
 taxi_sec = {(r["seed"], r["arm"], r["size"], r["requested_size"], r["train_month"]): r.get("sec", 0) for fn in ("results_taxi.json", "results_taxi_100k.json", "results_taxi_sizes.json", "results_taxi_monthly.json") if load(fn) for r in load(fn)["runs"]}
 hours = sum(fit_sec.values()) + sum(taxi_sec.values()) + sec([r for r in jsonl("results_random_delete.jsonl") if r.get("action") == "random_delete" or (r["ds"], r["model"], r["seed"], r["action"], r["f"]) not in stored])
 hours += sum(sec(jsonl(fn)) for fn in ("results_vision.jsonl", "results_vision_fine.jsonl", "results_corpus.jsonl", "results_synth.jsonl", "results_tep_windows.jsonl", "results_text.jsonl", "results_text_more.jsonl", "results_llm_tables.jsonl", "results_rieth_models.jsonl", "results_multimodal.jsonl", "results_multimodal_fine.jsonl", "results_datacomp.jsonl", "results_wilds.jsonl", "results_mirflickr.jsonl"))

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The CleanML runs again with accuracy beside Macro-F1, same keys, splits and seeds as run_cleanml.py. It checks that a stored score reproduces and compares the mean accuracy per table, error type, method and model with the accuracies the benchmark published (result.zip of its repository, 20 splits with a hyperparameter search). Linear, knn, rf and gb are compared with logistic regression, KNN, random forest and XGBoost, the benchmark has no MLP."""
+"""The CleanML runs again with accuracy, same keys, splits and seeds as run_cleanml.py, each version scored on its own test part as in the benchmark. It compares the mean accuracy per table, error type, method and model with the accuracies the benchmark published (result.zip of its repository, 20 splits with a hyperparameter search). Linear, knn, rf and gb are compared with logistic regression, KNN, random forest and XGBoost, the benchmark has no MLP."""
 import argparse, collections, glob, json, os, sys
 import run_cleanml as M     # sets the thread limits
 import numpy as np
@@ -16,12 +16,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--repo"); ap.add_argument("--results"); ap.add_argument("--published"); ap.add_argument("--out"); ap.add_argument("--procs", type=int, default=60); A = ap.parse_args(); A.repo, A.results, A.published, A.out = [os.path.abspath(x) for x in (A.repo, A.results, A.published, A.out)]
     M.init(A.repo); stored = {}
     for l in open(A.results): r = json.loads(l); stored[r["id"]] = r
-    done = {json.loads(l)["id"] for l in open(A.out)} if os.path.exists(A.out) else set(); jobs = [dict(id=i, ds=r["ds"], error_type=r["error_type"], method=r["method"], model=r["model"], seed=r["seed"], root=os.path.join(A.repo, "data")) for i, r in stored.items() if i not in done]; print("jobs", len(jobs), flush=True)
+    done = {json.loads(l)["id"] for l in open(A.out)} if os.path.exists(A.out) else set(); jobs = [dict(id=i, ds=r["ds"], error_type=r["error_type"], method=r["method"], model=r["model"], seed=r["seed"], test_part="own", root=os.path.join(A.repo, "data")) for i, r in stored.items() if i not in done]; print("jobs", len(jobs), flush=True)
     with Pool(A.procs, initializer=M.init, initargs=(A.repo,)) as pool, open(A.out, "a") as f:
         for i, r in enumerate(pool.imap_unordered(one, jobs, chunksize=1)):
             f.write(json.dumps(r) + "\n"); f.flush()
             if i % 200 == 0: print(i, len(jobs), r["id"], flush=True)
-    R = [json.loads(l) for l in open(A.out)]; bad = [r["id"] for r in R if "error" in r]; print("errors", len(bad), bad[:5]); same = [abs(r["score_f1"] - stored[r["id"]]["score"]) for r in R if "error" not in r]; print("runs", len(R), "stored Macro-F1 reproduced within 1e-9", sum(x < 1e-9 for x in same), "largest gap", max(same))
+    R = [json.loads(l) for l in open(A.out)]; bad = [r["id"] for r in R if "error" in r]; print("errors", len(bad), bad[:5]); print("runs", len(R))
     mine = collections.defaultdict(list)
     for r in R:
         if r["model"] in NAME: mine[(r["ds"], r["error_type"], r["method"], r["model"])].append(r["acc"])
