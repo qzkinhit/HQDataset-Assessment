@@ -1,189 +1,189 @@
-source,year,title
-added study,1978,Estimating prevalence from the results of a screening test
-added study,2001,Interval estimation for a binomial proportion
-added study,2008,Conditional functional dependencies for capturing data inconsistencies
-added study,2008,Inter-Coder agreement for computational linguistics
-added study,2013,Discovering denial constraints
-added study,2014,A sample-and-clean framework for fast and accurate query processing on dirty data
-added study,2014,Big data quality management: problems and progress
-added study,2016,ActiveClean: interactive data cleaning for statistical modeling
-added study,2016,Association relationships study of multi-dimensional data quality
-added study,2016,State-of-the-art of research on big data usability
-added study,2016,The FAIR guiding principles for scientific data management and stewardship
-added study,2017,A data quality metric (DQM): how to estimate the number of undetected errors in data sets
-added study,2017,BoostClean: automated error detection and repair for machine learning
-added study,2017,HoloClean: holistic data repairs with probabilistic inference
-added study,2017,Truth inference in crowdsourcing: is the problem solved?
-added study,2017,Understanding black-box predictions via influence functions
-added study,2019,Classification accuracy score for conditional generative models
-added study,2019,Cleanits: a data cleaning system for industrial time series
-added study,2019,Data governance technology
-added study,2019,Failing loudly: an empirical study of methods for detecting dataset shift
-added study,2019,Improved precision and recall metric for assessing generative models
-added study,2019,Learning under concept drift: a review
-added study,2020,Hidden stratification causes clinically meaningful failures in machine learning for medical imaging
-added study,2020,Reliable fidelity and diversity metrics for generative models
-added study,2021,CLIPScore: a reference-free evaluation metric for image captioning
-added study,2021,"Everyone wants to do the model work, not the data work': data cascades in high-stakes AI"
-added study,2021,Influence functions in deep learning are fragile
-added study,2021,Survey of data management techniques for artificial intelligence
-added study,2022,LAION-5B: an open large-scale dataset for training next generation image-text models
-added study,2022,Temporal quality degradation in AI models
-added study,2023,DiffPrep: differentiable data preprocessing pipeline search for learning over tabular data
-added study,2023,DoReMi: optimizing data mixtures speeds up language model pretraining
-added study,2023,Exposing flaws of generative model evaluation metrics and their unfair treatment of diffusion models
-added study,2023,Identifying and eliminating CSAM in generative ML training data and models
-added study,2023,Into the LAION's den: investigating hate in multimodal datasets
-added study,2023,Prediction-powered inference
-added study,2023,Rethinking benchmark and contamination for language models with rephrased samples
-added study,2023,The RefinedWeb dataset for Falcon LLM: outperforming curated corpora with web data only
-added study,2023,TRAK: attributing model behavior at scale
-added study,2023,Using imperfect surrogates for downstream inference: design-based supervised learning for social science applications of large language models
-added study,2024,A careful examination of large language model performance on grade school arithmetic
-added study,2024,"A pretrainer's guide to training data: measuring the effects of data age, domain coverage, quality, \& toxicity"
-added study,2024,A survey on data quality dimensions and tools for machine learning
-added study,2024,A survey on data selection for language models
-added study,2024,AI models collapse when trained on recursively generated data
-added study,2024,Automatic data repair: are we ready to deploy?
-added study,2024,Consent in crisis: the rapid decline of the AI data commons
-added study,2024,Croissant: a metadata format for ML-ready datasets
-added study,2024,DAFDiscover: robust mining algorithm for dynamic approximate functional dependencies on dirty data
-added study,2024,Data-Juicer: a one-stop data processing system for large language models
-added study,2024,Is model collapse inevitable? breaking the curse of recursion by accumulating real and synthetic data
-added study,2024,Jellyfish: instruction-tuning local large language models for data preprocessing
-added study,2024,Large language models are not fair evaluators
-added study,2024,Large language models can accurately predict searcher preferences
-added study,2024,Length-Controlled AlpacaEval: a simple debiasing of automatic evaluators
-added study,2024,Machine learning data practices through a data curation lens: an evaluation framework
-added study,2024,MTSClean: efficient constraint-based cleaning for multi-dimensional time series data
-added study,2024,TSDDISCOVER: discovering data dependency for time series data
-added study,2024,Who's in and who's out? a case study of multimodal CLIP-filtering in DataComp
-added study,2025,Are LLMs prescient? a continuous evaluation using daily news as the oracle
-added study,2025,Can unconfident LLM annotations be used for confident conclusions?
-added study,2025,Datasets for large language models: a comprehensive survey
-added study,2025,Keeping humans in the loop: human-centered automated annotation with generative AI
-added study,2025,Large language model hacking: quantifying the hidden risks of using LLMs for text annotation
-added study,2025,Nemotron-CC: transforming Common Crawl into a refined long-horizon pretraining dataset
-added study,2025,SmolLM2: when smol goes big --- data-centric training of a fully open small language model
-added study,2025,The Common Pile v0.1: an 8TB dataset of public domain and openly licensed text
-added study,2025,The leaderboard illusion
-added study,2025,TiC-LM: a web-scale benchmark for time-continual LLM pretraining
-added study,2025,UniClean: a scalable data cleaning solution for mixed errors based on unified cleaners and optimized cleaning workflow
-added study,2026,A bitter lesson for data filtering
-added study,2026,A cost-benefit collaborative optimization method for high-quality data preparation
-added study,2026,AV-SyncBench: decoupled benchmarking of temporal and semantic audio-visual synchronization
-added study,2026,Regurgitative training: the value of real data in training large language models
-added study,2026,Rewriting history: a recipe for interventional analyses to study data effects on model behavior
-added study,2026,Scaling pre-training to one hundred billion data for vision language models
-added study,2026,Unfolding data quality dimensions in practice: a survey
-dataset source,1993,A plant-wide industrial process control problem
-dataset source,2000,Fault detection in industrial processes using canonical variate analysis and dynamic principal component analysis
-dataset source,2008,The MIR Flickr retrieval evaluation
-dataset source,2009,Learning multiple layers of features from tiny images
-dataset source,2013,Visual exploration of big spatio-temporal urban data: a study of New York City taxi trips
-dataset source,2014,Microsoft COCO: common objects in context
-dataset source,2015,Messing up with BART: error generation for evaluating data-cleaning algorithms
-dataset source,2017,Additional Tennessee Eastman process simulation data for anomaly detection evaluation
-dataset source,2019,Do ImageNet classifiers generalize to ImageNet?
-dataset source,2020,Do we train on test data? purging CIFAR of near-duplicates
-dataset source,2021,An extended Tennessee Eastman simulation dataset for fault-detection and decision support systems
-dataset source,2021,Improving robustness using generated data
-dataset source,2021,WILDS: a benchmark of in-the-wild distribution shifts
-dataset source,2022,Learning with noisy labels revisited: a study using real-world human annotations
-dataset source,2023,Better diffusion models further improve adversarial training
-dataset source,2023,DataComp: in search of the next generation of multimodal datasets
-dataset source,2024,CIFAKE: image classification and explainable identification of AI-generated synthetic images
-dataset source,2026,Benchmarking domain adaptation for chemical processes on the Tennessee Eastman process
-search,2015,SCREEN: stream data cleaning under speed constraints
-search,2016,Detecting data errors: where are we and what needs to be done?
-search,2018,Automating large-scale data quality verification
-search,2019,Data Shapley: equitable valuation of data for machine learning
-search,2019,Data validation for machine learning
-search,2019,Efficient task-specific data valuation for nearest neighbor algorithms
-search,2019,Raha: a configuration-free error detection system
-search,2020,Nearest neighbor classifiers over incomplete information: from certain answers to certain predictions
-search,2021,Auto-Validate: unsupervised data validation using data-domain patterns inferred from data lakes
-search,2021,CleanML: a study for evaluating the impact of data cleaning on ML classification tasks
-search,2021,Confident learning: estimating uncertainty in dataset labels
-search,2021,Datasheets for datasets
-search,2021,Documenting large webtext corpora: a case study on the Colossal Clean Crawled Corpus
-search,2021,Learning with noisy correspondence for cross-modal matching
-search,2021,Pervasive label errors in test sets destabilize machine learning benchmarks
-search,2022,Can foundation models wrangle your data?
-search,2022,Data cards: purposeful and transparent dataset documentation for responsible AI
-search,2022,Data cleaning and AutoML: would an optimizer choose to clean?
-search,2022,Deduplicating training data makes language models better
-search,2022,How faithful is your synthetic data? sample-level metrics for evaluating and auditing generative models
-search,2023,A survey of data quality requirements that matter in ML development pipelines
-search,2023,A survey on dataset quality in machine learning
-search,2023,Data Banzhaf: a robust data valuation framework for machine learning
-search,2023,Data collection and quality challenges in deep learning: a data-centric AI perspective
-search,2023,DataPerf: benchmarks for data-centric AI development
-search,2023,Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena
-search,2023,NLP evaluation in trouble: on the need to measure LLM data contamination for each benchmark
-search,2023,OpenDataVal: a unified benchmark for data valuation
-search,2023,REIN: a comprehensive benchmark framework for data cleaning methods in ML pipelines
-search,2023,Synthetic data from diffusion models improves ImageNet classification
-search,2024,A critical analysis of the largest source for generative AI training data: Common Crawl
-search,2024,A large-scale audit of dataset licensing and attribution in AI
-search,2024,Analyzing dataset annotation quality management in the wild
-search,2024,Automated data cleaning can hurt fairness in machine learning-based decision making
-search,2024,ConStat: performance-based contamination detection in large language models
-search,2024,Data cleaning and machine learning: a systematic literature review
-search,2024,DataComp-LM: in search of the next generation of training sets for language models
-search,2024,Dolma: an open corpus of three trillion tokens for language model pretraining research
-search,2024,DsDm: model-aware dataset selection with datamodels
-search,2024,Evading data contamination detection for language models is (too) easy
-search,2024,From data imputation to data cleaning---automated cleaning of tabular data improves downstream predictive performance
-search,2024,Navigating dataset documentations in AI: a large-scale analysis of dataset cards on Hugging Face
-search,2024,Proving test set contamination in black box language models
-search,2024,QuRating: selecting high-quality data for training language models
-search,2024,Rethinking data Shapley for data selection tasks: misleads and merits
-search,2024,The FineWeb datasets: decanting the web for the finest text data at scale
-search,2024,Time series data cleaning under expressive constraints on both rows and columns
-search,2024,Time travel in LLMs: tracing data contamination in large language models
-search,2024,To the cutoff... and beyond? a longitudinal perspective on LLM data contamination
-search,2024,What makes a high-quality training dataset for large language models: a practitioners' perspective
-search,2025,A survey of LLM $\times$ DATA
-search,2025,Assessing the role of data quality in training bilingual language models
-search,2025,Auto-Test: learning semantic-domain constraints for unsupervised error detection in tables
-search,2025,Data readiness for AI: a 360-degree survey
-search,2025,Data-centric artificial intelligence: a survey
-search,2025,DataMan: data manager for pre-training large language models
-search,2025,DemandClean: a multi-objective learning framework for balancing model tolerance to data authenticity and diversity
-search,2025,How much can we forget about data contamination?
-search,2025,Meta-rater: a multi-dimensional data selection method for pre-training language models
-search,2025,Organize the web: constructing domains enhances pre-training data curation
-search,2025,Position: all current generative fidelity and diversity metrics are flawed
-search,2025,The five facets of data quality assessment
-search,2025,ZeroED: hybrid zero-shot error detection through large language model reasoning
-search,2026,Contamination inflates scores but rarely reorders large language model leaderboards
-search,2026,DataPrep-Bench: benchmarking LLMs as training data preparators
-search,2026,Judging the judges: a systematic evaluation of bias mitigation strategies in LLM-as-a-Judge pipelines
-search,2026,"Removing noise, not finding gold: quality filtering for large-scale pretraining"
-search,2026,Saga++: a scalable framework for optimizing data cleaning pipelines for machine learning applications
-standard or official document,2008,"ISO/IEC 25012:2008 Software engineering: software product quality requirements and evaluation (SQuaRE), data quality model"
-standard or official document,2015,"ISO/IEC 25024:2015 Systems and software engineering: systems and software quality requirements and evaluation (SQuaRE), measurement of data quality"
-standard or official document,2016,"ISO 8000-61:2016 Data quality, part 61: data quality management: process reference model"
-standard or official document,2017,"GB/T 25000.24-2017 Systems and software engineering: systems and software quality requirements and evaluation (SQuaRE), part 24: measurement of data quality"
-standard or official document,2021,"ISO/IEC TR 24027:2021 Information technology: artificial intelligence (AI), bias in AI systems and AI aided decision making"
-standard or official document,2022,"ISO 8000-1:2022 Data quality, part 1: overview"
-standard or official document,2023,Artificial intelligence risk management framework (AI RMF 1.0)
-standard or official document,2024,Artificial intelligence risk management framework: generative artificial intelligence profile
-standard or official document,2024,"ISO/IEC 5259-1:2024 Artificial intelligence: data quality for analytics and machine learning (ML), part 1: overview, terminology, and examples"
-standard or official document,2024,"ISO/IEC 5259-2:2024 Artificial intelligence: data quality for analytics and machine learning (ML), part 2: data quality measures"
-standard or official document,2024,"ISO/IEC 5259-3:2024 Artificial intelligence: data quality for analytics and machine learning (ML), part 3: data quality management requirements and guidelines"
-standard or official document,2024,"Regulation (EU) 2024/1689 (Artificial Intelligence Act), Article 10: data and data governance"
-standard or official document,2025,GB/T 45652-2025 Cybersecurity technology: security specification for generative artificial intelligence pre-training and fine-tuning data
-standard or official document,2025,Guide for the construction of high-quality datasets
-standard or official document,2025,TC609-5-2025-01 High-quality dataset: construction guidelines
-standard or official document,2025,TC609-5-2025-04 High-quality dataset: specification for quality evaluation and test
-standard or official document,2026,"Data product: general requirements for quality evaluation (draft for comments, plan No. 20255404-T-907)"
-standard or official document,2026,GB/T 48560-2026 High-quality datasets: data annotation requirements
-standard or official document,2026,GB/T 48561-2026 High-quality dataset: classification guidelines
-standard or official document,2026,GB/T 48562-2026 High-quality dataset: specifications for quality test and evaluation
-standard or official document,2026,GB/T 48563-2026 High-quality dataset: format requirements
-standard or official document,2026,GB/T 48572-2026 Data: basic terminology
-standard or official document,2026,Implementation plan for promoting the industry high-quality dataset construction action (No. 25 [2026])
-standard or official document,2026,National Data Administration: more than 126000 high-quality datasets have been built in China
-standard or official document,2026,"Regulation (EU) 2026/1744 amending Regulations (EU) 2024/1689, (EU) 2018/1139 and (EU) 2023/1230 (Digital Omnibus on AI)"
+source,sections,year,title
+added study,II,1978,Estimating prevalence from the results of a screening test
+added study,IV,2001,Interval estimation for a binomial proportion
+added study,I III IV,2008,Conditional functional dependencies for capturing data inconsistencies
+added study,III IV,2008,Inter-Coder agreement for computational linguistics
+added study,I III IV,2013,Discovering denial constraints
+added study,III IV,2014,A sample-and-clean framework for fast and accurate query processing on dirty data
+added study,I,2014,Big data quality management: problems and progress
+added study,IV,2016,ActiveClean: interactive data cleaning for statistical modeling
+added study,I III,2016,Association relationships study of multi-dimensional data quality
+added study,I III,2016,State-of-the-art of research on big data usability
+added study,III,2016,The FAIR guiding principles for scientific data management and stewardship
+added study,III IV,2017,A data quality metric (DQM): how to estimate the number of undetected errors in data sets
+added study,IV,2017,BoostClean: automated error detection and repair for machine learning
+added study,I,2017,HoloClean: holistic data repairs with probabilistic inference
+added study,III IV,2017,Truth inference in crowdsourcing: is the problem solved?
+added study,IV,2017,Understanding black-box predictions via influence functions
+added study,V,2019,Classification accuracy score for conditional generative models
+added study,IV,2019,Cleanits: a data cleaning system for industrial time series
+added study,I,2019,Data governance technology
+added study,V,2019,Failing loudly: an empirical study of methods for detecting dataset shift
+added study,V,2019,Improved precision and recall metric for assessing generative models
+added study,V,2019,Learning under concept drift: a review
+added study,III VI,2020,Hidden stratification causes clinically meaningful failures in machine learning for medical imaging
+added study,V,2020,Reliable fidelity and diversity metrics for generative models
+added study,V,2021,CLIPScore: a reference-free evaluation metric for image captioning
+added study,I,2021,"Everyone wants to do the model work, not the data work': data cascades in high-stakes AI"
+added study,IV,2021,Influence functions in deep learning are fragile
+added study,I,2021,Survey of data management techniques for artificial intelligence
+added study,V,2022,LAION-5B: an open large-scale dataset for training next generation image-text models
+added study,V VI,2022,Temporal quality degradation in AI models
+added study,IV VI,2023,DiffPrep: differentiable data preprocessing pipeline search for learning over tabular data
+added study,V,2023,DoReMi: optimizing data mixtures speeds up language model pretraining
+added study,V VI,2023,Exposing flaws of generative model evaluation metrics and their unfair treatment of diffusion models
+added study,V,2023,Identifying and eliminating CSAM in generative ML training data and models
+added study,V,2023,Into the LAION's den: investigating hate in multimodal datasets
+added study,III IV VI,2023,Prediction-powered inference
+added study,V,2023,Rethinking benchmark and contamination for language models with rephrased samples
+added study,V,2023,The RefinedWeb dataset for Falcon LLM: outperforming curated corpora with web data only
+added study,III IV VII,2023,TRAK: attributing model behavior at scale
+added study,III IV VI,2023,Using imperfect surrogates for downstream inference: design-based supervised learning for social science applications of large language models
+added study,V,2024,A careful examination of large language model performance on grade school arithmetic
+added study,III,2024,"A pretrainer's guide to training data: measuring the effects of data age, domain coverage, quality, \& toxicity"
+added study,I,2024,A survey on data quality dimensions and tools for machine learning
+added study,I,2024,A survey on data selection for language models
+added study,I V,2024,AI models collapse when trained on recursively generated data
+added study,IV VI,2024,Automatic data repair: are we ready to deploy?
+added study,III,2024,Consent in crisis: the rapid decline of the AI data commons
+added study,III IV VII,2024,Croissant: a metadata format for ML-ready datasets
+added study,IV,2024,DAFDiscover: robust mining algorithm for dynamic approximate functional dependencies on dirty data
+added study,IV,2024,Data-Juicer: a one-stop data processing system for large language models
+added study,I V,2024,Is model collapse inevitable? breaking the curse of recursion by accumulating real and synthetic data
+added study,III IV,2024,Jellyfish: instruction-tuning local large language models for data preprocessing
+added study,V,2024,Large language models are not fair evaluators
+added study,IV,2024,Large language models can accurately predict searcher preferences
+added study,V,2024,Length-Controlled AlpacaEval: a simple debiasing of automatic evaluators
+added study,III,2024,Machine learning data practices through a data curation lens: an evaluation framework
+added study,IV,2024,MTSClean: efficient constraint-based cleaning for multi-dimensional time series data
+added study,III IV,2024,TSDDISCOVER: discovering data dependency for time series data
+added study,V VI,2024,Who's in and who's out? a case study of multimodal CLIP-filtering in DataComp
+added study,V,2025,Are LLMs prescient? a continuous evaluation using daily news as the oracle
+added study,IV,2025,Can unconfident LLM annotations be used for confident conclusions?
+added study,I,2025,Datasets for large language models: a comprehensive survey
+added study,IV,2025,Keeping humans in the loop: human-centered automated annotation with generative AI
+added study,III IV VI,2025,Large language model hacking: quantifying the hidden risks of using LLMs for text annotation
+added study,V,2025,Nemotron-CC: transforming Common Crawl into a refined long-horizon pretraining dataset
+added study,VII,2025,SmolLM2: when smol goes big --- data-centric training of a fully open small language model
+added study,V,2025,The Common Pile v0.1: an 8TB dataset of public domain and openly licensed text
+added study,V,2025,The leaderboard illusion
+added study,I,2025,TiC-LM: a web-scale benchmark for time-continual LLM pretraining
+added study,IV,2025,UniClean: a scalable data cleaning solution for mixed errors based on unified cleaners and optimized cleaning workflow
+added study,I IV V VI VII,2026,A bitter lesson for data filtering
+added study,IV,2026,A cost-benefit collaborative optimization method for high-quality data preparation
+added study,V,2026,AV-SyncBench: decoupled benchmarking of temporal and semantic audio-visual synchronization
+added study,V,2026,Regurgitative training: the value of real data in training large language models
+added study,IV,2026,Rewriting history: a recipe for interventional analyses to study data effects on model behavior
+added study,V,2026,Scaling pre-training to one hundred billion data for vision language models
+added study,I,2026,Unfolding data quality dimensions in practice: a survey
+dataset source,I IV VI,1993,A plant-wide industrial process control problem
+dataset source,I IV,2000,Fault detection in industrial processes using canonical variate analysis and dynamic principal component analysis
+dataset source,IV,2008,The MIR Flickr retrieval evaluation
+dataset source,IV,2009,Learning multiple layers of features from tiny images
+dataset source,IV,2013,Visual exploration of big spatio-temporal urban data: a study of New York City taxi trips
+dataset source,IV VI,2014,Microsoft COCO: common objects in context
+dataset source,VI,2015,Messing up with BART: error generation for evaluating data-cleaning algorithms
+dataset source,IV VI,2017,Additional Tennessee Eastman process simulation data for anomaly detection evaluation
+dataset source,IV VI,2019,Do ImageNet classifiers generalize to ImageNet?
+dataset source,IV V VI,2020,Do we train on test data? purging CIFAR of near-duplicates
+dataset source,I,2021,An extended Tennessee Eastman simulation dataset for fault-detection and decision support systems
+dataset source,IV,2021,Improving robustness using generated data
+dataset source,IV VI,2021,WILDS: a benchmark of in-the-wild distribution shifts
+dataset source,III IV,2022,Learning with noisy labels revisited: a study using real-world human annotations
+dataset source,IV,2023,Better diffusion models further improve adversarial training
+dataset source,I II IV V VII,2023,DataComp: in search of the next generation of multimodal datasets
+dataset source,IV,2024,CIFAKE: image classification and explainable identification of AI-generated synthetic images
+dataset source,I VI,2026,Benchmarking domain adaptation for chemical processes on the Tennessee Eastman process
+search,IV,2015,SCREEN: stream data cleaning under speed constraints
+search,III IV,2016,Detecting data errors: where are we and what needs to be done?
+search,IV,2018,Automating large-scale data quality verification
+search,I III IV,2019,Data Shapley: equitable valuation of data for machine learning
+search,IV,2019,Data validation for machine learning
+search,IV,2019,Efficient task-specific data valuation for nearest neighbor algorithms
+search,III IV VI,2019,Raha: a configuration-free error detection system
+search,III IV,2020,Nearest neighbor classifiers over incomplete information: from certain answers to certain predictions
+search,IV,2021,Auto-Validate: unsupervised data validation using data-domain patterns inferred from data lakes
+search,I III IV VI,2021,CleanML: a study for evaluating the impact of data cleaning on ML classification tasks
+search,III IV,2021,Confident learning: estimating uncertainty in dataset labels
+search,I III,2021,Datasheets for datasets
+search,IV V,2021,Documenting large webtext corpora: a case study on the Colossal Clean Crawled Corpus
+search,V VI,2021,Learning with noisy correspondence for cross-modal matching
+search,I III IV VI,2021,Pervasive label errors in test sets destabilize machine learning benchmarks
+search,IV,2022,Can foundation models wrangle your data?
+search,I III,2022,Data cards: purposeful and transparent dataset documentation for responsible AI
+search,IV,2022,Data cleaning and AutoML: would an optimizer choose to clean?
+search,I V,2022,Deduplicating training data makes language models better
+search,V,2022,How faithful is your synthetic data? sample-level metrics for evaluating and auditing generative models
+search,I,2023,A survey of data quality requirements that matter in ML development pipelines
+search,I,2023,A survey on dataset quality in machine learning
+search,IV,2023,Data Banzhaf: a robust data valuation framework for machine learning
+search,I,2023,Data collection and quality challenges in deep learning: a data-centric AI perspective
+search,II,2023,DataPerf: benchmarks for data-centric AI development
+search,V,2023,Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena
+search,V,2023,NLP evaluation in trouble: on the need to measure LLM data contamination for each benchmark
+search,IV,2023,OpenDataVal: a unified benchmark for data valuation
+search,IV VI,2023,REIN: a comprehensive benchmark framework for data cleaning methods in ML pipelines
+search,V,2023,Synthetic data from diffusion models improves ImageNet classification
+search,V,2024,A critical analysis of the largest source for generative AI training data: Common Crawl
+search,III VI,2024,A large-scale audit of dataset licensing and attribution in AI
+search,III,2024,Analyzing dataset annotation quality management in the wild
+search,III,2024,Automated data cleaning can hurt fairness in machine learning-based decision making
+search,V,2024,ConStat: performance-based contamination detection in large language models
+search,I,2024,Data cleaning and machine learning: a systematic literature review
+search,I II IV V VI,2024,DataComp-LM: in search of the next generation of training sets for language models
+search,V,2024,Dolma: an open corpus of three trillion tokens for language model pretraining research
+search,V,2024,DsDm: model-aware dataset selection with datamodels
+search,V VII,2024,Evading data contamination detection for language models is (too) easy
+search,IV,2024,From data imputation to data cleaning---automated cleaning of tabular data improves downstream predictive performance
+search,III VI,2024,Navigating dataset documentations in AI: a large-scale analysis of dataset cards on Hugging Face
+search,V,2024,Proving test set contamination in black box language models
+search,V,2024,QuRating: selecting high-quality data for training language models
+search,IV,2024,Rethinking data Shapley for data selection tasks: misleads and merits
+search,V,2024,The FineWeb datasets: decanting the web for the finest text data at scale
+search,IV,2024,Time series data cleaning under expressive constraints on both rows and columns
+search,V,2024,Time travel in LLMs: tracing data contamination in large language models
+search,V,2024,To the cutoff... and beyond? a longitudinal perspective on LLM data contamination
+search,III,2024,What makes a high-quality training dataset for large language models: a practitioners' perspective
+search,I,2025,A survey of LLM $\times$ DATA
+search,VII,2025,Assessing the role of data quality in training bilingual language models
+search,III IV,2025,Auto-Test: learning semantic-domain constraints for unsupervised error detection in tables
+search,I,2025,Data readiness for AI: a 360-degree survey
+search,I,2025,Data-centric artificial intelligence: a survey
+search,V,2025,DataMan: data manager for pre-training large language models
+search,III IV,2025,DemandClean: a multi-objective learning framework for balancing model tolerance to data authenticity and diversity
+search,V,2025,How much can we forget about data contamination?
+search,V,2025,Meta-rater: a multi-dimensional data selection method for pre-training language models
+search,V,2025,Organize the web: constructing domains enhances pre-training data curation
+search,V VI VII,2025,Position: all current generative fidelity and diversity metrics are flawed
+search,I,2025,The five facets of data quality assessment
+search,III IV,2025,ZeroED: hybrid zero-shot error detection through large language model reasoning
+search,V,2026,Contamination inflates scores but rarely reorders large language model leaderboards
+search,V,2026,DataPrep-Bench: benchmarking LLMs as training data preparators
+search,V,2026,Judging the judges: a systematic evaluation of bias mitigation strategies in LLM-as-a-Judge pipelines
+search,VII,2026,"Removing noise, not finding gold: quality filtering for large-scale pretraining"
+search,IV VI,2026,Saga++: a scalable framework for optimizing data cleaning pipelines for machine learning applications
+standard or official document,I III VI,2008,"ISO/IEC 25012:2008 Software engineering: software product quality requirements and evaluation (SQuaRE), data quality model"
+standard or official document,I III VI,2015,"ISO/IEC 25024:2015 Systems and software engineering: systems and software quality requirements and evaluation (SQuaRE), measurement of data quality"
+standard or official document,III,2016,"ISO 8000-61:2016 Data quality, part 61: data quality management: process reference model"
+standard or official document,III,2017,"GB/T 25000.24-2017 Systems and software engineering: systems and software quality requirements and evaluation (SQuaRE), part 24: measurement of data quality"
+standard or official document,III,2021,"ISO/IEC TR 24027:2021 Information technology: artificial intelligence (AI), bias in AI systems and AI aided decision making"
+standard or official document,I II III,2022,"ISO 8000-1:2022 Data quality, part 1: overview"
+standard or official document,I III VI,2023,Artificial intelligence risk management framework (AI RMF 1.0)
+standard or official document,I III VI,2024,Artificial intelligence risk management framework: generative artificial intelligence profile
+standard or official document,I III,2024,"ISO/IEC 5259-1:2024 Artificial intelligence: data quality for analytics and machine learning (ML), part 1: overview, terminology, and examples"
+standard or official document,I III,2024,"ISO/IEC 5259-2:2024 Artificial intelligence: data quality for analytics and machine learning (ML), part 2: data quality measures"
+standard or official document,I II III,2024,"ISO/IEC 5259-3:2024 Artificial intelligence: data quality for analytics and machine learning (ML), part 3: data quality management requirements and guidelines"
+standard or official document,I III,2024,"Regulation (EU) 2024/1689 (Artificial Intelligence Act), Article 10: data and data governance"
+standard or official document,III,2025,GB/T 45652-2025 Cybersecurity technology: security specification for generative artificial intelligence pre-training and fine-tuning data
+standard or official document,I,2025,Guide for the construction of high-quality datasets
+standard or official document,III VI,2025,TC609-5-2025-01 High-quality dataset: construction guidelines
+standard or official document,I III V,2025,TC609-5-2025-04 High-quality dataset: specification for quality evaluation and test
+standard or official document,III VI,2026,"Data product: general requirements for quality evaluation (draft for comments, plan No. 20255404-T-907)"
+standard or official document,III VI,2026,GB/T 48560-2026 High-quality datasets: data annotation requirements
+standard or official document,III VI,2026,GB/T 48561-2026 High-quality dataset: classification guidelines
+standard or official document,I III VI,2026,GB/T 48562-2026 High-quality dataset: specifications for quality test and evaluation
+standard or official document,III VI,2026,GB/T 48563-2026 High-quality dataset: format requirements
+standard or official document,I II III,2026,GB/T 48572-2026 Data: basic terminology
+standard or official document,I V,2026,Implementation plan for promoting the industry high-quality dataset construction action (No. 25 [2026])
+standard or official document,I,2026,National Data Administration: more than 126000 high-quality datasets have been built in China
+standard or official document,I III,2026,"Regulation (EU) 2026/1744 amending Regulations (EU) 2024/1689, (EU) 2018/1139 and (EU) 2023/1230 (Digital Omnibus on AI)"
