@@ -156,6 +156,8 @@ if Dt:
     def dt(method, field="mean_abs_error", n=200): return mean(r[field] for r in Dt if r["method"] == method and (r["n"] == n or method == "raw") and r.get(field) is not None)
     for k_, m_ in (("DetRawMAE", "raw"), ("DetCorMAE", "corrected"), ("DetSamMAE", "sample"), ("DetPostMAE", "poststratified"), ("DetStrMAE", "stratified"), ("DetPoolMAE", "pooled")): N[k_] = f1(100 * dt(m_))
     N["DetCorOverSam"] = f1(dt("corrected") / dt("sample"))
+    Da = [r for r in jsonl("results_detectors.jsonl") if r.get("unit") == "record" and r["method"] == "raw"]     # every table, also those where all or no records hold an error
+    N["DetRawMAEAll"] = f1(100 * mean(r["mean_abs_error"] for r in Da)); N["DetPairsAll"] = f"{len(Da)}"; N["DetTablesAll"] = f"{len({r['ds'] for r in Da})}"; N["DetTablesIn"] = f"{len({r['ds'] for r in Dt})}"
     N["DetPoolCov"] = f"{100 * dt('pooled', 'coverage'):.0f}"; N["DetSamCov"] = f"{100 * dt('sample', 'coverage'):.0f}"; N["DetPostCov"] = f"{100 * dt('poststratified', 'coverage'):.0f}"; N["DetTables"] = f"{len({r['ds'] for r in Dt})}"
 
 Do = load("dataset_docs.json")

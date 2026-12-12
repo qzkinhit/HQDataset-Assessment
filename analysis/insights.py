@@ -263,7 +263,7 @@ def decision_gain(R, n_top=1600):
         base = arms[("keep", 0.0)]["test"]; s0 = min(arms.values(), key=lambda r: (P(r), -r["n_train"]))
         for grp in ("all", k[1]):
             per[grp]["static"].append(s0["test"] - base)
-            for n in sizes: per[grp][n].append(max(arms.values(), key=lambda r: val(r, n))["test"] - base)
+            for n in sizes: top = max(val(r, n) for r in arms.values()); per[grp][n].append(np.mean([r["test"] for r in arms.values() if val(r, n) == top]) - base)     # tied candidates count equally
     gain = {g: {str(n): float(100 * (np.mean(v[n]) - np.mean(v["static"]))) for n in sizes} for g, v in per.items()}
     return dict(sizes=sizes, gain=gain)
 
@@ -279,7 +279,7 @@ def sec3(R):
     for k, arms in G.items():
         if ("keep", 0.0) not in arms or len(arms) < 14: continue
         s0 = min(arms.items(), key=lambda kv: (kv[1]["rate_missing"] + kv[1]["rate_domain"] + kv[1]["rate_value"] + kv[1]["rate_label"], -kv[1]["n_train"]))
-        best = max(r["test"] for r in arms.values()); t100 = max(arms.values(), key=lambda r: val(r, 100))["test"]
+        best = max(r["test"] for r in arms.values()); top = max(val(r, 100) for r in arms.values()); t100 = float(np.mean([r["test"] for r in arms.values() if val(r, 100) == top]))
         out.append(dict(ds=k[0], model=k[1], task=arms[("keep", 0.0)]["task"], static=s0[1]["test"], static_arm=s0[0], best=best, t100=t100))
     X = pd.DataFrame(out); X["regret"] = X.best - X.static; X["reg_t"] = X.best - X.t100
     C = X.groupby(["ds", "model", "task"])[["regret", "reg_t"]].mean().reset_index().sort_values("regret", ascending=False); tot = C.regret.sum(); d = C.regret - C.reg_t
@@ -432,6 +432,8 @@ def sec8(R):
         cov = X[(X.method == "corrected") & (X.n == 50)].set_index(["ds", "detector"]).coverage; z = pd.DataFrame(dict(J=J, cov=cov)).dropna()
         c400 = X[(X.method == "corrected") & (X.n == 400)].set_index(["ds", "detector"]).coverage; z4 = pd.DataFrame(dict(J=J, cov=c400)).dropna()
         out_["rho_cov_sesp_400"] = _sp(z4.J, z4["cov"])[0] if len(z4) > 2 else None     # the same correlation with 400 labels
+        und = X[(X.method == "corrected") & (X.n == 50)].set_index(["ds", "detector"]).share_undefined; zu = pd.DataFrame(dict(J=J, cov=cov, und=und)).dropna(); zd = zu[zu.und == 0]
+        out_["undefined_50"] = float(100 * zu.und.mean()); out_["defined_n"] = len(zd); out_["rho_cov_sesp_defined"] = _sp(zd.J, zd["cov"])[0] if len(zd) > 2 else None     # draws where the labeled sample shows no separation fall back to the sample rate and its Wilson interval
         out_["rho_cov_sesp"], out_["p_cov_sesp"] = _sp(z.J, z["cov"]); band = z[(z.J >= 1.7) & (z.J <= 1.95)]; out_["band_n"] = len(band); out_["band_cov"] = float(100 * band["cov"].mean())
         c200 = X[(X.method == "corrected") & (X.n == 200)].set_index(["ds", "detector"]).coverage; top = z.J.idxmax()
         out_["best"] = dict(ds=top[0], detector=top[1], sesp=float(z.J.max()), cov50=float(100 * z["cov"][top]), cov200=float(100 * c200[top]))
@@ -599,7 +601,7 @@ def macros_from(S):
     if "detectors" in g:
         z = g["detectors"]; pb = list(z["post_below_sample"].values())
         M.update(InsDetPairs=str(z["pairs"]), InsDetCorBelow=str(z["corrected_below_sample"].get("200")), InsDetPostBelow=str(z["post_below_sample"].get("200")), InsDetPostBelowLo=str(min(pb)), InsDetPostBelowHi=str(max(pb)),
-                 InsDetCovRho=f2(z["rho_cov_sesp"]), InsDetCovRhoFour=f2(z["rho_cov_sesp_400"]), InsDetCovP=fp(z["p_cov_sesp"]), InsDetBandN=str(z["band_n"]), InsDetBandCov=f1(z["band_cov"]), InsDetBestSeSp=f"{z['best']['sesp']:.3f}",
+                 InsDetCovRho=f2(z["rho_cov_sesp"]), InsDetCovRhoFour=f2(z["rho_cov_sesp_400"]), InsDetUndef=f"{z['undefined_50']:.0f}", InsDetDefN=str(z["defined_n"]), InsDetCovRhoDef=f2(z["rho_cov_sesp_defined"]), InsDetCovP=fp(z["p_cov_sesp"]), InsDetBandN=str(z["band_n"]), InsDetBandCov=f1(z["band_cov"]), InsDetBestSeSp=f"{z['best']['sesp']:.3f}",
                  InsDetBestCovFifty=f1(z["best"]["cov50"]), InsDetBestCovTwoHundred=f1(z["best"]["cov200"]), InsDetSmartSeSp=f"{z['d1']['smartfactory']:.3f}", InsDetBikeSeSp=f"{z['d1']['bike']:.3f}")
         M.update(InsDetSmartGap=f"{z['d1']['smartfactory'] - 1:.3f}", InsDetBikeGap=f"{abs(z['d1']['bike'] - 1):.3f}", InsDetBestGap=f"{z['best']['sesp'] - 1:.3f}")     # recall minus false positive rate, which is s_e + s_p - 1
         if "pooled_cov" in z: M.update(InsDetPoolCovFifty=f1(z["pooled_cov"]["n50"]), InsDetPoolCovEight=f1(z["pooled_cov"]["n800"]))

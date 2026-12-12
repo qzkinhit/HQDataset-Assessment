@@ -1,6 +1,8 @@
 source,sections,year,title
 added study,II,1978,Estimating prevalence from the results of a screening test
+added study,I,1996,Beyond accuracy: what data quality means to data consumers
 added study,IV,2001,Interval estimation for a binomial proportion
+added study,I,2002,Data quality assessment
 added study,I III IV,2008,Conditional functional dependencies for capturing data inconsistencies
 added study,III IV,2008,Inter-Coder agreement for computational linguistics
 added study,I III IV,2013,Discovering denial constraints
@@ -60,6 +62,7 @@ added study,III IV,2024,TSDDISCOVER: discovering data dependency for time series
 added study,V VI,2024,Who's in and who's out? a case study of multimodal CLIP-filtering in DataComp
 added study,V,2025,Are LLMs prescient? a continuous evaluation using daily news as the oracle
 added study,IV,2025,Can unconfident LLM annotations be used for confident conclusions?
+added study,V,2025,Collapse or thrive: perils and promises of synthetic data in a self-generating world
 added study,I,2025,Datasets for large language models: a comprehensive survey
 added study,IV,2025,Keeping humans in the loop: human-centered automated annotation with generative AI
 added study,III IV VI,2025,Large language model hacking: quantifying the hidden risks of using LLMs for text annotation
@@ -94,6 +97,7 @@ dataset source,IV,2023,Better diffusion models further improve adversarial train
 dataset source,I II IV V VII,2023,DataComp: in search of the next generation of multimodal datasets
 dataset source,IV,2024,CIFAKE: image classification and explainable identification of AI-generated synthetic images
 dataset source,I VI,2026,Benchmarking domain adaptation for chemical processes on the Tennessee Eastman process
+search,I,2015,Profiling relational data: a survey
 search,IV,2015,SCREEN: stream data cleaning under speed constraints
 search,III IV,2016,Detecting data errors: where are we and what needs to be done?
 search,IV,2018,Automating large-scale data quality verification
@@ -109,6 +113,7 @@ search,I III,2021,Datasheets for datasets
 search,IV V,2021,Documenting large webtext corpora: a case study on the Colossal Clean Crawled Corpus
 search,V VI,2021,Learning with noisy correspondence for cross-modal matching
 search,I III IV VI,2021,Pervasive label errors in test sets destabilize machine learning benchmarks
+search,I,2022,A survey of data quality measurement and monitoring tools
 search,IV,2022,Can foundation models wrangle your data?
 search,I III,2022,Data cards: purposeful and transparent dataset documentation for responsible AI
 search,IV,2022,Data cleaning and AutoML: would an optimizer choose to clean?
@@ -155,6 +160,7 @@ search,V,2025,How much can we forget about data contamination?
 search,V,2025,Meta-rater: a multi-dimensional data selection method for pre-training language models
 search,V,2025,Organize the web: constructing domains enhances pre-training data curation
 search,V VI VII,2025,Position: all current generative fidelity and diversity metrics are flawed
+search,I,2025,The effects of data quality on machine learning performance on tabular data
 search,I,2025,The five facets of data quality assessment
 search,III IV,2025,ZeroED: hybrid zero-shot error detection through large language model reasoning
 search,V,2026,Contamination inflates scores but rarely reorders large language model leaderboards

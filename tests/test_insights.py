@@ -145,7 +145,7 @@ def test_competition_place():
 
 @need
 def test_extended_finding_macros(macros):
-    """Macros added for the counter-intuitive empirical findings and Table 7 are present and bounded."""
+    """Macros added for the counter-intuitive empirical findings and Table 6 are present and bounded."""
     keys = ("InsRndAllWorse", "InsBikeMlpDel", "InsBikeMlpRnd", "InsSoccerDelLossLo", "InsSoccerDelLossHi",
             "InsMercPeakModels", "InsMercMlpDrop", "InsHospDelSwing", "InsFlightsLinInt",
             "InsCovVggSeen", "InsCovVggFull", "InsTaxiScaleMonths", "InsTaxiScaleDrop",

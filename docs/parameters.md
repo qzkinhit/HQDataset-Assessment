@@ -62,6 +62,10 @@ Gradient boosting with automatic early stopping on more than 10000 records turns
 
 `study/run_decision_fine.py` stores the nested validation sizes 5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150, 200, 300, 400, 600, 800, 1200, 1600 and 3200 for the same runs and test scores.
 
+The task test picks the candidate with the highest validation score, and candidates tied on it count equally, by their mean test score, as in Table 3. The static rule picks the version with the fewest measured errors. The full repair has no measured error, so the rule picks it under any positive weights of the four rates and whether or not the unmeasured sub-indicators enter the score, which are the same for all versions of a table.
+
+`study/run_decision_group.py` repeats the experiment on the three tables whose records name an entity, `flights` by flight, `hospitals` by `ProviderNumber` and `soccer_full` by player, given as `group_cols` in `data/tables/table_meta.json`. Whole entities go to one side. The entities are permuted with `default_rng([seed, 600])` and fill the training part up to 70% of the records, the other entities form the held-out part, and its records are split by entity into validation and test halves with `default_rng([seed, 900])`, so no entity of the validation or test records occurs in training and validation and test share no entity. Candidates, models, seeds and validation sizes are those of `run_decision_fine.py`, 2250 runs in `results_decision_group.jsonl`.
+
 ## Classic TEP, `case_tep/run_case.py` and `case_tep/run_windows.py`
 
 | Parameter | Value |
@@ -275,7 +279,7 @@ Gradient boosting with automatic early stopping on more than 10000 records turns
 
 ## Detectors, `study/run_detectors.py`
 
-The docstring of the script gives the detectors D1 to D6, the sample sizes 50, 100, 200, 400 and 800 and the four estimates of an error rate.
+The docstring of the script gives the detectors D1 to D6, the sample sizes 50, 100, 200, 400 and 800 and the four estimates of an error rate. The corrected estimate of Rogan and Gladen needs a labeled sample in which the flags separate errors from clean records, sensitivity plus specificity above 1. Otherwise it falls back to the sample rate with its Wilson interval, and `share_undefined` stores how often this happens. With 50 labels it happens in 28% of the draws of the 48 record-level pairs that the paper analyzes. On the 15 pairs where it never happens, the coverage of the corrected interval falls with the separation more steeply, Spearman rho −0.60 against −0.49 over all 48 pairs. The paper analyzes the 7 tables whose true share of records with an error lies between 1% and 99%. In the other 4 tables all or no records hold an error, and over all 74 record-level pairs the raw positive rate misses the true rate by 36.1 pp on average, against 32.9 pp over the 48 pairs.
 
 ## Language model baselines, `llm/`
 
@@ -325,6 +329,7 @@ The job lists above define the grids. The table gives the runs that each result 
 | `results_datacomp.jsonl` | 215 | 0 to 4 |
 | `results_decision.jsonl` | 8100 | 0 to 9 |
 | `results_decision_fine.jsonl` | 8100 | 0 to 9 |
+| `results_decision_group.jsonl` | 2250 | 0 to 9 |
 | `results_fair.json` | 40 |  |
 | `results_finite_population.jsonl` | 1528 | 0 |
 | `results_llm_labels.jsonl` | 8 |  |

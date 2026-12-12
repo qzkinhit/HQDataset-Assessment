@@ -56,6 +56,9 @@
       "act_dep_time",
       "sched_arr_time",
       "act_arr_time"
+    ],
+    "group_cols": [
+      "flight"
     ]
   },
   "hospitals": {
@@ -80,6 +83,9 @@
       "State",
       "Stateavg",
       "ZipCode"
+    ],
+    "group_cols": [
+      "ProviderNumber"
     ]
   },
   "mercedes": {
@@ -122,6 +128,10 @@
       "stadium",
       "surname",
       "team"
+    ],
+    "group_cols": [
+      "name",
+      "surname"
     ]
   }
 }

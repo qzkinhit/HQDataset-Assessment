@@ -105,15 +105,15 @@ if len(fine) >= len(rows): rows = fine   # same runs and scores with more valida
 if rows:
     G = collections.defaultdict(dict)
     for r in rows: G[(r["ds"], r["model"], r["seed"])][(r["action"], r["f"])] = r
-    def replay(task, ns, only=None, keep=None):
+    def replay(task, ns, only=None, keep=None, groups=None):
         out = {"static": [], "oracle": [], **{n: [] for n in ns}}
-        for k, arms in G.items():
+        for k, arms in (G if groups is None else groups).items():
             if ("keep", 0.0) not in arms or len(arms) < 14 or arms[("keep", 0.0)]["task"] != task or (only and k[0] != only) or (keep and not keep(k)): continue
             base = arms[("keep", 0.0)]["test"]; P = lambda r: r["rate_missing"] + r["rate_domain"] + r["rate_value"] + r["rate_label"]; s0 = min(arms.values(), key=lambda r: (P(r), -r["n_train"])); out["static"].append(s0["test"] - base); out["oracle"].append(max(r["test"] for r in arms.values()) - base)
             for n in ns:
                 def v(r):
                     av = sorted(int(x) for x in r["val"]); use = max([x for x in av if x <= n] or av[:1]); return r["val"][str(use)]
-                out[n].append(max(arms.values(), key=v)["test"] - base)
+                top = max(v(r) for r in arms.values()); out[n].append(m([r["test"] for r in arms.values() if v(r) == top]) - base)     # tied candidates count equally, as in Table 3
         return out
     cl = replay("cls", (25, 100)); re_ = replay("reg", (100,))
     D.update(DecSmallN="25", DecMidN="100", DecStaticCls=f"{100 * m(cl['static']):.1f}", DecSmallCls=f"{100 * m(cl[25]):.1f}", DecMidCls=f"{100 * m(cl[100]):.1f}", DecOracleCls=f"{100 * m(cl['oracle']):.1f}", DecStaticReg=f"{100 * m(re_['static']):.1f}", DecMidReg=f"{100 * m(re_[100]):.1f}", RunsDecision=f"{len(rows)}")
@@ -127,6 +127,16 @@ if rows:
     for tag, keep in (("Other", lambda k: k[0] not in DEP), ("Knn", lambda k: k[1] == "knn"), ("NoKnn", lambda k: k[1] != "knn")):
         o = replay("cls", (100,), keep=keep); D[f"Dec{tag}Static"] = f"{100 * m(o['static']):.2f}".replace("-", "$-$"); D[f"Dec{tag}Task"] = f"{100 * m(o[100]):.2f}".replace("-", "$-$")
     D["DecOtherN"] = f"{len({k[0] for k, a in G.items() if ('keep', 0.0) in a and a[('keep', 0.0)]['task'] == 'cls' and k[0] not in DEP})}"
+    # whole entities held out (study/run_decision_group.py): the tables whose records name a flight, a hospital or a player
+    grp = [r for r in jsonl("results_decision_group.jsonl") if "test" in r]
+    if grp:
+        H = collections.defaultdict(dict)
+        for r in grp: H[(r["ds"], r["model"], r["seed"])][(r["action"], r["f"])] = r
+        for ds, tag in (("flights", "Fl"), ("hospitals", "Ho"), ("soccer_full", "So")):
+            for split, GG in (("Row", G), ("Grp", H)):
+                o = replay("cls", (100,), ds, groups=GG); base = [a[("keep", 0.0)]["test"] for k, a in GG.items() if k[0] == ds and ("keep", 0.0) in a and len(a) >= 14]
+                if o["static"]: D.update({f"{split}{tag}Raw": f"{m(base):.3f}", f"{split}{tag}Static": f"{m(base) + m(o['static']):.3f}", f"{split}{tag}Task": f"{m(base) + m(o[100]):.3f}", f"{split}{tag}Best": f"{m(base) + m(o['oracle']):.3f}", f"{split}{tag}Rep": f"{100 * m(o['static']):.1f}", f"{split}{tag}N": f"{len(o['static'])}"})
+        D["GrpRuns"] = f"{len(grp)}"; D["GrpGapMax"] = f"{max(100 * (float(D[f'Grp{t}Best']) - float(D[f'Grp{t}Static'])) for t in ('Fl', 'Ho', 'So')):.1f}"     # how far the static choice stays from the best version in hindsight
     # the size at which the mean gain on the classification tables passes the static rule, and the tables where a task test is not below it
     SZ = sorted({int(x) for r in rows for x in r["val"]}); allc = replay("cls", SZ); cross = [n for n in SZ if m(allc[n]) >= m(allc["static"])]
     if cross: D["DecCrossN"] = f"{cross[0]}"
@@ -136,11 +146,11 @@ if rows:
     D["DecWinN"] = f"{win}"
 dump("numbers_decision.json", D)
 # the four table grids share fits with the same configuration, each fit counts once
-fit_key = lambda r: tuple(r.get(k) for k in ("ds", "model", "seed", "action", "f", "error_type", "method"))
-fits = {fit_key(r) for fn in ("results_real_tables.jsonl", "results_tables_fine.jsonl", "results_decision_fine.jsonl", "results_cleanml.jsonl") for r in jsonl(fn) if "error" not in r}
+fit_key = lambda r: tuple(r.get(k) for k in ("ds", "model", "seed", "action", "f", "error_type", "method", "split"))
+fits = {fit_key(r) for fn in ("results_real_tables.jsonl", "results_tables_fine.jsonl", "results_decision_fine.jsonl", "results_cleanml.jsonl", "results_decision_group.jsonl") for r in jsonl(fn) if "error" not in r}
 tot = len(fits); T = load("tables_summary.json"); C = load("case_tep.json"); tot += sum(3 if r["arm"] == "repair" else 1 for r in C["runs"]) if C else 0
 base_k = {(r["ds"], r["model"], r["seed"], r["action"], r["f"]) for r in jsonl("results_real_tables.jsonl") if "score" in r}; fine_k = {(r["ds"], r["model"], r["seed"], r["action"], r["f"]) for r in jsonl("results_tables_fine.jsonl") if "score" in r} - base_k; W_ = [r for r in jsonl("results_tep_windows.jsonl") if "macro_f1" in r]; tot += len(W_)
-D["RunsTablesAll"] = f"{(T['n_runs'] if T else 0) + len(fine_k) + int(D.get('RunsDecision', 0))}"; D["RunsCaseAll"] = f"{(sum(3 if r['arm'] == 'repair' else 1 for r in C['runs']) if C else 0) + len(W_)}"; dump("numbers_decision.json", D)
+D["RunsTablesAll"] = f"{(T['n_runs'] if T else 0) + len(fine_k) + int(D.get('RunsDecision', 0)) + int(D.get('GrpRuns', 0))}"; D["RunsCaseAll"] = f"{(sum(3 if r['arm'] == 'repair' else 1 for r in C['runs']) if C else 0) + len(W_)}"; dump("numbers_decision.json", D)
 Q = load("results_rieth.json"); tot += sum(2 if r["arm"] == "split_protocol" else 1 for r in Q["runs"]) if Q else 0; tot += len(jsonl("results_rieth_models.jsonl")); tot += int(V.get("RunsVisionN", 0)) + int(V.get("RunsVisionC", 0)) + int(Tx.get("RunsTaxi", 0)) + int(Cc.get("RunsCorpus", 0)) + len(jsonl("results_multimodal.jsonl")) + sum(len(jsonl(fn)) for fn in ("results_wilds.jsonl", "results_datacomp.jsonl", "results_mirflickr.jsonl", "results_synth.jsonl", "results_llm_tables.jsonl"))
 rec = 0; rec += X.get("records_total", 0) if X else 0; rec += Q.get("records_total", 0) if Q else 0
 tot += sum(1 for r in jsonl("results_vision_fine.jsonl") if "error" not in r); rec = sum(big_tables.records(R).values())
@@ -151,7 +161,7 @@ tot += int(Cc.get("RunsText", 0)) + sum(1 for r in jsonl("results_multimodal_fin
 # run time of the same trainings, from the seconds stored with each run: a table fit is timed once, a taxi configuration once
 sec = lambda R: sum(r.get("sec", 0) or 0 for r in R if "error" not in r)
 fit_sec = {}
-for fn in ("results_real_tables.jsonl", "results_tables_fine.jsonl", "results_decision_fine.jsonl", "results_cleanml.jsonl"):
+for fn in ("results_real_tables.jsonl", "results_tables_fine.jsonl", "results_decision_fine.jsonl", "results_cleanml.jsonl", "results_decision_group.jsonl"):
     for r in jsonl(fn):
         if "error" not in r: fit_sec.setdefault(fit_key(r), r.get("sec", 0) or 0)
 taxi_sec = {(r["seed"], r["arm"], r["size"], r["requested_size"], r["train_month"]): r.get("sec", 0) for fn in ("results_taxi.json", "results_taxi_100k.json", "results_taxi_sizes.json", "results_taxi_monthly.json") if load(fn) for r in load(fn)["runs"]}

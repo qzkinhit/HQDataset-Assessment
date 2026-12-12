@@ -2,7 +2,7 @@
 
 **A benchmark for task-oriented data quality assessment of heterogeneous datasets**
 
-HQD-Bench tests whether the quality score of a dataset predicts what the dataset does for a downstream task. It pairs 54 public datasets in 11 groups, about $3.39\times 10^8$ records in six modalities, with candidate versions, static quality scores and the records of 44,051 model trainings. A static score, an error detector, a corpus filter or a version-selection rule can therefore be scored against task outcomes on the same data. HQD-Bench also codes 402 requirement clauses of 10 data quality standards by the evidence level they require.
+HQD-Bench tests whether the quality score of a dataset predicts what the dataset does for a downstream task. It pairs 54 public datasets in 11 groups, about $3.39\times 10^8$ records in six modalities, with candidate versions, static quality scores and the records of 46,301 model trainings. A static score, an error detector, a corpus filter or a version-selection rule can therefore be scored against task outcomes on the same data. HQD-Bench also codes 402 requirement clauses of 10 data quality standards by the evidence level they require.
 
 The benchmark accompanies the paper *Task-Oriented Data Quality Assessment of Heterogeneous Datasets: A Survey and Benchmark*, which organizes standards and assessment methods by five assessment levels and reports the findings below. The Chinese version of this page is [README_zh.md](README_zh.md).
 
@@ -15,7 +15,7 @@ The benchmark accompanies the paper *Task-Oriented Data Quality Assessment of He
 | Datasets | 54 public datasets in 11 groups, about $3.39\times 10^8$ records |
 | Modalities | Relational tables, industrial time series, images, text, image-text pairs and audio |
 | Research questions | Six, RQ1 to RQ6, listed under [Benchmark tasks](#benchmark-tasks) |
-| Runs | 44,051 model trainings (each configuration counted once), about 750 hours of run time recorded in the result files, on a 64-core CPU server and A6000 GPUs |
+| Runs | 46,301 model trainings (each configuration counted once), about 770 hours of run time recorded in the result files, on a 64-core CPU server and A6000 GPUs |
 | Standards | 402 requirement clauses of 10 standards, coded by evidence level in two independent rounds |
 | Literature | 22 search queries on Semantic Scholar from 2010 to November 2026, 52,213 hits, 21,835 distinct papers retrieved by citation count, see [docs/literature_search.md](docs/literature_search.md) |
 | Downloads | About 17 GiB from 147 files of the official sources, fetched by `scripts/download_data.sh`, besides the files in `data/` |
@@ -60,7 +60,7 @@ The requirement audit codes the 402 clauses in `data/requirements/items.jsonl` b
 |---|---|---|---|
 | F1 | A higher static score means a better version | Across tables, the score deficit does not reliably predict the repair gain ($\rho=0.43$ for classification, $-0.80$ for regression). The highest-scoring version falls below the raw data on 9 of 34 datasets. The few pairs where the static rule loses more than 0.05 carry 83% of its Macro-F1 regret and 66% of its $R^2$ regret | Screen gross defects by score, and run a small task test where errors can break a dependency the task needs |
 | F2 | Deleting dirty tuples is safe, and repairs add up | Deleting all dirty tuples loses to random deletion of as many tuples in 19 of the 40 pairs of 8 tables and 5 model families, significantly in 9, and wins significantly in 7. On Bike it keeps no tuple from February to July. Both significant interactions on trees are negative, and all 4 positive ones occur on other models | Compare the retained with the full data before deleting, and name the model class in each claim |
-| F3 | The split is neutral, and scale counts records | The split unit alone decides whether a model-application score can pass 90 points and makes 4 of 5 model families favor the longest window. Held-out patients lower Camelyon17 accuracy from 0.987 under a random split of patches to 0.924. With equally many records from each run, five runs per class beat 16 times more records from the same 480 runs by a factor of 1.6 on GB | Fix the split, the label onset and the independent unit before scoring |
+| F3 | The split is neutral, and scale counts records | The split unit alone decides whether a model-application score can pass 90 points and makes 4 of 5 model families favor the longest window. Held-out patients lower Camelyon17 accuracy from 0.987 under a random split of patches to 0.924, and held-out players lower the Macro-F1 of the raw Soccer table from 0.980 to 0.501, where full repair then gains 16.9 points instead of 2.0 and the static rule matches or beats the task test on Flights, Hospitals and Soccer. With equally many records from each run, five runs per class beat 16 times more records from the same 480 runs by a factor of 1.6 on GB | Fix the split, the label onset and the independent unit before scoring |
 | F4 | A held-out test set exposes data defects, and fresh or more data win | Scores on uncovered or shifted data fall by 0.080 to 0.686 while record-level static scores stay above 99. Matched 10K taxi records beat 0.8M shifted ones | Test unseen subgroups and shifted data, attach a validity window and test again after drift alarms |
 | F5 | Lower perplexity, higher language-model ratings and denser samples mean better data | Low-perplexity and top-rated subsets of C4 lose on C4 and win on Wikipedia at all 8 model scales. DDPM images are 1.4 times as dense as real ones yet train worse models than EDM images | State the reference corpus with every proxy, and judge synthetic data by recall and coverage |
 | F6 | A strong detector or language model can measure the error rate | Detector-based estimates can be accurate and their intervals wrong. Interval coverage falls as the detector gets stronger ($\rho=-0.49$). The cell F1 of language-model repair is unrelated to the task gain ($\rho=0.06$) | Use detector flags as strata of a labeled sample, and check language-model edits on a sample |
@@ -186,7 +186,7 @@ print(fit)
 | Track | Data | Errors | Question | Scripts |
 |---|---|---|---|---|
 | Tables | 11 tables with dirty and clean versions | Benchmark | Does the score of the standard determine the task score, are repairs additive, how do shares of repair and deletion act | `study/run_real_tables.py`, `study/run_tables_fine.py` |
-| Version choice | The same tables | Benchmark | What does a task test on $n$ records gain over the static rule | `study/run_decision.py`, `study/run_decision_fine.py` |
+| Version choice | The same tables | Benchmark | What does a task test on $n$ records gain over the static rule, with rows or whole entities held out | `study/run_decision.py`, `study/run_decision_fine.py`, `study/run_decision_group.py` |
 | Cleaning methods | 13 CleanML tables | Real | Which cleaning method of the benchmark a task test selects | `native/clean_cleanml.py`, `native/run_cleanml.py` |
 | Detectors | The same 11 tables | Benchmark | How close do detectors and samples come to the true error rate | `study/run_detectors.py` |
 | Running example | Classic TEP | Protocol | How far do split, window length and labels move a score | `case_tep/run_case.py`, `case_tep/run_windows.py` |
@@ -218,6 +218,7 @@ python study/run_real_tables.py
 python study/run_tables_fine.py
 python study/run_decision.py
 python study/run_decision_fine.py
+python study/run_decision_group.py                    # flights, hospitals and players held out whole
 python study/run_random_delete.py
 python analysis/tables_summary.py results/results_real_tables.jsonl > results/tables_summary.json
 python analysis/table_sizes.py data/tables results/table_sizes.json
@@ -324,7 +325,7 @@ python native/static_images.py --native $DIR --cifar100 $DIR/cifar-100-python.ta
 python analysis/summaries.py results
 python analysis/make_numbers.py results                 # every number of the text as JSON
 python analysis/print_tables.py                         # plain tables per dataset
-python analysis/print_tables.py --latex                 # Table IV of the paper and the dataset catalog of the supplement in LaTeX
+python analysis/print_tables.py --latex                 # Table III of the paper and the dataset catalog of the supplement in LaTeX
 python figures/plot_results.py results figures/plots    # the single panels res_*.pdf form Figures 4 to 8
 python native/audit_native.py results                   # finished runs of the native tracks against their job lists
 python analysis/stored_runs.py --update docs/parameters.md
@@ -357,13 +358,13 @@ Figures 1 to 3 and the tables that summarize standards and methods are typeset w
 | Figure 8(c), synthetic images | `results/results_synth.jsonl` | `study/run_synth.py`, `figures/plot_results.py` | `Synthetic images`, `Numbers, tables and figures` |
 | Figure 8(d), filters on image-text pools | `results/results_datacomp.jsonl`, `results/results_mirflickr.jsonl` | `native/run_datacomp.py`, `native/run_mirflickr.py`, `figures/plot_results.py` | `COCO image-text pairs`, `Numbers, tables and figures` |
 | Table I, closest surveys | `docs/literature_search.md` | | |
-| Table II, standards of four classes | `docs/standards.md` | | |
-| Table III, comparison of the five method families | `docs/framework.md` | | |
+| Table S5 of the supplement, standards of four classes | `docs/standards.md` | | |
+| Table II, comparison of the five method families | `docs/framework.md` | | |
 | Table S3 of the supplement, the 54 public datasets | `results/table_sizes.json`, `results/results_sizes_native.json`, `results/label_errors.json`, `results/results_audioset_labels.json`, `results/case_tep.json`, `results/results_rieth.json`, `results/results_taxi.json`, `results/corpus_stats.json`, `results/results_cleanml.jsonl`, `results/results_datacomp.jsonl`, `results/results_wilds.jsonl`, `results/results_multimodal.jsonl` | `analysis/datasets.py`, `analysis/big_tables.py` | `python analysis/print_tables.py --latex` |
-| Table IV, results per dataset | `results/tables_summary.json`, `results/static_native.json`, `results/corpus_static.json`, `results/dataset_docs.json`, `results/results_decision_fine.jsonl`, `results/results_versions.jsonl`, `results/results_cleanml.jsonl`, `results/results_corpus.jsonl`, `results/results_taxi.json`, `results/results_datacomp.jsonl`, `results/results_mirflickr.jsonl`, `results/case_tep.json`, `results/results_rieth.json`, `results/results_wilds.jsonl`, `results/results_synth.jsonl`, `results/results_vision.jsonl`, `results/results_fair.json`, `results/results_multimodal.jsonl`, `results/label_errors.json` | `analysis/datasets.py`, `analysis/big_tables.py` | `python analysis/print_tables.py --latex` |
-| Table V, representative evidence on data changes and task utility | `docs/published_results.md` | | |
-| Table VI, evidence levels of the 402 clauses of 10 standards | `data/requirements/items.jsonl` | `analysis/requirement_levels.py` | `python analysis/requirement_levels.py` |
-| Table VII, premises, findings and assessment rules | `results/insights_summary.json`, `results/tables_summary.json`, `data/requirements/items.jsonl` | `analysis/insights.py`, `analysis/requirement_levels.py` | `Numbers, tables and figures` |
+| Table III, results per dataset | `results/tables_summary.json`, `results/static_native.json`, `results/corpus_static.json`, `results/dataset_docs.json`, `results/results_decision_fine.jsonl`, `results/results_versions.jsonl`, `results/results_cleanml.jsonl`, `results/results_corpus.jsonl`, `results/results_taxi.json`, `results/results_datacomp.jsonl`, `results/results_mirflickr.jsonl`, `results/case_tep.json`, `results/results_rieth.json`, `results/results_wilds.jsonl`, `results/results_synth.jsonl`, `results/results_vision.jsonl`, `results/results_fair.json`, `results/results_multimodal.jsonl`, `results/label_errors.json` | `analysis/datasets.py`, `analysis/big_tables.py` | `python analysis/print_tables.py --latex` |
+| Table IV, representative evidence on data changes and task utility | `docs/published_results.md` | | |
+| Table V, evidence levels of the 402 clauses of 10 standards | `data/requirements/items.jsonl` | `analysis/requirement_levels.py` | `python analysis/requirement_levels.py` |
+| Table VI, premises, findings and assessment rules | `results/insights_summary.json`, `results/tables_summary.json`, `data/requirements/items.jsonl` | `analysis/insights.py`, `analysis/requirement_levels.py` | `Numbers, tables and figures` |
 | Numbers in the text | `results/numbers_*.json`, `results/tables_summary.json`, `results/insights_summary.json`, `results/results_random_delete.jsonl` | `analysis/summaries.py`, `analysis/insights.py`, `study/run_random_delete.py`, `analysis/make_numbers.py` | `Numbers, tables and figures` |
 | Numbers that the paper derives by calculation | | `hqd_assess/`, `tests/test_paper_numbers.py` | `pytest tests/test_paper_numbers.py` |
 

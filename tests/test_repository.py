@@ -120,9 +120,9 @@ def test_the_readmes_map_each_figure_and_table():
         text = read(name)
         for i in range(1, 9):
             assert figure.format(i) in text, (name, i)
-        for numeral in ("I", "II", "III", "IV", "V", "VI", "VII"):
+        for numeral in ("I", "II", "III", "IV", "V", "VI"):
             assert table.format(numeral) + sep in text, (name, numeral)
-        assert figure.format(9) not in text and table.format("VIII") not in text, name
+        assert figure.format(9) not in text and table.format("VII") not in text, name
         coverage_rows = [line for line in text.splitlines() if line.startswith("| " + figure.format(7))]
         modality_rows = [line for line in text.splitlines() if line.startswith("| " + figure.format(8))]
         assert coverage_rows and all("results/results_corpus" not in line and "results/results_synth" not in line for line in coverage_rows), name

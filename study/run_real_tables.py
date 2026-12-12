@@ -46,7 +46,8 @@ def load(root, name, m):
     if not drop.issubset(feat) or not times.issubset(set(feat) - drop): raise ValueError("Invalid feature policy in metadata")
     model_feat = [c for c in feat if c not in drop]
     if not model_feat: raise ValueError("No model features remain")
-    return dict(a=a, b=b, y=y, feat=feat, cats=cats, num=num, E=E, T=T, yE=yE, task=m["task"], model_feat=model_feat, time_cols=sorted(times), drop_cols=sorted(drop))
+    gc = m.get("group_cols", []); grp = pd.factorize(b[gc].astype(str).agg("|".join, axis=1))[0] if gc else None     # entity of each record, read from the clean table
+    return dict(a=a, b=b, y=y, feat=feat, cats=cats, num=num, E=E, T=T, yE=yE, task=m["task"], model_feat=model_feat, time_cols=sorted(times), drop_cols=sorted(drop), grp=grp)
 DATA = {}
 def init(root, meta):
     global DATA
@@ -99,9 +100,15 @@ def repair_column_order(D, tr, seed, E, fraction, high=True):
     imp = column_order(D, tr, seed); active = np.array([D["feat"].index(c) for c in D.get("model_feat", D["feat"])])
     cols = active[np.argsort(-imp[active] if high else imp[active])]
     return cols, int(round(fraction * E[:, active].sum()))
+def group_split(g, seed):
+    """Whole entities go to one side. The entities are permuted and fill the training part up to 70% of the records, the other entities form the test part."""
+    rng = np.random.default_rng([seed, 600]); order = rng.permutation(g.max() + 1); size = np.bincount(g, minlength=g.max() + 1); intr = np.isin(g, order[np.cumsum(size[order]) <= 0.7 * len(g)])
+    tr, te = rng.permutation(np.where(intr)[0])[:CAP_TRAIN], rng.permutation(np.where(~intr)[0])[:CAP_TEST]; assert not np.isin(g[te], g[tr]).any()
+    return tr, te
 def run(key, validation_sizes=None):
     t0 = time.time(); D = DATA[key["ds"]]; seed = key["seed"]; rng = np.random.default_rng(zlib.crc32(json.dumps(key, sort_keys=True).encode()) % (2 ** 32)); r0 = np.random.default_rng(seed + 500)
     n = len(D["a"]); p = r0.permutation(n); cut = int(0.7 * n); tr, te = p[:cut][:CAP_TRAIN], p[cut:][:CAP_TEST]; act, f = key["action"], key["f"]
+    if key.get("split") == "group": tr, te = group_split(D["grp"], seed)
     E, T = D["E"][tr].copy(), D["T"][tr].copy(); yE = D["yE"][tr].copy(); feat = D["feat"]; rec = E.any(axis=1) | yE; dirty_ids = np.where(rec)[0]; keep = np.ones(len(tr), bool); fix = np.zeros(E.shape, bool); yfix = np.zeros(len(tr), bool); order = rng.permutation(dirty_ids); k = int(round(f * len(dirty_ids)))
     if act == "repair_records": fix[order[:k]] = True; yfix[order[:k]] = True
     elif act == "delete_records":
@@ -127,6 +134,9 @@ def run(key, validation_sizes=None):
     validation = {}
     if validation_sizes is not None:
         perm = np.random.default_rng(seed + 900).permutation(len(target)); half = len(perm) // 2; val, test = perm[:half], perm[half:]
+        if key.get("split") == "group":
+            gt = D["grp"][te] if D["task"] == "cls" else D["grp"][te][ok2]; rg = np.random.default_rng([seed, 900]); u = rg.permutation(np.unique(gt)); cnt = np.array([(gt == q).sum() for q in u])
+            inv = np.isin(gt, u[np.cumsum(cnt) <= len(gt) // 2]); val, test = rg.permutation(np.where(inv)[0]), np.where(~inv)[0]; half = len(val); assert not np.isin(gt[test], gt[val]).any()
         def metric(indices):
             return float(f1_score(target[indices], pred[indices], average="macro")) if D["task"] == "cls" else float(r2_score(target[indices], pred[indices]))
         validation = dict(test=metric(test), val={str(n): metric(val[:n]) for n in validation_sizes if n <= half}, n_val=int(half))

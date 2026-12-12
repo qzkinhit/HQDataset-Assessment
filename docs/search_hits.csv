@@ -67,3 +67,6 @@ year,title,topics
 2022,How faithful is your synthetic data? sample-level metrics for evaluating and auditing generative models,Synthetic data
 2023,Synthetic data from diffusion models improves ImageNet classification,Synthetic data
 2025,Position: all current generative fidelity and diversity metrics are flawed,Synthetic data
+2022,A survey of data quality measurement and monitoring tools,Data quality assessment; Data profiling
+2015,Profiling relational data: a survey,Data profiling
+2022,The effects of data quality on machine learning performance on tabular data,Data quality for ML
