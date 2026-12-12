@@ -14,7 +14,7 @@ The table collects representative studies that measure a static quality indicato
 | [Li et al. 2024] | 240T web tokens | Core about 28.5 at ROC-AUC 82% against human labels, above 31 at 73% | Conflict | Filter, task |
 | [Engstrom et al. 2024] | C4 web text | Similarity selection not above random | Conflict | Quality definition |
 | [Liang et al. 2026] | 6 domains, correlation | Baseline DAS correlates at 0.86 in math, 0.18 in finance | Cond. | Domain, model |
-| [Gadre et al. 2023] | 12.8B image-text | Best filter keeps about 30% | Cond. | Criterion, model |
+| [Gadre et al. 2023] | 12.8B image-text | Best CLIP-score threshold keeps about 30% | Cond. | Criterion, model |
 | [Mohri et al. 2026] | 670M web tokens | No filter wins at long training | Cond. | Compute, criterion |
 | [Montesuma et al. 2026] | Multi-mode TEP | Above 80% in mode, down to 18% across | Conflict | Operating mode |
 
