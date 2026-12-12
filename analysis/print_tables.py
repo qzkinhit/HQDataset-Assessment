@@ -82,8 +82,8 @@ def tep():
     C = load("case_tep.json")
     if C:
         runs = C["runs"]; arm = lambda m, a, fld="macro_f1": mean(r.get(fld) for r in runs if r["model"] == m and r["arm"] == a)
-        table("Classic TEP, Macro-F1 by evaluation protocol", ["model", "rows by run", "rows random", "gap", "windows by run", "windows random", "gap", "hard faults", "other faults"],
-              [[m, f(arm(m, "official")), f(arm(m, "row_random")), f(arm(m, "row_random") - arm(m, "official")), f(arm(m, "window_run")), f(arm(m, "window_random")), f(arm(m, "window_random") - arm(m, "window_run")), f(arm(m, "official", "hard")), f(arm(m, "official", "other_faults"))] for m in ("gb", "rf", "mlp", "linear", "knn")])
+        table("Classic TEP, Macro-F1 by evaluation protocol", ["model", "rows by run", "rows by run, same rows", "rows random", "gap", "windows by run", "windows random", "gap", "hard faults", "other faults"],
+              [[m, f(arm(m, "official")), f(arm(m, "official", "macro_f1_row_test")), f(arm(m, "row_random")), f(arm(m, "row_random") - arm(m, "official", "macro_f1_row_test")), f(arm(m, "window_run")), f(arm(m, "window_random")), f(arm(m, "window_random") - arm(m, "window_run")), f(arm(m, "official", "hard")), f(arm(m, "official", "other_faults"))] for m in ("gb", "rf", "mlp", "linear", "knn")])
         table("Classic TEP, labels", ["model", "file-name labels", "onset labels", "gap", "train on test files, raw labels", "relabelled", "dropped"],
               [[m, f(arm(m, "official", "eval_file_name_labels")), f(arm(m, "official", "eval_onset_labels")), f(arm(m, "official", "eval_onset_labels") - arm(m, "official", "eval_file_name_labels")), f(arm(m, "repair", "keep_defect")), f(arm(m, "repair", "relabel_normal")), f(arm(m, "repair", "drop_pre_onset"))] for m in ("gb", "rf", "mlp", "linear", "knn")])
     W = jsonl("results_tep_windows.jsonl")

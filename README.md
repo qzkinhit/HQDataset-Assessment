@@ -58,12 +58,12 @@ The requirement audit codes the 402 clauses in `data/requirements/items.jsonl` b
 
 | | Common premise | Finding on HQD-Bench | Assessment rule |
 |---|---|---|---|
-| F1 | A higher static score means a better version | Across tables, the score deficit does not reliably predict the repair gain ($\rho=0.43$ for classification, $-0.80$ for regression). The highest-scoring version falls below the raw data on 9 of 34 datasets. The few pairs where the static rule loses more than 0.05 carry 83% of its Macro-F1 regret and 66% of its $R^2$ regret | Screen gross defects by score, and run a small task test where errors can break a dependency the task needs |
+| F1 | A higher static score means a better version | Across tables, the score deficit does not reliably predict the repair gain ($\rho=0.43$ for classification, $-0.80$ for regression). The highest-scoring version falls more than 0.02 below the raw data on Sensor and KDD. The few pairs where the static rule loses more than 0.05 carry 83% of its Macro-F1 regret and 66% of its $R^2$ regret | Screen gross defects by score, and run a small task test where errors can break a dependency the task needs |
 | F2 | Deleting dirty tuples is safe, and repairs add up | Deleting all dirty tuples loses to random deletion of as many tuples in 19 of the 40 pairs of 8 tables and 5 model families, significantly in 9, and wins significantly in 7. On Bike it keeps no tuple from February to July. Both significant interactions on trees are negative, and all 4 positive ones occur on other models | Compare the retained with the full data before deleting, and name the model class in each claim |
 | F3 | The split is neutral, and scale counts records | The split unit alone decides whether a model-application score can pass 90 points and makes 4 of 5 model families favor the longest window. Held-out patients lower Camelyon17 accuracy from 0.987 under a random split of patches to 0.924, and held-out players lower the Macro-F1 of the raw Soccer table from 0.980 to 0.501, where full repair then gains 16.9 points instead of 2.0 and the static rule matches or beats the task test on Flights, Hospitals and Soccer. With equally many records from each run, five runs per class beat 16 times more records from the same 480 runs by a factor of 1.6 on GB | Fix the split, the label onset and the independent unit before scoring |
 | F4 | A held-out test set exposes data defects, and fresh or more data win | Scores on uncovered or shifted data fall by 0.080 to 0.686 while record-level static scores stay above 99. Matched 10K taxi records beat 0.8M shifted ones | Test unseen subgroups and shifted data, attach a validity window and test again after drift alarms |
 | F5 | Lower perplexity, higher language-model ratings and denser samples mean better data | Low-perplexity and top-rated subsets of C4 lose on C4 and win on Wikipedia at all 8 model scales. DDPM images are 1.4 times as dense as real ones yet train worse models than EDM images | State the reference corpus with every proxy, and judge synthetic data by recall and coverage |
-| F6 | A strong detector or language model can measure the error rate | Detector-based estimates can be accurate and their intervals wrong. Interval coverage falls as the detector gets stronger ($\rho=-0.49$). The cell F1 of language-model repair is unrelated to the task gain ($\rho=0.06$) | Use detector flags as strata of a labeled sample, and check language-model edits on a sample |
+| F6 | A strong detector or language model can measure the error rate | Detector-based estimates can be accurate and their intervals wrong. Interval coverage falls as the detector gets stronger ($\rho=-0.49$). The cell F1 of language-model repair shows no rank correlation with the task gain ($\rho=0.06$) | Use detector flags as strata of a labeled sample, and check language-model edits on a sample |
 | F7 | Scored standards and full documentation ensure rigor | 84.1% of 402 clauses rest on declarations or item-by-item checks, and none of the 94 scored items states a sampling plan | Require sampling plans for scored items, checks of documents against data, and safety vetoes |
 
 ## Leaderboard of version-selection rules
@@ -74,10 +74,10 @@ The table task of RQ1 asks which candidate version of a dirty table to train on.
 |---|---|---:|---:|
 | Static rule | Error rates of each version | 1.28 | 17.37 |
 | Repair half of the dirty records, the example `my_rule` | Nothing | 0.31 | 7.04 |
-| Task test, $n=25$ | Validation score on 25 records | 2.62 | 17.46 |
-| Task test, $n=100$ | Validation score on 100 records | 3.07 | 18.26 |
-| Task test, $n=400$ | Validation score on 400 records | 3.22 | 18.76 |
-| Task test, $n=800$ | Validation score on 800 records | 3.26 | 18.75 |
+| Task test, $n=25$ | Validation score on 25 records | 2.47 | 17.46 |
+| Task test, $n=100$ | Validation score on 100 records | 3.01 | 18.26 |
+| Task test, $n=400$ | Validation score on 400 records | 3.21 | 18.76 |
+| Task test, $n=800$ | Validation score on 800 records | 3.25 | 18.75 |
 | Best in hindsight | Test scores, an upper reference | 3.91 | 19.05 |
 
 `python examples/evaluate_rule.py` prints this table. To add a rule, edit `my_rule` in that file.
@@ -125,7 +125,7 @@ Section 2 of the paper writes a quality claim about a dataset as a six-tuple of 
 | L4 | Task-tested | A given model is trained on the dataset and task utility is measured on held-out data |
 | L5 | Interventional | One aspect of the data changes while the other conditions stay fixed, and the downstream results are compared |
 
-The running example is the classic Tennessee Eastman fault-diagnosis benchmark. It has no missing values and almost no duplicates, so its record-level score is near full marks. On the same files the Macro-F1 of one random forest moves by 0.172 when the split changes at the same training size, every test window of a random window split shares rows with training windows, and labels taken from file names mark 16.7 percent of each test fault file wrongly.
+The running example is the classic Tennessee Eastman fault-diagnosis benchmark. It has no missing values and almost no duplicates, so its record-level score is near full marks. On the same files the Macro-F1 of one random forest moves by 0.172 when the split changes at the same training size and on the same test rows, every test window of a random window split shares rows with training windows, and labels taken from file names mark 16.7 percent of each test fault file wrongly.
 
 [docs/framework.md](docs/framework.md) summarizes the definitions of the paper and organizes the functions of `hqd_assess` into a six-stage workflow (Algorithms 1 to 6).
 

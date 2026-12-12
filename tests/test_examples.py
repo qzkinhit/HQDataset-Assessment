@@ -36,7 +36,13 @@ def test_rule_example_scores_the_rules_on_the_recorded_runs():
     assert "550 groups of candidate versions, 8100 recorded runs" in text
     static = next(line for line in text.splitlines() if line.startswith("static rule")).split()
     task = next(line for line in text.splitlines() if line.startswith("task test, n=100")).split()
-    assert static[-2:] == ["1.28", "17.37"] and task[-2:] == ["3.07", "18.26"]
+    assert static[-2:] == ["1.28", "17.37"] and task[-2:] == ["3.01", "18.26"]
+    # the leaderboards of both READMEs print the same scores in the same order
+    printed = [line.split()[-2:] for line in text.splitlines()[text.splitlines().index(next(l for l in text.splitlines() if l.startswith("rule"))) + 1:] if line.strip()]
+    for readme in ("README.md", "README_zh.md"):
+        lines = open(os.path.join(ROOT, readme), encoding="utf-8").read().split("`python examples/evaluate_rule.py`")[0].splitlines()
+        rows = [[c.strip() for c in l.strip("|").split("|")][-2:] for l in lines if l.startswith("|") and l.count("|") == 5][-len(printed):]
+        assert rows == printed, readme
     from examples.evaluate_rule import choose
 
     arms = {("keep", 0.0): {"val": {"100": 0.3}, "test": 0.7, "score": 0.6}}

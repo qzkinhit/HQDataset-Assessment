@@ -74,7 +74,7 @@ The task test picks the candidate with the highest validation score, and candida
 | Fault onset | Test faults start after record 160, the run split scores records from there on |
 | Hard faults | 3, 9 and 15 |
 | Row split by run | Training files for training, test files for testing |
-| Row split at random | A random 30 percent of the post-onset test records for testing, and from the other records as many for training as the split by run uses, random stream `seed + 7` |
+| Row split at random | A random 30 percent of the post-onset test records for testing, and from the other records as many for training as the split by run uses, random stream `seed + 7`. The split by run is also scored on these records (`macro_f1_row_test`), and the row gap compares the two splits on them |
 | Window length and stride | 20 records and stride 1, `run_windows.py` uses the lengths 5, 10, 15, 20, 30, 40, 60 and 80 with `--seeds` 5 |
 | Window subsample | 8000 training windows and 6000 test windows. Both splits score the same windows of the test files, the split by run trains on windows of the training files and the random split on windows of all files but the scored ones |
 | Bootstrap | 200 resamples of the test records |
