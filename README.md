@@ -166,7 +166,7 @@ print(fit)
 
 ## Datasets
 
-[docs/datasets.md](docs/datasets.md) has one entry per dataset with its official source, the license as stated by the source, its use and the download command. The tables with benchmark errors and the 44 classic TEP files are in `data/`, with the ciFAIR lists and the reviewer votes of the test-set label errors. `scripts/download_data.sh DIR` downloads the other datasets from their public hosts into `DIR`, and `scripts/download_data.sh DIR rieth taxi` selects some of them. All links of the script were tested on 7 November 2026.
+[docs/datasets.md](docs/datasets.md) has one entry per dataset with its official source, the license as stated by the source, its use and the download command. The tables with benchmark errors and the 44 classic TEP files are in `data/`, except the two CSV files of Mercedes, which the Kaggle competition rules keep from redistribution. Saved from the REIN benchmark as `data/tables/mercedes/dirty_index.csv` and `clean_index.csv`, they are read like the other tables, and the tests pass without them. `data/` also holds the ciFAIR lists and the reviewer votes of the test-set label errors. `scripts/download_data.sh DIR` downloads the other datasets from their public hosts into `DIR`, and `scripts/download_data.sh DIR rieth taxi` selects some of them. All links of the script were tested on 7 November 2026.
 
 | Group | Datasets |
 |---|---|
@@ -219,7 +219,7 @@ python study/run_tables_fine.py
 python study/run_decision.py
 python study/run_decision_fine.py
 python study/run_decision_group.py                    # flights, hospitals and players held out whole
-python study/run_random_delete.py
+python study/run_random_delete.py --seeds 20             # the published results use 20 seeds
 python analysis/tables_summary.py results/results_real_tables.jsonl > results/tables_summary.json
 python analysis/table_sizes.py data/tables results/table_sizes.json
 

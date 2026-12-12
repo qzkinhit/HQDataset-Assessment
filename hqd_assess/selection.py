@@ -188,7 +188,8 @@ def replay_rules(runs: Iterable[Mapping[Any, Mapping[str, Any]]], sizes: Sequenc
     Each run maps a candidate to its record with the test score in test, the validation
     scores by sample size in val, the error rates and n_train. Runs without the reference
     or with fewer than min_candidates candidates are left out. The keys of the result are
-    static, hindsight and the validation sizes.
+    static, hindsight and the validation sizes. Candidates tied on the validation score
+    count equally, by their mean test score.
     """
     out: Dict[Any, List[float]] = {"static": [], "hindsight": [], **{n: [] for n in sizes}}
     for arms in runs:
@@ -198,6 +199,7 @@ def replay_rules(runs: Iterable[Mapping[Any, Mapping[str, Any]]], sizes: Sequenc
         out["static"].append(arms[static_rule(arms)]["test"] - base)
         out["hindsight"].append(max(r["test"] for r in arms.values()) - base)
         for n in sizes:
-            best = max(arms.values(), key=lambda r: validation_score_at(r["val"], n))
-            out[n].append(best["test"] - base)
+            top = max(validation_score_at(r["val"], n) for r in arms.values())
+            tied = [r["test"] for r in arms.values() if validation_score_at(r["val"], n) == top]
+            out[n].append(sum(tied) / len(tied) - base)     # candidates tied on the validation score count equally
     return out

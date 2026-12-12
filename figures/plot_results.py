@@ -334,7 +334,7 @@ def replay(group, model=None):
         for n in SZ_:
             def v(r):
                 av = sorted(int(x) for x in r["val"]); use = max([x for x in av if x <= n] or av[:1]); return r["val"][str(use)]
-            out[n].append(max(arms.values(), key=v)["test"] - base_)
+            top = max(v(r) for r in arms.values()); out[n].append(st.mean(r["test"] for r in arms.values() if v(r) == top) - base_)     # tied candidates count equally
     return out
 CLS = {r["ds"] for r in D if r.get("task") == "cls"}; REG = {r["ds"] for r in D if r.get("task") == "reg"}
 for ax, grp, lab in ((a, CLS, "cls"),):

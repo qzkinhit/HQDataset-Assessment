@@ -118,7 +118,7 @@ if rows:
     cl = replay("cls", (25, 100)); re_ = replay("reg", (100,))
     D.update(DecSmallN="25", DecMidN="100", DecStaticCls=f"{100 * m(cl['static']):.1f}", DecSmallCls=f"{100 * m(cl[25]):.1f}", DecMidCls=f"{100 * m(cl[100]):.1f}", DecOracleCls=f"{100 * m(cl['oracle']):.1f}", DecStaticReg=f"{100 * m(re_['static']):.1f}", DecMidReg=f"{100 * m(re_[100]):.1f}", RunsDecision=f"{len(rows)}")
     if m(cl["static"]): D.update(DecRatioSmall=f"{m(cl[25]) / m(cl['static']):.1f}", DecRatioMid=f"{m(cl[100]) / m(cl['static']):.1f}")
-    if m(cl["oracle"]): D["DecOracleShare"] = f"{100 * m(cl[100]) / m(cl['oracle']):.0f}"
+    if m(cl["oracle"]): D["DecOracleShare"] = f"{100 * m(cl[100]) / m(cl['oracle']):.0f}"; D["DecStaticShare"] = f"{100 * m(cl['static']) / m(cl['oracle']):.0f}"
     for ds, tag in (("flights", "Flights"), ("hospitals", "Hospitals")):
         o = replay("cls", (100,), ds)
         if o["static"]: D[f"Dec{tag}"] = f"{100 * m(o[100]):.1f}"; D[f"Dec{tag}Static"] = f"{100 * m(o['static']):.1f}"; D[f"Dec{tag}Ratio"] = f"{m(o[100]) / m(o['static']):.1f}"
@@ -136,6 +136,9 @@ if rows:
             for split, GG in (("Row", G), ("Grp", H)):
                 o = replay("cls", (100,), ds, groups=GG); base = [a[("keep", 0.0)]["test"] for k, a in GG.items() if k[0] == ds and ("keep", 0.0) in a and len(a) >= 14]
                 if o["static"]: D.update({f"{split}{tag}Raw": f"{m(base):.3f}", f"{split}{tag}Static": f"{m(base) + m(o['static']):.3f}", f"{split}{tag}Task": f"{m(base) + m(o[100]):.3f}", f"{split}{tag}Best": f"{m(base) + m(o['oracle']):.3f}", f"{split}{tag}Rep": f"{100 * m(o['static']):.1f}", f"{split}{tag}N": f"{len(o['static'])}"})
+        # the classification tables with the entity tables held out by entity and the other tables split by row, as a deployment that meets new flights, hospitals and players
+        mix = {k: a for k, a in G.items() if k[0] not in ("flights", "hospitals", "soccer_full")}; mix.update(H); o = replay("cls", (100,), groups=mix)
+        if m(o["oracle"]): D["DecOracleShareGrp"] = f"{100 * m(o[100]) / m(o['oracle']):.0f}"; D["DecStaticShareGrp"] = f"{100 * m(o['static']) / m(o['oracle']):.0f}"
         D["GrpRuns"] = f"{len(grp)}"; D["GrpGapMax"] = f"{max(100 * (float(D[f'Grp{t}Best']) - float(D[f'Grp{t}Static'])) for t in ('Fl', 'Ho', 'So')):.1f}"     # how far the static choice stays from the best version in hindsight
     # the size at which the mean gain on the classification tables passes the static rule, and the tables where a task test is not below it
     SZ = sorted({int(x) for r in rows for x in r["val"]}); allc = replay("cls", SZ); cross = [n for n in SZ if m(allc[n]) >= m(allc["static"])]

@@ -166,7 +166,7 @@ print(fit)
 
 ## 数据集
 
-[docs/datasets.md](docs/datasets.md) 为每个数据集列出官方来源、来源声明的许可、用途和下载命令。带基准错误的表格和 44 个经典 TEP 文件在 `data/`，ciFAIR 清单和测试集标签错误的评审投票也在其中。`scripts/download_data.sh DIR` 从公开地址把其余数据集下载到 `DIR`，`scripts/download_data.sh DIR rieth taxi` 可以只下载其中几个。脚本中的全部链接已于 2026 年 11 月 7 日逐个测试可用。
+[docs/datasets.md](docs/datasets.md) 为每个数据集列出官方来源、来源声明的许可、用途和下载命令。带基准错误的表格和 44 个经典 TEP 文件在 `data/`，只有 Mercedes 的两个 CSV 文件因 Kaggle 竞赛规则不能再分发而未包含，从 REIN 基准取得后存为 `data/tables/mercedes/dirty_index.csv` 和 `clean_index.csv` 即可像其他表一样读取，没有它们时测试也全部通过。ciFAIR 清单和测试集标签错误的评审投票也在 `data/` 中。`scripts/download_data.sh DIR` 从公开地址把其余数据集下载到 `DIR`，`scripts/download_data.sh DIR rieth taxi` 可以只下载其中几个。脚本中的全部链接已于 2026 年 11 月 7 日逐个测试可用。
 
 | 分组 | 数据集 |
 |---|---|
@@ -219,7 +219,7 @@ python study/run_tables_fine.py
 python study/run_decision.py
 python study/run_decision_fine.py
 python study/run_decision_group.py                    # 航班、医院和球员整体留出
-python study/run_random_delete.py
+python study/run_random_delete.py --seeds 20             # 公开结果用 20 个种子
 python analysis/tables_summary.py results/results_real_tables.jsonl > results/tables_summary.json
 python analysis/table_sizes.py data/tables results/table_sizes.json
 

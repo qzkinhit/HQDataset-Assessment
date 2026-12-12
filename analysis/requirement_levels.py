@@ -81,13 +81,17 @@ def compute(path=ITEMS):
                                     literal_items=sum(literal(r) for r in kept), literal_pct=round(100 * share(literal, kept), 1),
                                     document_weighted_pct=round(100 * sum(share(higher, by[f]) for f in files) / len(files), 1),
                                     literal_document_weighted_pct=round(100 * sum(share(literal, by[f]) for f in files) / len(files), 1))
-    # where the higher needed level comes from: a share or score that a formula of the standards computes, either the item's own formula or, for the per-record annotation rules of G48560,
-    # the formula of G48562-0203, which scores annotation conformance as the share of records that meet G48560
-    rule = lambda r: r["file"] == "G48560" and r["given"] == "L2" and r["needed"] == "L3" and not r["aggregation"] and r["formula"] == "none"
+    # where the higher needed level comes from. The per-record annotation rules of G48560 (Sections 7.2 to 7.9) need L3 when they certify a dataset, as G48562-0203 scores
+    # annotation conformance by the share of records that meet G48560, and L2 when each is read as an instruction for single records; both readings are reported
+    sec = lambda r: r["clause"].strip().split()[0]
     own = lambda r: r["aggregation"] or r["form"] in ("record_ratio", "sampled_rate", "scale_ratio", "model_ratio")
-    out_g = [r for r in kept if r["file"] != "G48560"]
-    numbers["needed_higher"]["source"] = dict(per_record_rules_scored_as_share_by_G48562=sum(rule(r) for r in gap), own_share_or_score=sum(own(r) and not rule(r) for r in gap),
-                                              other=sum(not rule(r) and not own(r) for r in gap), outside_G48560=dict(items=len(out_g), higher=sum(higher(r) for r in out_g), pct=round(100 * share(higher, out_g), 1)))
+    index = lambda r: r["file"] == "G48560" and sec(r).startswith("8.4.2") and not own(r)
+    rule = lambda r: r["file"] == "G48560" and sec(r)[:3] in ("7.2", "7.3", "7.4", "7.5", "7.6", "7.7", "7.8", "7.9") and r["given"] == "L2" and r["needed"] == "L3" and r["formula"] == "none" and not own(r)
+    out_g = [r for r in kept if r["file"] != "G48560"]; rules = [r for r in gap if rule(r)]
+    per_record = lambda r: higher(r) and not rule(r)
+    numbers["needed_higher"]["source"] = dict(own_share_or_score=sum(own(r) for r in gap), agreement_index=sum(index(r) for r in gap), per_record_annotation_rules=len(rules),
+                                              other=sum(not own(r) and not index(r) and not rule(r) for r in gap), outside_G48560=dict(items=len(out_g), higher=sum(higher(r) for r in out_g), pct=round(100 * share(higher, out_g), 1)))
+    numbers["needed_higher"]["per_record_reading"] = dict(items=sum(per_record(r) for r in kept), pct=round(100 * share(per_record, kept), 1), document_weighted_pct=round(100 * sum(share(per_record, by[f]) for f in files) / len(files), 1))
     numbers["reads_trained_model"] = {r["id"]: r["given"] for r in kept if "trained_model" in r["inputs"]}
     numbers["document_weighted"] = dict(declared_or_matched_pct=round(100 * sum(share(lambda r: r["given"] in ("L1", "L2"), by[f]) for f in files) / len(files), 1))
     groups = dict(all=items, domestic=[r for r in items if r["file"] not in INTERNATIONAL], international=[r for r in items if r["file"] in INTERNATIONAL])
@@ -127,6 +131,7 @@ def report(s):
               f"{x['needed_higher']['literal_document_weighted_pct']}% with each document counting equally",
               f"Items of given level L1 or L2 with each document counting equally: {x['document_weighted']['declared_or_matched_pct']}%",
               "Source of the higher needed level: " + join(f"{k} {v}" for k, v in x["needed_higher"]["source"].items() if k != "outside_G48560") + f", outside G48560 {x['needed_higher']['source']['outside_G48560']['higher']} of {x['needed_higher']['source']['outside_G48560']['items']} items ({x['needed_higher']['source']['outside_G48560']['pct']}%)",
+              f"Reading each per-record annotation rule of G48560 as an instruction for single records: {x['needed_higher']['per_record_reading']['items']} items ({x['needed_higher']['per_record_reading']['pct']}%), {x['needed_higher']['per_record_reading']['document_weighted_pct']}% with each document counting equally",
               "Items that read a trained model, with their given level: " + join(f"{k} {v}" for k, v in x["reads_trained_model"].items()),
               "", "Agreement of the two coding rounds", f"{'Items':22s}{'Code':>8s}{'Agreement (%)':>15s}{'Kappa':>8s}{'Disagreements':>15s}"]
     for g in ("all", "domestic", "international"):
