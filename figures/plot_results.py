@@ -284,7 +284,7 @@ for n_, rr, col, mk in FAM:
     kk = [k for k in ks if any(r["k"] == k for r in rr)]
     if kk: base1 = mean(r["macro_f1"] for r in rr if r["k"] == 1); yy = [100 * (mean(r["macro_f1"] for r in rr if r["k"] == k) - base1) for k in kk]; science["runs"][n_] = dict(k=kk, gain=yy, f1_one_run=base1); line(j_, kk, yy, col, mk, lw=1.6, z=4 if n_ == "GB" else 3); hf.append(hl(col, mk, n_, ms=3.0))
 j_.set_xscale("log"); j_.set_xticks([1, 10, 100]); j_.set_xticklabels(["1", "10", "100"]); j_.minorticks_off(); j_.set_xlabel("Runs per class", labelpad=1.5); ylab(j_, "Macro-F1 gain (pp)"); frame(j_); short_y(j_); key_over(fig, j_, hf, cols=5, size=5.6)
-# (k) human label noise of CIFAR-N, two architectures
+# (k) human label errors of CIFAR-N, two architectures
 NZ = [("cifar10", "aggre_label", "Agg.", BLUE, "o"), ("cifar10", "random_label1", "Rand.", GREEN, "^"), ("cifar10", "worse_label", "Worst", ORANGE, "D"), ("cifar100", "noisy_label", "C100", RED, "*")]
 def acc(ds, nz, act, fr, arch="resnet18"): return mean(r["score"] for r in V if r["ds"] == ds and r.get("noise") == nz and r.get("action") == act and abs(r.get("f", -1) - fr) < 1e-9 and r["arch"] == arch)
 def clean(ds, arch="resnet18"): return mean(r["score"] for r in V if r["ds"] == ds and "noise" not in r and "coverage" not in r and "scale" not in r and r["arch"] == arch)
@@ -310,7 +310,7 @@ for arch, ls, hollow in (("resnet18", "-", False), ("vgg11", DASH, True)):
         l_.plot(xx, yy, color=col, marker=mk, ms=ms if not hollow else 3.0, lw=lw if not hollow else 1.0, ls=ls, mec=col if hollow else "white", mfc="white" if hollow else col, mew=.7 if hollow else .25, zorder=4 if not hollow else 3)
 l_.set_xlim(1.06, .04); l_.set_xticks([1, .8, .6, .4, .2]); l_.set_xticklabels(["1", ".8", ".6", ".4", ".2"]); l_.set_xlabel("Kept share", labelpad=1.5); ylab(l_, "Accuracy"); l_.set_ylim(.2, 1); frame(l_)
 key_over(fig, l_, [hl(BLUE, "o", "Seen"), hl(RED, "*", "Unseen", ms=5.0), hl(DARK, "D", "All", ms=3.0), hl(GREEN, "s", "Random")], cols=2, size=6.4, dx=-.02)
-titles(fig, [j_, i_, k_, l_], ["(i) Independent runs", "(j) Error-rate estimates", "(k) Real label noise", "(l) Coverage, scale"]); label_room(fig)
+titles(fig, [j_, i_, k_, l_], ["(i) Independent runs", "(j) Error-rate estimates", "(k) Real label errors", "(l) Coverage, scale"]); label_room(fig)
 snug(fig); crops(fig, {"row1": (ty - EX, H, "res_ops", dict(a="a", b="b", c="c", d="d")), "e": (0, y2, "res_protocol_d", "d"), "f": (1, y2, "res_version_b", "b"), "g": (2, y2, "res_version_c", "c"), "h": (3, y2, "res_protocol_a", "a"), "i": (0, y3, "res_protocol_b", "b"), "j": (1, y3, "res_protocol_c", "c"), "k": (2, y3, "res_version_d", "d"), "l": (3, y3, "res_time_a", "a")}); print("A", save(fig, f"{OUT}/results_a")); json.dump(science, open(f"{OUT}/figure_data_a.json", "w"), indent=0, default=float)
 
 fine = jsonl("results_decision_fine.jsonl"); D = jsonl("results_decision.jsonl"); D = fine if len(fine) >= len(D) else D

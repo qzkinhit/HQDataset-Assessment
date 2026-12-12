@@ -23,7 +23,7 @@ Each standard answers a different question. The column Status gives the date in 
 
 ## Sub-indicators of GB/T 48562-2026 and their levels
 
-The column Unit gives the statistical unit of a sub-indicator. The column Given gives the level that the calculation in the standard reaches. The column Needed gives the lowest level that supports the conclusion of the sub-indicator. The last column gives the work that reaches this level. The levels are those of the items G48562-0101 to G48562-0305 in [data/requirements/items.jsonl](../data/requirements/items.jsonl), described in the next section, and the same mapping is available in code as `hqd_assess.scoring.SUB_INDICATORS`.
+In the table, Unit is the statistical unit of a sub-indicator, Given is the level that the calculation in the standard reaches, Needed is the lowest level that supports the conclusion of the sub-indicator, and the last column is the work that reaches this level. The levels are those of the items G48562-0101 to G48562-0305 in [data/requirements/items.jsonl](../data/requirements/items.jsonl), described in the next section, and the same mapping is available in code as `hqd_assess.scoring.SUB_INDICATORS`.
 
 | Code | Sub-indicator | Unit | Given | Needed | Required to reach the needed level |
 |---|---|---|---|---|---|

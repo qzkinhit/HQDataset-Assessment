@@ -75,8 +75,8 @@ def test_interaction_test_reproduces_the_summary(table_scores, split_ratio):
     results = interaction_test(experiments)
     assert len(results) == summary["n"]
     verdicts = collections.Counter(r.verdict for r in results.values())
-    assert verdicts["synergy"] == summary["syn"]
-    assert verdicts["antagonism"] == summary["ant"]
+    assert verdicts["reinforcing"] == summary["syn"]
+    assert verdicts["offsetting"] == summary["ant"]
 
 
 def test_replay_reproduces_the_decision_numbers():

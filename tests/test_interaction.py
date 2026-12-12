@@ -38,24 +38,24 @@ def experiment(raw, single, joint):
     return dict(raw=raw, single=single, joint=joint)
 
 
-def test_algorithm_4_labels_synergy_antagonism_and_no_interaction():
+def test_algorithm_4_labels_reinforcing_offsetting_and_no_interaction():
     rng = np.random.default_rng(0)
     raw = 0.5 + 0.01 * rng.normal(size=10)
     a = raw + 0.1 + 0.005 * rng.normal(size=10)
     b = raw + 0.1 + 0.005 * rng.normal(size=10)
     results = interaction_test({
-        "antagonism": experiment(raw, dict(a=a, b=b), raw + 0.05 + 0.002 * rng.normal(size=10)),
-        "synergy": experiment(raw, dict(a=a, b=b), raw + 0.40 + 0.002 * rng.normal(size=10)),
+        "offsetting": experiment(raw, dict(a=a, b=b), raw + 0.05 + 0.002 * rng.normal(size=10)),
+        "reinforcing": experiment(raw, dict(a=a, b=b), raw + 0.40 + 0.002 * rng.normal(size=10)),
         "additive": experiment(raw, dict(a=a, b=b), a + b - raw),
     })
-    assert results["antagonism"].verdict == "antagonism"
-    assert results["antagonism"].mean < 0
-    assert results["synergy"].verdict == "synergy"
-    assert results["synergy"].mean > 0
+    assert results["offsetting"].verdict == "offsetting"
+    assert results["offsetting"].mean < 0
+    assert results["reinforcing"].verdict == "reinforcing"
+    assert results["reinforcing"].mean > 0
     assert results["additive"].verdict == "none"
-    assert results["antagonism"].active_types == 2
-    assert results["antagonism"].runs == 10
-    assert results["synergy"].joint_gain == pytest.approx(0.40, abs=0.01)
+    assert results["offsetting"].active_types == 2
+    assert results["offsetting"].runs == 10
+    assert results["reinforcing"].joint_gain == pytest.approx(0.40, abs=0.01)
 
 
 def test_algorithm_4_corrects_all_comparisons_together():

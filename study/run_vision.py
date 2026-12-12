@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vision track. Deep networks trained from scratch on CIFAR with the real human label noise of CIFAR-N, or under a real subpopulation gap.
+"""Vision track. Deep networks trained from scratch on CIFAR with the real human label errors of CIFAR-N, or under a real subpopulation gap.
 No defect is injected. A job picks a noise set, then keeps it, repairs a share of the wrong labels with the true labels, or deletes a share of the wrongly labelled images.
 Coverage jobs follow the BREEDS idea on CIFAR-100 superclasses: training sees only some fine classes of every superclass, testing sees all of them.
 Test predictions are saved, so that the score on the near-duplicate test images listed by ciFAIR can be read afterwards."""

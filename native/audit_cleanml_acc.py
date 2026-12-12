@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The CleanML runs again with accuracy, same keys, splits and seeds as run_cleanml.py, each version scored on its own test part as in the benchmark. It compares the mean accuracy per table, error type, method and model with the accuracies the benchmark published (result.zip of its repository, 20 splits with a hyperparameter search). Linear, knn, rf and gb are compared with logistic regression, KNN, random forest and XGBoost, the benchmark has no MLP."""
+"""The CleanML runs again with accuracy, same keys, splits and seeds as run_cleanml.py, each version scored on its own test part as in the benchmark. It compares the mean accuracy per table, error type, method and model with the accuracies the benchmark published (result.zip of its repository, 20 splits with a search over model settings). Linear, knn, rf and gb are compared with logistic regression, KNN, random forest and XGBoost, the benchmark has no MLP."""
 import argparse, collections, glob, json, os, sys
 import run_cleanml as M     # sets the thread limits
 import numpy as np

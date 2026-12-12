@@ -6,7 +6,7 @@ The table collects representative studies that measure a static quality indicato
 |---|---|---|---|---|
 | [Li et al. 2021] | 14 tables, real | Share of positive effects, missing 49%, duplicates 11% | Cond. | Error type, method |
 | [Neutatz et al. 2022] | CleanML, AutoML | Imputation gains at most 1% | Cond. | AutoML adapts |
-| [Guha et al. 2023] | 5 tables, real | Accuracy worse 13%, fairness worse 37% | Conflict | Fairness metric |
+| [Guha et al. 2024] | 5 tables, real | Accuracy worse 13%, fairness worse 37% | Conflict | Fairness metric |
 | [Karlaš et al. 2020] | 4 tables, missing | HoloClean closes from minus 64% to 11% of the gap | Conflict | Task awareness |
 | [Ni et al. 2024] | 12 tables, correlation | Error drop rate (EDR) correlates at 0.53 in classification, 0.12 in clustering | Cond. | Task type |
 | [Recht et al. 2019] | CIFAR-10, ImageNet | Same procedure, down 3% to 15% | Conflict | Distribution gap |
@@ -24,7 +24,7 @@ The criterion changes the direction of a filter in the corpus studies, and the t
 
 - [Engstrom et al. 2024] Logan Engstrom, Axel Feldmann, Aleksander Madry. DsDm: Model-Aware dataset selection with datamodels. 41st International Conference on Machine Learning, pp. 12491-12526, 2024.
 - [Gadre et al. 2023] Samir Yitzhak Gadre, Gabriel Ilharco, Alex Fang, et al. DataComp: in search of the next generation of multimodal datasets. Advances in Neural Information Processing Systems, 2023.
-- [Guha et al. 2023] Shubha Guha, Falaah Arif Khan, Julia Stoyanovich, et al. Automated data cleaning can hurt fairness in machine learning-based decision making. 39th IEEE International Conference on Data Engineering, pp. 3747-3754, 2023.
+- [Guha et al. 2024] Shubha Guha, Falaah Arif Khan, Julia Stoyanovich, et al. Automated data cleaning can hurt fairness in machine learning-based decision making. IEEE Trans Knowl Data Eng, vol. 36, no. 12, pp. 7368-7379, 2024.
 - [Karlaš et al. 2020] Bojan Karlas, Peng Li, Renzhi Wu, et al. Nearest neighbor classifiers over incomplete information: from certain answers to certain predictions. Proc VLDB Endow, vol. 14, no. 3, pp. 255-267, 2020.
 - [Li et al. 2021] Peng Li, Xi Rao, Jennifer Blase, et al. CleanML: a study for evaluating the impact of data cleaning on ML classification tasks. 37th IEEE International Conference on Data Engineering, pp. 13-24, 2021.
 - [Li et al. 2024] Jeffrey Li, Alex Fang, Georgios Smyrnis, et al. DataComp-LM: in search of the next generation of training sets for language models. Advances in Neural Information Processing Systems, 2024.

@@ -17,7 +17,7 @@ The table lists representative open-source tools with the version on the search 
 | [NeMo Curator](https://github.com/NVIDIA-NeMo/Curator) | 1.4.0 (2026-10) | Multimodal | Filtering and deduplication on GPU | Operators | L2 | Apache-2.0 |
 | [DCLM](https://github.com/mlfoundations/dclm) [Li et al. 2024] | No tag (2025-09) | Web text | Filtering, fixed recipe, 53 evaluations | Task | L5 | MIT |
 
-Most tools stay at L2 and L3. A constraint library reports which records break the given constraints, so its conclusion covers those constraints only. A profile or drift report describes the data and needs a reference or a task test before it supports a judgement. Operator libraries change the data, and a downstream experiment shows the effect of the change. DCLM fixes a training recipe and 53 evaluations, so a corpus filter can be compared at L5.
+Most tools stay at L2 and L3. A constraint library reports which records break the given constraints, so its conclusion covers those constraints only, and a profile or drift report describes the data and supports a judgement only together with a reference or a task test. Operator libraries change the data, so a downstream experiment has to show the effect of the change, and DCLM fixes a training recipe and 53 evaluations so that corpus filters can be compared at L5.
 
 ## References
 

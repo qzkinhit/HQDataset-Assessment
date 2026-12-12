@@ -89,8 +89,8 @@ def interaction_test(experiments: Mapping[Any, Mapping[str, Any]], alpha: float 
     Each experiment holds aligned scores per run under raw, joint and single, where single
     maps an error type to its scores. An experiment enters the test when it has min_runs
     runs and at least min_active error types whose single repair changes the score. All
-    comparisons are corrected together. A positive mean after correction is synergy, a
-    negative mean is antagonism, and the other cases report no interaction. When the runs are
+    comparisons are corrected together. A positive mean after correction is reinforcing, a
+    negative mean is offsetting, and the other cases report no interaction. When the runs are
     random splits, test_to_train (or the key test_to_train of an experiment) gives the ratio of
     test to training records, and the corrected resampled t test replaces the t test.
     """
@@ -113,7 +113,7 @@ def interaction_test(experiments: Mapping[Any, Mapping[str, Any]], alpha: float 
         mean = float(np.mean(i))
         verdict = "none"
         if q < alpha:
-            verdict = "synergy" if mean > 0 else "antagonism"
+            verdict = "reinforcing" if mean > 0 else "offsetting"
         out[key] = InteractionResult(mean, p, float(q), verdict, joint_gain, single_sum, runs, active)
     return out
 

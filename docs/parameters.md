@@ -1,6 +1,6 @@
 # Parameters of the experiments
 
-This page lists the hyperparameters, split rules and preprocessing settings of all assessment scripts. Each section names the script that holds the values. The command line defaults are in the scripts, and the job lists fix the grids of the GPU tracks. All tree models, linear models and networks come from scikit-learn, LightGBM or PyTorch with their default settings unless a row says otherwise.
+This page lists the model settings, split rules and preprocessing settings of all assessment scripts, section by section with the script that holds the values. The command line defaults are in the scripts, and the job lists fix the grids of the GPU tracks. All tree models, linear models and networks come from scikit-learn, LightGBM or PyTorch with their default settings unless a row says otherwise.
 
 ## Tables, `study/run_real_tables.py`
 
@@ -202,6 +202,7 @@ The task test picks the candidate with the highest validation score, and candida
 | Synthetic share | 0.1, 0.25, 0.5, 0.75, 0.9 and 1.0 of the training images replaced with ResNet-18, 0.5 and 1.0 with VGG-11 |
 | Added images | 10000, 25000, 50000 and 100000 with ResNet-18, 50000 with VGG-11, and 200000 `edm` images with ResNet-18 from the complete archive. The job `add100000` of `cifake` adds its 50000 images |
 | Training | The recipe of the vision track, 30 epochs and batch size 128 |
+| Update control | Real images alone for 150 epochs, as many updates as 30 epochs of the 250000 images with the 200000 `edm` images added, ResNet-18, seeds 0 to 2, `jobs/synth_budget.jsonl` |
 | Scores | Accuracy on the CIFAR-10 test set and on CIFAR-10.1 |
 | Wrong test label | At least three of five reviewers chose the suggested label and fewer than three kept the given one |
 | Accuracy on original and corrected test labels | For CIFAR-10 and CIFAR-100 the mean over the 20 models of the vision track trained on the clean training set, 10 ResNet-18 and 10 VGG-11, which take no part in proposing the corrections. For the other datasets the cross-validated predictions of Northcutt et al. that proposed them |
@@ -342,6 +343,7 @@ The job lists above define the grids. The table gives the runs that each result 
 | `results_rieth.json` | 90 | 0 to 4 |
 | `results_rieth_models.jsonl` | 280 | 0 to 4 |
 | `results_synth.jsonl` | 130 | 0 to 4 |
+| `results_synth_budget.jsonl` | 3 | 0 to 2 |
 | `results_tables_fine.jsonl` | 8800 | 0 to 9 |
 | `results_taxi.json` | 48 | 0, 1 |
 | `results_taxi_100k.json` | 48 | 0, 1 |

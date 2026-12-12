@@ -1,0 +1,3 @@
+{"id": "sy_real_resnet18_s0_ep150", "ds": "cifar10", "arch": "resnet18", "seed": 0, "gen": "real", "epochs": 150, "group": "image", "task": "cls", "n_train": 50000, "n_test": 10000, "score": 0.9531, "sec": 1389.6, "score_c101": 0.8915}
+{"id": "sy_real_resnet18_s1_ep150", "ds": "cifar10", "arch": "resnet18", "seed": 1, "gen": "real", "epochs": 150, "group": "image", "task": "cls", "n_train": 50000, "n_test": 10000, "score": 0.9559, "sec": 1594.6, "score_c101": 0.896}
+{"id": "sy_real_resnet18_s2_ep150", "ds": "cifar10", "arch": "resnet18", "seed": 2, "gen": "real", "epochs": 150, "group": "image", "task": "cls", "n_train": 50000, "n_test": 10000, "score": 0.9522, "sec": 1451.7, "score_c101": 0.891}

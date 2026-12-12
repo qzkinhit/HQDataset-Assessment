@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Print the main results per dataset as plain tables. A section whose result file is absent is skipped.
 Usage: print_tables.py [--results DIR] [--only SECTION,...] [--latex]
-The sections are tables, decision, tep, taxi, vision, corpus and multimodal. With --latex the script prints the dataset catalog (Table S3 of the supplement) and Table 3 (main results) of the survey in LaTeX, from big_tables.py."""
+The sections are tables, decision, tep, taxi, vision, corpus and multimodal. With --latex the script prints the main results (Table III) and the dataset catalog (Table IV) of the survey in LaTeX, from big_tables.py."""
 import argparse, collections, json, os, statistics as st, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 from hqd_assess import paired_flags, replay_rules
@@ -59,7 +59,7 @@ def tables():
         d, m = key.split("|"); v = T["table"][key]; flag = lambda a: flags[(d, m, a, 1.0)].flag if (d, m, a, 1.0) in flags else ""
         rows.append([d, m, f(v.get("keep")), f(v.get("repair_records")), flag("repair_records"), f(v.get("delete_records")), flag("delete_records"), f(rho.get((d, m)), 2)])
     table("Tables, task score per dataset and model (P improves, S no significant change, N worsens, corrected by Benjamini and Yekutieli)", ["dataset", "model", "raw", "repair all", "flag", "delete all", "flag", "Spearman"], rows)
-    verdict = lambda x: "none" if x["q"] >= .05 else ("synergy" if x["inter"] > 0 else "antagonism")
+    verdict = lambda x: "none" if x["q"] >= .05 else ("reinforcing" if x["inter"] > 0 else "offsetting")
     table("Tables, joint repair against the sum of single repairs", ["dataset", "model", "sum of single gains", "joint gain", "interaction", "corrected p", "verdict"],
           [[x["ds"], x["model"], f(x["single"]), f(x["joint"]), f(x["inter"]), f(x["q"]), verdict(x)] for x in sorted(T.get("interaction_list", []), key=lambda x: (x["ds"], x["model"]))])
 
@@ -131,7 +131,7 @@ def vision():
         for ds, nz in (("cifar10", "aggre_label"), ("cifar10", "random_label1"), ("cifar10", "worse_label"), ("cifar100", "noisy_label")):
             for arch in ("resnet18", "vgg11"):
                 rows.append([ds, nz, arch, f(acc(ds, nz, "keep", 0.0, arch))] + [f(acc(ds, nz, "repair", s, arch)) for s in (.25, .5, .75)] + [f(clean(ds, arch))] + [f(acc(ds, nz, "delete", s, arch)) for s in (.5, 1.0)])
-        table("CIFAR-N, test accuracy under human label noise", ["dataset", "labels", "model", "keep", "repair 25%", "repair 50%", "repair 75%", "clean labels", "delete 50%", "delete all"], rows)
+        table("CIFAR-N, test accuracy under human label errors", ["dataset", "labels", "model", "keep", "repair 25%", "repair 50%", "repair 75%", "clean labels", "delete 50%", "delete all"], rows)
         rows = []
         for arch in ("resnet18", "vgg11"):
             for k in (5, 4, 3, 2, 1):

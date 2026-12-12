@@ -1,6 +1,6 @@
 # Basic concepts, assessment levels and the assessment procedure
 
-This page summarizes the basic concepts and assessment levels in Section 2 of the paper *Task-oriented assessment of multimodal high-quality datasets*, the three dimensions of the standard discussed in Section 3 and the five method families compared in Section 4, and organizes the functions of `hqd_assess` into a six-stage workflow (Algorithms 1 to 6). Every function named below is implemented in `hqd_assess`.
+This page summarizes the basic concepts and assessment levels in Section 2 of the paper *Task-Oriented Data Quality Assessment of Heterogeneous Datasets: A Survey and Benchmark*, the three dimensions of the standard discussed in Section 3 and the five method families compared in Section 4, and organizes the functions of `hqd_assess` into a six-stage workflow (Algorithms 1 to 6). Every function named below is implemented in `hqd_assess`.
 
 ## What is assessed
 
@@ -21,7 +21,7 @@ This section gives Definitions 1 to 10 of the paper and keeps their numbers.
 
 **Definition 1, data version.** A data version $D=(R,L,M,\Pi)$ consists of records $R$, labels $L$, metadata and documents $M$, and a split $\Pi$. In the package this is `DatasetVersion`.
 
-**Definition 2, usage context.** A usage context $U=(T,\mathcal{F},S,B)$ consists of the task with its metric and reference version $T$, the downstream model class with its training procedure $\mathcal{F}$, the target scene $S$, and the available budget $B$. The training procedure includes preprocessing and the choice of hyperparameters. In the package this is `UsageContext`.
+**Definition 2, usage context.** A usage context $U=(T,\mathcal{F},S,B)$ consists of the task with its metric and reference version $T$, the downstream model class with its training procedure $\mathcal{F}$, the target scene $S$, and the available budget $B$. The training procedure includes preprocessing and the choice of model settings. In the package this is `UsageContext`.
 
 **Definition 3, task utility.** Given a usage context $U$, let $f_{D,\xi}$ be the model trained by $\mathcal{F}$ on the data version $D$, where $\xi$ is the randomness of training, and let $\mathrm{Perf}(f,\mathcal{P}_S)$ be the metric of a model $f$ on the target scene distribution $\mathcal{P}_S$, with larger values better and error and loss metrics negated. The task utility of $D$ is $\mathrm{Util}_U(D)=\mathbb{E}_{\xi}\mathrm{Perf}(f_{D,\xi},\mathcal{P}_S)$, and its gain over a reference version $D_0$ is $\Delta_U(D,D_0)=\mathrm{Util}_U(D)-\mathrm{Util}_U(D_0)$. A metric such as accuracy is the expectation of a single-record score on $\mathcal{P}_S$, and Macro-F1 is computed from the population confusion matrix on $\mathcal{P}_S$. In the package the gain is `task_gain`.
 
@@ -47,7 +47,7 @@ The following claim comes from the running example, and `examples/tep_assessment
 
 **Definition 8, version selection rules.** The candidate versions $D_j$, $j\in\mathcal{J}$, are the data versions to choose from, and they usually include the reference version $D_0$ and versions obtained from it by repair, deletion or filtering. The static rule reads only static indicators and chooses the version with the fewest errors. The task test trains a model on each candidate version and chooses the version with the highest performance on $n$ held-out validation records. Best in hindsight chooses the version with the highest test performance, and the version that any rule chooses has a test performance no higher than that of this version. The loss of a rule is the task utility of a best version minus that of the chosen version. In the package these are `static_rule`, `select_version` and `hindsight_best`.
 
-**Definition 9, interaction.** Let the version before the changes be the reference version $D_0$, let $D_i$ result from the $i$-th change alone, for example repairing only the $i$-th error type, and let $D_{\mathrm{all}}$ result from all changes together. The interaction $I=\Delta_U(D_{\mathrm{all}},D_0)-\sum_i\Delta_U(D_i,D_0)$ is the gain of the joint change minus the sum of the gains of the single changes. It is called synergy for $I>0$ and antagonism for $I<0$. In the package this is `interaction_quantity`.
+**Definition 9, interaction.** Let the version before the changes be the reference version $D_0$, let $D_i$ result from the $i$-th change alone, for example repairing only the $i$-th error type, and let $D_{\mathrm{all}}$ result from all changes together. The interaction $I=\Delta_U(D_{\mathrm{all}},D_0)-\sum_i\Delta_U(D_i,D_0)$ is the gain of the joint change minus the sum of the gains of the single changes. It is called reinforcing for $I>0$ and offsetting for $I<0$. In the package this is `interaction_quantity`.
 
 **Definition 10, reference corpus.** The task utility of a language model corpus is the negative of the mean negative log-likelihood per token that the trained model gives on held-out documents, called the held-out loss per token. The corpus of these held-out documents is the reference corpus, and its distribution is the target scene of Definition 3. When filters of a corpus are compared, the reference version is a corpus drawn at random under the same token budget.
 
@@ -78,7 +78,7 @@ With the equal weights that the paper uses, the floor of a single sub-indicator 
 | Rule constraints | CFD, denial constraints, time series dependencies, Auto-Test | Given or mined rules | L2, L3 | Errors lie outside the rules, or violations are not errors |
 | Statistical sampling | SampleClean, DQM, PPI, DSL | Probability sample labels | L3 | Samples are not random, errors are rare, or fine precision is too costly |
 | Learned models | cleanlab, ZeroED, Raha | Few labels, reference data | L2, L3 | Scores change with the model and the reference |
-| Task valuation | CleanML, CPClean, DemandClean, Shapley values, TRAK | Held-out data and retraining | L4, L5 | Cost is high, noise dominates, or the result binds to a model class |
+| Task valuation | CleanML, CPClean, DemandClean, Shapley values, TRAK | Held-out data and retraining | L4, L5 | Cost is high, training randomness dominates, or the result binds to a model class |
 | Human judgment | Truth inference, language-model labels, $\kappa$ and $\alpha$ | Experts and source records | L2, L3 | Reviewers disagree or drift, and cost grows with scale |
 
 The choice depends on the available truth and the budget. Clear business rules come first, because a full scan is cheap and its result is definite. A review budget goes to a stratified sample that calibrates rules and proxy metrics and turns ratio items into estimates with intervals. Without rules and a review budget the assessment relies on proxy metrics and has to state the reference and the model. The question whether data supports a task needs a task test and a check of the evaluation protocol. The question which change works needs an intervention.
@@ -147,7 +147,7 @@ Input is a raw table $D_0$, a set of error types $\mathcal{K}$, a model $f$, a s
 1. For each run $s$, let $y_0$ be the task score on $D_0$, $y_k$ the score after repairing only type $k$, and $y_J$ the score after repairing all types.
 2. Set $I_s=(y_J-y_0)-\sum_{k\in\mathcal{K}}(y_k-y_0)$.
 3. Run a two-sided t test on $\{I_s\}$, the corrected resampled t test of Nadeau and Bengio (2003) when the runs are overlapping random splits with a known ratio of test to training records, and correct all comparisons together by Benjamini and Yekutieli to get $p_{\mathrm{BY}}$.
-4. If $p_{\mathrm{BY}}<\alpha$, the verdict is synergy for $\bar{I}>0$ and antagonism for $\bar{I}<0$. Otherwise no interaction is detected.
+4. If $p_{\mathrm{BY}}<\alpha$, the verdict is reinforcing for $\bar{I}>0$ and offsetting for $\bar{I}<0$. Otherwise no interaction is detected.
 
 `paired_flags` compares an action with the raw table in the same way and flags it as positive, not significant or negative, following CleanML.
 

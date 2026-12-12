@@ -2,7 +2,7 @@
 
 **面向任务的异构数据集数据质量测评基准**
 
-HQD-Bench 检验数据集的质量得分能否预测它在下游任务上的效果。基准包含 11 组共 54 个公开数据集，约 $3.39\times 10^8$ 条记录，覆盖六种模态，并给出候选版本、静态质量得分和 46301 次模型训练的运行记录。静态得分、错误检测器、语料筛选方法或版本选择规则因此都可以在同一批数据上与任务结果对照评测。HQD-Bench 还按所需证据层级编码了 10 项数据质量标准中的 402 个要求条款。
+HQD-Bench 检验数据集的质量得分能否预测它在下游任务上的效用。基准按所需证据层级编码了 10 项数据质量标准中的 402 个要求条款，并给出 11 组共 54 个公开数据集（约 $3.39\times 10^8$ 条记录，覆盖六种模态）的候选版本、静态质量得分和 46304 次模型训练的运行记录。静态得分、错误检测器、语料筛选方法或版本选择规则因此都可以在同一批数据上与任务结果对照评测，无需重新训练。
 
 本基准对应论文《面向任务的异构数据集数据质量测评：综述与基准》（*Task-Oriented Data Quality Assessment of Heterogeneous Datasets: A Survey and Benchmark*）。论文按五个测评层级梳理标准与测评方法，主要发现见下文。英文版见 [README.md](README.md)。
 
@@ -15,7 +15,7 @@ HQD-Bench 检验数据集的质量得分能否预测它在下游任务上的效�
 | 数据集 | 11 组共 54 个公开数据集，约 $3.39\times 10^8$ 条记录 |
 | 模态 | 关系表、工业时间序列、图像、文本、图文对和音频 |
 | 研究问题 | RQ1 到 RQ6 共六个，见[评测任务](#评测任务) |
-| 运行 | 46301 次模型训练（每个配置计一次），结果文件记录的运行时间约 770 小时，在 64 核 CPU 服务器和 A6000 GPU 上完成 |
+| 运行 | 46304 次模型训练（每个配置计一次），结果文件记录的运行时间约 770 小时，在 64 核 CPU 服务器和 A6000 GPU 上完成 |
 | 标准 | 10 项标准的 402 个要求条款，按证据层级做了两轮独立编码 |
 | 文献 | 在 Semantic Scholar 上用 22 组检索式检索 2010 年至 2026 年 11 月的文献，命中 52213 篇，按被引次数取回并去重后 21835 篇，见 [docs/literature_search.md](docs/literature_search.md) |
 | 下载数据 | 除 `data/` 中的文件外，`scripts/download_data.sh` 从官方来源下载 147 个文件，共约 17 GiB |
@@ -59,7 +59,7 @@ HQD-Bench 检验数据集的质量得分能否预测它在下游任务上的效�
 | | 常见预设 | HQD-Bench 上的发现 | 测评准则 |
 |---|---|---|---|
 | F1 | 静态得分越高，版本越好 | 跨表看，得分缺口不能稳定地预测修复增益（分类 $\rho=0.43$，回归 $-0.80$）。在 Sensor 与 KDD 上，静态得分最高的版本比原始数据低 0.02 以上。静态规则损失超过 0.05 的少数组合占去其 Macro-F1 遗憾的 83% 和 $R^2$ 遗憾的 66% | 先用得分筛掉明显缺陷，在错误可能破坏任务所需关系时做小规模任务测试 |
-| F2 | 删除脏元组没有风险，各项修复的效果可以相加 | 在 8 张表与 5 类模型组成的 40 个组合中有 19 个，删除全部脏元组不如随机删除同样多的元组，其中 9 个显著更差，7 个显著更好。在 Bike 上删除后 2 月到 7 月一条元组也不剩。树模型上 2 个显著交互都为负，4 个显著为正的交互都在其他模型上 | 删除前比较保留数据与全表，版本结论写明模型类别 |
+| F2 | 删除脏元组没有风险，各项修复的效果可以相加 | 删除全部脏元组在 Bike 与 Soccer 上显著不如随机删除同样多的元组，在 Bike 上删除后 2 月到 7 月一条元组也不剩。树模型上 2 个显著交互都为负，4 个显著为正的交互都在其他模型上 | 删除前比较保留数据与全表，版本结论写明模型类别 |
 | F3 | 划分方式不影响结论，规模按记录数计 | 仅划分单位就决定模型应用得分能否达到 90 分，并让 5 类模型中的 4 类偏好最长的窗口。按患者留出时，Camelyon17 的准确率从随机划分图像块时的 0.987 降到 0.924。整体留出球员时，原始 Soccer 表的 Macro-F1 从 0.980 降到 0.501，完全修复的增益随之从 2.0 个百分点升到 16.9 个百分点，静态规则在 Flights、Hospitals 和 Soccer 上都不低于任务测试。每次运行取同样多记录时，在 GB 上每类取 5 次独立运行的收益是在同样 480 次运行上把记录增至 16 倍的 1.6 倍 | 评分前固定划分、标注起点和独立单元 |
 | F4 | 留出测试集能暴露数据缺陷，更新或更多的数据更好 | 在未覆盖或偏移的数据上得分下降 0.080 到 0.686，记录级静态得分仍在 99 以上。状态匹配的 1 万条出租车记录胜过 80 万条偏移记录 | 测试未见子群与偏移数据，结论附有效期，漂移告警后再次测试 |
 | F5 | 困惑度越低、语言模型评分越高、样本越密集，数据越好 | 困惑度最低与评分最高的 C4 子集在 C4 上输给随机选择，在 Wikipedia 上胜出，8 个模型规模全部如此。DDPM 图像的密度是真实图像的 1.4 倍，训练出的模型却不如 EDM 图像 | 给出代理指标时写明参考语料，合成数据看召回与覆盖 |
@@ -99,9 +99,9 @@ pytest
 
 HQD-Bench 保存了每个候选版本的测试得分和每张带基准错误的表的干净版本，因此两类方法无需训练模型即可评测。
 
-**版本选择规则和静态得分。** 规则接收一组候选版本，形式是从 `(action, share)` 到运行记录的字典。记录包含错误率 `rate_missing`、`rate_domain`、`rate_value` 和 `rate_label`，训练规模 `n_train` 以及按样本量记录的验证得分 `val`。评测器传给规则的副本移除了 `test` 和完整测试集得分 `score`。规则返回用于训练的版本键。静态质量得分写成选得分最好版本的规则即可评测。
+**版本选择规则和静态得分。** 规则接收一组候选版本，形式是从 `(action, share)` 到运行记录的字典，记录包含错误率 `rate_missing`、`rate_domain`、`rate_value` 和 `rate_label`，训练规模 `n_train` 以及按样本量记录的验证得分 `val`。评测器从传给规则的副本中移除 `test` 和完整测试集得分 `score`，因此规则看不到测试结果，规则返回用于训练的版本键。静态质量得分写成选得分最好版本的规则即可评测。
 
-**错误检测器和错误率估计量。** `study/run_detectors.py` 的 `detect` 阶段写出 `flags/<table>.npz`，其中有形状为 `(N, m)` 的真实单元格错误 `E`、形状为 `(N,)` 的标签错误 `yE`，以及布尔掩码 `D1`、`D2_iqr`、`D2_3sd`、`D3`、`D4` 和 `D5`。`m` 为特征列数，不含标签列。`D4` 的形状为 `(N,)`，其余掩码的形状为 `(N, m)`。把这两种形状之一的布尔掩码以新键名加入该文件。`measure` 阶段读取除 `E` 和 `yE` 外的每个键，若 `flags/<table>.raha.npz` 存在，还读取其中的 `D6`。单元格估计使用 `(N, m)` 掩码。记录估计用 `any(axis=1)` 合并这些掩码，并使用 `(N,)` 掩码。当 `yE` 包含错误时，该阶段还评测包含特征错误或标签错误的记录。它用直接估计、Rogan-Gladen、分层、合并和后分层估计量对照真实错误率评分，与论文中的六个无监督掩码并列。`check` 阶段核验估计量和已存检测结果。
+**错误检测器和错误率估计量。** `study/run_detectors.py` 的 `detect` 阶段写出 `flags/<table>.npz`，其中有形状为 `(N, m)` 的真实单元格错误 `E`、形状为 `(N,)` 的标签错误 `yE`，以及布尔掩码 `D1`、`D2_iqr`、`D2_3sd`、`D3`、`D4` 和 `D5`。`m` 为不含标签列的特征列数，`D4` 的形状为 `(N,)`，其余掩码的形状为 `(N, m)`，新检测器以这两种形状之一的布尔掩码按新键名加入该文件。`measure` 阶段读取除 `E` 和 `yE` 外的每个键，若 `flags/<table>.raha.npz` 存在还读取其中的 `D6`，用 `(N, m)` 掩码计算单元格估计，并用 `any(axis=1)` 合并这些掩码后与 `(N,)` 掩码一起计算记录估计。当 `yE` 包含错误时，该阶段还评测包含特征错误或标签错误的记录。它用直接估计、Rogan-Gladen、分层、合并和后分层估计量对照真实错误率评分，与论文中的六个无监督掩码并列。`check` 阶段核验估计量和已存检测结果。
 
 ```bash
 DIR=downloads
@@ -192,7 +192,7 @@ print(fit)
 | 贯穿全文的例子 | 经典 TEP | 评测协议 | 划分、窗口长度和标签能使分数变化多少 | `case_tep/run_case.py`，`case_tep/run_windows.py` |
 | 独立运行数 | Rieth TEP，1533 万条记录 | 评测协议 | 记录数相同时独立运行数的影响 | `big/run_rieth.py`，`big/run_rieth_models.py` |
 | 时间 | 纽约市出租车记录，72 个月，2.59 亿条 | 采集过程 | 规则违反率能否反映任务效用的变化，过滤和扩大规模的作用 | `big/run_taxi.py` |
-| 人工标签噪声 | CIFAR-10N，CIFAR-100N | 采集过程 | 修复和删除人工标签错误的效果 | `study/run_vision.py` |
+| 人工标签错误 | CIFAR-10N，CIFAR-100N | 采集过程 | 修复和删除人工标签错误的效果 | `study/run_vision.py` |
 | 覆盖 | CIFAR-100 超类 | 覆盖 | 子群体缺失与同等规模损失的比较 | `study/run_vision.py` |
 | 近重复 | CIFAR 测试集的 ciFAIR 清单 | 基准自带 | 测试分数中有多少来自训练集中有近重复的图像 | `study/fair.py` |
 | 分布偏移 | WILDS Camelyon17，CivilComments | 真实偏移 | 医院和子群体的偏移使分数变化多少 | `native/prep_camelyon.py`，`native/run_camelyon.py`，`native/run_civilcomments.py` |
@@ -251,7 +251,7 @@ python study/make_jobs.py jobs
 python corpus/make_jobs_corpus.py jobs/corpus.jsonl
 python native/make_jobs_native.py jobs/synth.jsonl jobs/dclm.jsonl
 
-# 人工标签噪声、覆盖和近重复
+# 人工标签错误、覆盖和近重复
 python study/prep_vision.py $DIR $DIR/cifar_n $DIR/cifar-10-python.tar.gz
 python study/gpu_pool.py --jobs jobs/vision.jsonl --script study/run_vision.py --out results/results_vision.jsonl
 python study/gpu_pool.py --jobs jobs/vision_fine.jsonl --script study/run_vision.py --out results/results_vision_fine.jsonl
@@ -261,6 +261,7 @@ python study/fair.py $DIR results/results_fair.json
 # 合成图像、保真度和图像版本的回放
 python native/prep_native.py $DIR $DIR/cifar10_real.npz
 python study/gpu_pool.py --jobs jobs/synth.jsonl --script study/run_synth.py --out results/results_synth.jsonl
+python study/gpu_pool.py --jobs jobs/synth_budget.jsonl --script study/run_synth.py --out results/results_synth_budget.jsonl
 python study/embed_cifar.py --npz $DIR/cifar10_real.npz --out $DIR/cifar10_clip.npz
 python native/fidelity.py --out results/results_fidelity.json
 python native/replay_versions.py $DIR results/results_versions.jsonl
@@ -325,7 +326,7 @@ python native/static_images.py --native $DIR --cifar100 $DIR/cifar-100-python.ta
 python analysis/summaries.py results
 python analysis/make_numbers.py results                 # 正文中的全部数字，输出 JSON
 python analysis/print_tables.py                         # 按数据集输出的表格
-python analysis/print_tables.py --latex                 # 论文表 III 与补充材料数据集目录的 LaTeX
+python analysis/print_tables.py --latex                 # 论文表 III 与表 IV 的 LaTeX
 python figures/plot_results.py results figures/plots    # 单个子图 res_*.pdf 组成图 4 到图 8
 python native/audit_native.py results                   # 原生数据上各组测评的完成情况与作业清单的比较
 python analysis/stored_runs.py --update docs/parameters.md
@@ -345,26 +346,26 @@ python analysis/stored_runs.py --update docs/parameters.md
 | 图 4(a)，版本选择 | `results/results_decision.jsonl`，`results/results_decision_fine.jsonl` | `study/run_decision.py`，`study/run_decision_fine.py`，`figures/plot_results.py` | 表格和版本选择，数字、表和图 |
 | 图 4(b)，部分修复增益占全部修复增益的比例 | `results/results_real_tables.jsonl`，`results/results_tables_fine.jsonl` | `study/run_tables_fine.py`，`figures/plot_results.py` | 表格和版本选择，数字、表和图 |
 | 图 4(c)，CleanML 表上的清洗方法 | `results/results_cleanml.jsonl` | `native/clean_cleanml.py`，`native/run_cleanml.py`，`figures/plot_results.py` | CleanML 表，数字、表和图 |
-| 图 4(d)，修复和删除人工标签错误 | `results/results_vision.jsonl`，`results/results_vision_fine.jsonl` | `study/run_vision.py`，`figures/plot_results.py` | 人工标签噪声、覆盖和近重复，数字、表和图 |
+| 图 4(d)，修复和删除人工标签错误 | `results/results_vision.jsonl`，`results/results_vision_fine.jsonl` | `study/run_vision.py`，`figures/plot_results.py` | 人工标签错误、覆盖和近重复，数字、表和图 |
 | 图 5(a) 到 (d)，修复和删除的增益、等量随机删除、沿修复路径和删除路径的 Spearman 相关、联合修复和单项修复 | `results/tables_summary.json`，`results/results_real_tables.jsonl`，`results/results_random_delete.jsonl` | `study/run_real_tables.py`，`study/run_random_delete.py`，`analysis/tables_summary.py`，`figures/plot_results.py` | 表格和版本选择，数字、表和图 |
 | 图 6(a)，评测协议和数据错误 | `results/tables_summary.json`，`results/case_tep.json` | `case_tep/run_case.py`，`figures/plot_results.py` | 经典 TEP，数字、表和图 |
 | 图 6(b)，独立运行数 | `results/results_rieth.json`，`results/results_rieth_models.jsonl` | `big/run_rieth.py`，`big/run_rieth_models.py`，`figures/plot_results.py` | Rieth TEP 和出租车记录，数字、表和图 |
 | 图 6(c)，错误率估计和区间 | `results/results_detectors.jsonl`，`results/results_finite_population.jsonl` | `study/run_detectors.py`，`analysis/validate_detector_intervals.py`，`figures/plot_results.py` | 同样的表上的检测器，数字、表和图 |
 | 图 6(d)，Qwen 修复和破坏的单元格 | `results/results_llm_cells.json`，`results/results_llm_tables.jsonl` | `llm/repair_tables.py`，`llm/score_tables.py`，`figures/plot_results.py` | [llm/README.md](llm/README.md)，数字、表和图 |
-| 图 7(a)，细类覆盖 | `results/results_vision.jsonl`，`results/results_vision_coverage_ref.json` | `study/run_vision.py`，`study/coverage_reference.py`，`figures/plot_results.py` | 人工标签噪声、覆盖和近重复，数字、表和图 |
+| 图 7(a)，细类覆盖 | `results/results_vision.jsonl`，`results/results_vision_coverage_ref.json` | `study/run_vision.py`，`study/coverage_reference.py`，`figures/plot_results.py` | 人工标签错误、覆盖和近重复，数字、表和图 |
 | 图 7(b), (c)，$R^2$ 随训练月份的变化和规则违反率 | `results/results_taxi.json`，`results/results_taxi_monthly.json` | `big/run_taxi.py`，`figures/plot_results.py` | Rieth TEP 和出租车记录，数字、表和图 |
 | 图 7(d)，训练规模和时间 | `results/results_taxi.json`，`results/results_taxi_100k.json`，`results/results_taxi_sizes.json` | `big/run_taxi.py`，`figures/plot_results.py` | Rieth TEP 和出租车记录，数字、表和图 |
 | 图 8(a), (b)，C4 上的筛选和模型规模 | `results/results_corpus.jsonl` | `corpus/run_corpus.py`，`figures/plot_results.py` | 网页语料和 DCLM，数字、表和图 |
-| 图 8(c)，合成图像 | `results/results_synth.jsonl` | `study/run_synth.py`，`figures/plot_results.py` | 合成图像、保真度和图像版本的回放，数字、表和图 |
+| 图 8(c)，合成图像 | `results/results_synth.jsonl`，`results/results_synth_budget.jsonl` | `study/run_synth.py`，`figures/plot_results.py` | 合成图像、保真度和图像版本的回放，数字、表和图 |
 | 图 8(d)，图文数据的筛选 | `results/results_datacomp.jsonl`，`results/results_mirflickr.jsonl` | `native/run_datacomp.py`，`native/run_mirflickr.py`，`figures/plot_results.py` | COCO 图文对和图文数据池，数字、表和图 |
 | 表 I，最接近的已有综述 | `docs/literature_search.md` | | |
-| 补充材料表 S5，四类数据质量标准 | `docs/standards.md` | | |
+| 补充材料表 S4，四类数据质量标准 | `docs/standards.md` | | |
 | 表 II，五类测评方法的比较 | `docs/framework_zh.md` | | |
-| 补充材料表 S3，54 个公开数据集 | `results/table_sizes.json`，`results/results_sizes_native.json`，`results/label_errors.json`，`results/results_audioset_labels.json`，`results/case_tep.json`，`results/results_rieth.json`，`results/results_taxi.json`，`results/corpus_stats.json`，`results/results_cleanml.jsonl`，`results/results_datacomp.jsonl`，`results/results_wilds.jsonl`，`results/results_multimodal.jsonl` | `analysis/datasets.py`，`analysis/big_tables.py` | `python analysis/print_tables.py --latex` |
 | 表 III，各数据集的测评结果 | `results/tables_summary.json`，`results/static_native.json`，`results/corpus_static.json`，`results/dataset_docs.json`，`results/results_decision_fine.jsonl`，`results/results_versions.jsonl`，`results/results_cleanml.jsonl`，`results/results_corpus.jsonl`，`results/results_taxi.json`，`results/results_datacomp.jsonl`，`results/results_mirflickr.jsonl`，`results/case_tep.json`，`results/results_rieth.json`，`results/results_wilds.jsonl`，`results/results_synth.jsonl`，`results/results_vision.jsonl`，`results/results_fair.json`，`results/results_multimodal.jsonl`，`results/label_errors.json` | `analysis/datasets.py`，`analysis/big_tables.py` | `python analysis/print_tables.py --latex` |
-| 表 IV，数据改变与任务效用的代表性证据 | `docs/published_results.md` | | |
-| 表 V，10 项标准 402 个条款的证据层级 | `data/requirements/items.jsonl` | `analysis/requirement_levels.py` | `python analysis/requirement_levels.py` |
-| 表 VI，常见预设、实证发现与测评准则 | `results/insights_summary.json`，`results/tables_summary.json`，`data/requirements/items.jsonl` | `analysis/insights.py`，`analysis/requirement_levels.py` | 数字、表格和图 |
+| 表 IV，54 个公开数据集 | `results/table_sizes.json`，`results/results_sizes_native.json`，`results/label_errors.json`，`results/results_audioset_labels.json`，`results/case_tep.json`，`results/results_rieth.json`，`results/results_taxi.json`，`results/corpus_stats.json`，`results/results_cleanml.jsonl`，`results/results_datacomp.jsonl`，`results/results_wilds.jsonl`，`results/results_multimodal.jsonl` | `analysis/datasets.py`，`analysis/big_tables.py` | `python analysis/print_tables.py --latex` |
+| 表 V，数据改变与任务效用的代表性证据 | `docs/published_results.md` | | |
+| 表 VI，10 项标准 402 个条款的证据层级 | `data/requirements/items.jsonl` | `analysis/requirement_levels.py` | `python analysis/requirement_levels.py` |
+| 表 VII，常见预设、实证发现与测评准则 | `results/insights_summary.json`，`results/tables_summary.json`，`data/requirements/items.jsonl` | `analysis/insights.py`，`analysis/requirement_levels.py` | 数字、表格和图 |
 | 正文中的数字 | `results/numbers_*.json`，`results/tables_summary.json`，`results/insights_summary.json`，`results/results_random_delete.jsonl` | `analysis/summaries.py`，`analysis/insights.py`，`study/run_random_delete.py`，`analysis/make_numbers.py` | 数字、表格和图 |
 | 论文中计算得到的数字 | | `hqd_assess/`，`tests/test_paper_numbers.py` | `pytest tests/test_paper_numbers.py` |
 
