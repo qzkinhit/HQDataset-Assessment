@@ -62,7 +62,7 @@ Gradient boosting with automatic early stopping on more than 10000 records turns
 
 `study/run_decision_fine.py` stores the nested validation sizes 5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150, 200, 300, 400, 600, 800, 1200, 1600 and 3200 for the same runs and test scores.
 
-The task test picks the candidate with the highest validation score, and candidates tied on it count equally, by their mean test score, as in Table 3. The static rule picks the version with the fewest measured errors. The full repair has no measured error, so the rule picks it under any positive weights of the four rates and whether or not the unmeasured sub-indicators enter the score, which are the same for all versions of a table.
+The task test picks the candidate with the highest validation score, and candidates tied on it count equally, by their mean test score, as in Table III. The static rule picks the version with the fewest measured errors. The full repair has no measured error, so the rule picks it under any positive weights of the four rates and whether or not the unmeasured sub-indicators enter the score, which are the same for all versions of a table.
 
 `study/run_decision_group.py` repeats the experiment on the three tables whose records name an entity, `flights` by flight, `hospitals` by `ProviderNumber` and `soccer_full` by player, given as `group_cols` in `data/tables/table_meta.json`. Whole entities go to one side. The entities are permuted with `default_rng([seed, 600])` and fill the training part up to 70% of the records, the other entities form the held-out part, and its records are split by entity into validation and test halves with `default_rng([seed, 900])`, so no entity of the validation or test records occurs in training and validation and test share no entity. Candidates, models, seeds and validation sizes are those of `run_decision_fine.py`, 2250 runs in `results_decision_group.jsonl`.
 
@@ -202,7 +202,7 @@ The task test picks the candidate with the highest validation score, and candida
 | Synthetic share | 0.1, 0.25, 0.5, 0.75, 0.9 and 1.0 of the training images replaced with ResNet-18, 0.5 and 1.0 with VGG-11 |
 | Added images | 10000, 25000, 50000 and 100000 with ResNet-18, 50000 with VGG-11, and 200000 `edm` images with ResNet-18 from the complete archive. The job `add100000` of `cifake` adds its 50000 images |
 | Training | The recipe of the vision track, 30 epochs and batch size 128 |
-| Update control | Real images alone for 150 epochs, as many updates as 30 epochs of the 250000 images with the 200000 `edm` images added, ResNet-18, seeds 0 to 2, `jobs/synth_budget.jsonl` |
+| Update control | Real images alone for 58590 updates, as many as 30 epochs of the 250000 images with the 200000 `edm` images added (1953 batches of 128 per epoch), ResNet-18, seeds 0 to 2, `jobs/synth_budget.jsonl` |
 | Scores | Accuracy on the CIFAR-10 test set and on CIFAR-10.1 |
 | Wrong test label | At least three of five reviewers chose the suggested label and fewer than three kept the given one |
 | Accuracy on original and corrected test labels | For CIFAR-10 and CIFAR-100 the mean over the 20 models of the vision track trained on the clean training set, 10 ResNet-18 and 10 VGG-11, which take no part in proposing the corrections. For the other datasets the cross-validated predictions of Northcutt et al. that proposed them |

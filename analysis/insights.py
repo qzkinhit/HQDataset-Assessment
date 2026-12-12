@@ -11,7 +11,12 @@ sys.path[:0] = [HERE, os.path.join(REPO, "study")]
 TREES, MODELS = ("rf", "gb"), ("linear", "rf", "gb", "knn", "mlp")
 SIG = 0.05
 SUMMARY_FILE = "insights_summary.json"
-SUMMARY_VERSION = 5
+SUMMARY_VERSION = 6
+
+
+def _inputs(R):
+    """Name and size of every result file the summary reads, so a cached summary is used only for the same inputs, whatever the file times after a checkout."""
+    return {f: os.path.getsize(os.path.join(R, f)) for f in sorted(os.listdir(R)) if f.startswith("results_") or f == "tables_summary.json"}
 
 
 def _jsonl(R, fn):
@@ -496,6 +501,7 @@ def compute(R):
     if "bike" in TD:     # the months that deleting every dirty tuple of Bike leaves without a single tuple
         tb = TD["bike"]; dirty = tb["E"].any(axis=1) | tb["yE"]; mo = pd.to_numeric(tb["b"]["mnth"], errors="coerce").values; clean_by = pd.Series(~dirty).groupby(mo).sum()
         out["bike_months"] = dict(kept_share=float(1 - dirty.mean()), clean_by_month={int(k): int(v) for k, v in clean_by.items()}, months_without_clean=[int(k) for k, v in clean_by.items() if v == 0])
+    out["_inputs"] = _inputs(R)
     return json.loads(json.dumps(out, default=lambda o: o.item() if hasattr(o, "item") else str(o)))
 
 
@@ -657,10 +663,10 @@ def macros_from(S):
 
 
 def macros(results_dir):
-    """{macro name: formatted string}. Reads insights_summary.json when it is newer than every result file it depends on, otherwise recomputes."""
-    p = os.path.join(results_dir, SUMMARY_FILE); dep = [os.path.join(results_dir, f) for f in os.listdir(results_dir) if f.startswith("results_") or f == "tables_summary.json"]
-    S = json.load(open(p)) if os.path.exists(p) and os.path.getmtime(p) >= max(os.path.getmtime(f) for f in dep) else None
-    if not S or S.get("_version") != SUMMARY_VERSION: S = compute(results_dir)
+    """{macro name: formatted string}. Reads insights_summary.json when it was computed from result files of the same names and sizes, otherwise recomputes."""
+    p = os.path.join(results_dir, SUMMARY_FILE)
+    S = json.load(open(p)) if os.path.exists(p) else None
+    if not S or S.get("_version") != SUMMARY_VERSION or S.get("_inputs") != _inputs(results_dir): S = compute(results_dir)
     return macros_from(S)
 
 

@@ -1,5 +1,5 @@
 {
- "_version": 5,
+ "_version": 6,
  "1": {
   "path": {
    "repair_n": 50,
@@ -1494,7 +1494,11 @@
     "ood_real": 0.8688,
     "ood_add": 0.9073333333333333,
     "gain_id_pp": 2.19666666666668,
-    "gain_ood_pp": 3.853333333333331
+    "gain_ood_pp": 3.853333333333331,
+    "c10_real_updates": 0.9531333333333333,
+    "ood_real_updates": 0.891,
+    "gain_id_updates_pp": 0.8533333333333504,
+    "gain_ood_updates_pp": 1.633333333333331
    }
   }
  },
@@ -1622,5 +1626,46 @@
    6,
    7
   ]
+ },
+ "_inputs": {
+  "results_audioset_labels.json": 159,
+  "results_cleanml.jsonl": 4482770,
+  "results_corpus.jsonl": 173221,
+  "results_datacomp.jsonl": 116539,
+  "results_decision.jsonl": 8236495,
+  "results_decision_fine.jsonl": 9710799,
+  "results_decision_group.jsonl": 2459513,
+  "results_detectors.jsonl": 1240165,
+  "results_fair.json": 3556,
+  "results_fidelity.json": 643,
+  "results_finite_population.jsonl": 1541080,
+  "results_llm_cells.json": 13451,
+  "results_llm_judge.json": 504,
+  "results_llm_labels.jsonl": 6327,
+  "results_llm_tables.jsonl": 624795,
+  "results_mirflickr.jsonl": 161670,
+  "results_multimodal.jsonl": 254610,
+  "results_multimodal_fine.jsonl": 41042,
+  "results_random_delete.jsonl": 4362377,
+  "results_real_tables.jsonl": 22950362,
+  "results_rieth.json": 14160,
+  "results_rieth_models.jsonl": 39594,
+  "results_sizes_native.json": 302,
+  "results_synth.jsonl": 33811,
+  "results_synth_budget.jsonl": 717,
+  "results_tables_fine.jsonl": 6915908,
+  "results_taxi.json": 129529,
+  "results_taxi_100k.json": 115208,
+  "results_taxi_monthly.json": 1302018,
+  "results_taxi_sizes.json": 1040136,
+  "results_tep_windows.jsonl": 41924,
+  "results_text.jsonl": 55589,
+  "results_text_more.jsonl": 7774,
+  "results_versions.jsonl": 201008,
+  "results_vision.jsonl": 237548,
+  "results_vision_coverage_ref.json": 4067,
+  "results_vision_fine.jsonl": 12072,
+  "results_wilds.jsonl": 15016,
+  "tables_summary.json": 19574
  }
 }

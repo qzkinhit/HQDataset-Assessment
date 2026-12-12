@@ -356,7 +356,7 @@ python analysis/stored_runs.py --update docs/parameters.md
 | 图 7(b), (c)，$R^2$ 随训练月份的变化和规则违反率 | `results/results_taxi.json`，`results/results_taxi_monthly.json` | `big/run_taxi.py`，`figures/plot_results.py` | Rieth TEP 和出租车记录，数字、表和图 |
 | 图 7(d)，训练规模和时间 | `results/results_taxi.json`，`results/results_taxi_100k.json`，`results/results_taxi_sizes.json` | `big/run_taxi.py`，`figures/plot_results.py` | Rieth TEP 和出租车记录，数字、表和图 |
 | 图 8(a), (b)，C4 上的筛选和模型规模 | `results/results_corpus.jsonl` | `corpus/run_corpus.py`，`figures/plot_results.py` | 网页语料和 DCLM，数字、表和图 |
-| 图 8(c)，合成图像 | `results/results_synth.jsonl`，`results/results_synth_budget.jsonl` | `study/run_synth.py`，`figures/plot_results.py` | 合成图像、保真度和图像版本的回放，数字、表和图 |
+| 图 8(c)，合成图像 | `results/results_synth.jsonl` | `study/run_synth.py`，`figures/plot_results.py` | 合成图像、保真度和图像版本的回放，数字、表和图 |
 | 图 8(d)，图文数据的筛选 | `results/results_datacomp.jsonl`，`results/results_mirflickr.jsonl` | `native/run_datacomp.py`，`native/run_mirflickr.py`，`figures/plot_results.py` | COCO 图文对和图文数据池，数字、表和图 |
 | 表 I，最接近的已有综述 | `docs/literature_search.md` | | |
 | 补充材料表 S4，四类数据质量标准 | `docs/standards.md` | | |
@@ -366,7 +366,7 @@ python analysis/stored_runs.py --update docs/parameters.md
 | 表 V，数据改变与任务效用的代表性证据 | `docs/published_results.md` | | |
 | 表 VI，10 项标准 402 个条款的证据层级 | `data/requirements/items.jsonl` | `analysis/requirement_levels.py` | `python analysis/requirement_levels.py` |
 | 表 VII，常见预设、实证发现与测评准则 | `results/insights_summary.json`，`results/tables_summary.json`，`data/requirements/items.jsonl` | `analysis/insights.py`，`analysis/requirement_levels.py` | 数字、表格和图 |
-| 正文中的数字 | `results/numbers_*.json`，`results/tables_summary.json`，`results/insights_summary.json`，`results/results_random_delete.jsonl` | `analysis/summaries.py`，`analysis/insights.py`，`study/run_random_delete.py`，`analysis/make_numbers.py` | 数字、表格和图 |
+| 正文中的数字 | `results/numbers_*.json`，`results/tables_summary.json`，`results/insights_summary.json`，`results/results_random_delete.jsonl`，`results/results_synth_budget.jsonl` | `analysis/summaries.py`，`analysis/insights.py`，`study/run_random_delete.py`，`analysis/make_numbers.py` | 数字、表格和图 |
 | 论文中计算得到的数字 | | `hqd_assess/`，`tests/test_paper_numbers.py` | `pytest tests/test_paper_numbers.py` |
 
 ## 仓库结构

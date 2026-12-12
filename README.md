@@ -356,7 +356,7 @@ Figures 1 to 3 and the tables that summarize standards and methods are typeset w
 | Figure 7(b), (c), $R^2$ by training month, rule violations | `results/results_taxi.json`, `results/results_taxi_monthly.json` | `big/run_taxi.py`, `figures/plot_results.py` | `Rieth TEP and taxi records`, `Numbers, tables and figures` |
 | Figure 7(d), training size and time | `results/results_taxi.json`, `results/results_taxi_100k.json`, `results/results_taxi_sizes.json` | `big/run_taxi.py`, `figures/plot_results.py` | `Rieth TEP and taxi records`, `Numbers, tables and figures` |
 | Figure 8(a), (b), filters on C4 and by model size | `results/results_corpus.jsonl` | `corpus/run_corpus.py`, `figures/plot_results.py` | `Web corpus and DCLM`, `Numbers, tables and figures` |
-| Figure 8(c), synthetic images | `results/results_synth.jsonl`, `results/results_synth_budget.jsonl` | `study/run_synth.py`, `figures/plot_results.py` | `Synthetic images`, `Numbers, tables and figures` |
+| Figure 8(c), synthetic images | `results/results_synth.jsonl` | `study/run_synth.py`, `figures/plot_results.py` | `Synthetic images`, `Numbers, tables and figures` |
 | Figure 8(d), filters on image-text pools | `results/results_datacomp.jsonl`, `results/results_mirflickr.jsonl` | `native/run_datacomp.py`, `native/run_mirflickr.py`, `figures/plot_results.py` | `COCO image-text pairs`, `Numbers, tables and figures` |
 | Table I, closest surveys | `docs/literature_search.md` | | |
 | Table S4 of the supplement, standards of four classes | `docs/standards.md` | | |
@@ -366,7 +366,7 @@ Figures 1 to 3 and the tables that summarize standards and methods are typeset w
 | Table V, representative evidence on data changes and task utility | `docs/published_results.md` | | |
 | Table VI, evidence levels of the 402 clauses of 10 standards | `data/requirements/items.jsonl` | `analysis/requirement_levels.py` | `python analysis/requirement_levels.py` |
 | Table VII, premises, findings and assessment rules | `results/insights_summary.json`, `results/tables_summary.json`, `data/requirements/items.jsonl` | `analysis/insights.py`, `analysis/requirement_levels.py` | `Numbers, tables and figures` |
-| Numbers in the text | `results/numbers_*.json`, `results/tables_summary.json`, `results/insights_summary.json`, `results/results_random_delete.jsonl` | `analysis/summaries.py`, `analysis/insights.py`, `study/run_random_delete.py`, `analysis/make_numbers.py` | `Numbers, tables and figures` |
+| Numbers in the text | `results/numbers_*.json`, `results/tables_summary.json`, `results/insights_summary.json`, `results/results_random_delete.jsonl`, `results/results_synth_budget.jsonl` | `analysis/summaries.py`, `analysis/insights.py`, `study/run_random_delete.py`, `analysis/make_numbers.py` | `Numbers, tables and figures` |
 | Numbers that the paper derives by calculation | | `hqd_assess/`, `tests/test_paper_numbers.py` | `pytest tests/test_paper_numbers.py` |
 
 ## Repository layout

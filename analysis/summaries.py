@@ -113,7 +113,7 @@ if rows:
             for n in ns:
                 def v(r):
                     av = sorted(int(x) for x in r["val"]); use = max([x for x in av if x <= n] or av[:1]); return r["val"][str(use)]
-                top = max(v(r) for r in arms.values()); out[n].append(m([r["test"] for r in arms.values() if v(r) == top]) - base)     # tied candidates count equally, as in Table 3
+                top = max(v(r) for r in arms.values()); out[n].append(m([r["test"] for r in arms.values() if v(r) == top]) - base)     # tied candidates count equally, as in Table III
         return out
     cl = replay("cls", (25, 100)); re_ = replay("reg", (100,))
     D.update(DecSmallN="25", DecMidN="100", DecStaticCls=f"{100 * m(cl['static']):.1f}", DecSmallCls=f"{100 * m(cl[25]):.1f}", DecMidCls=f"{100 * m(cl[100]):.1f}", DecOracleCls=f"{100 * m(cl['oracle']):.1f}", DecStaticReg=f"{100 * m(re_['static']):.1f}", DecMidReg=f"{100 * m(re_[100]):.1f}", RunsDecision=f"{len(rows)}")

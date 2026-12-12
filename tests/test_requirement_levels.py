@@ -19,7 +19,7 @@ FORMS = {"doc_presence", "record_ratio", "scale_ratio", "model_ratio", "sampled_
 # given levels on which both rounds agreed and the rules decide otherwise: a composite score takes the lowest given level of its components (G48562-S2),
 # an item that lists deliverables reads the delivery list (G48560-0013, G48560-0015)
 RULE_CORRECTED = {"G48562-S2": "L1", "G48560-0013": "L1", "G48560-0015": "L1"}
-# Table 5 of the survey: Items, L1 to L5, Sampling, Threshold, Scored, N>G
+# Table VI of the survey: Items, L1 to L5, Sampling, Threshold, Scored, N>G
 TABLE5 = {
     "G48562": [21, 8, 7, 5, 1, 0, 0, 5, 20, 19],
     "G48560": [225, 20, 188, 17, 0, 0, 1, 3, 0, 179],
@@ -126,4 +126,4 @@ def test_command_line():
     assert json.loads(out.stdout)["table5"]["rows"]["Total"] == TABLE5["Total"]
     out = subprocess.run([sys.executable, SCRIPT], capture_output=True, text=True, timeout=60)
     assert out.returncode == 0, out.stderr
-    assert "Table 5" in out.stdout and "Agreement of the two coding rounds" in out.stdout
+    assert "Table VI" in out.stdout and "Agreement of the two coding rounds" in out.stdout

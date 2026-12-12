@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Assessment levels of the requirement items in data/requirements/items.jsonl.
-Computes Table 5, summary counts for Finding 7, and inter-rater agreement across the two coding rounds.
+Computes Table VI, summary counts for Finding 7, and inter-rater agreement across the two coding rounds.
 Usage: requirement_levels.py [--json]"""
 import argparse, collections, json, os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,7 +21,7 @@ def rank(level):
 
 
 def row(items):
-    """One row of Table 5."""
+    """One row of Table VI."""
     return ([len(items)] + [sum(r["given"] == l for r in items) for l in LEVELS] + [sum(r[k] for r in items) for k in ("sampling", "threshold", "aggregation")]
             + [sum(rank(r["needed"]) > rank(r["given"]) > 0 for r in items)])
 
@@ -35,17 +35,17 @@ def agreement(pairs):
 
 
 def compute(path=ITEMS):
-    """Compute Table 5, requirement-level counts, and inter-rater agreement."""
+    """Compute Table VI, requirement-level counts, and inter-rater agreement."""
     items = [json.loads(line) for line in open(path, encoding="utf-8") if line.strip()]
     by = collections.defaultdict(list)
     for r in items:
         by[r["file"]].append(r)
-    files = list(by)                                                    # the 10 documents of Table 5
+    files = list(by)                                                    # the 10 documents of Table VI
     assert sorted(f for _, fs in ROWS for f in fs) == sorted(files)
     kept = [r for f in files for r in by[f]]
 
     def where(test):
-        """Documents of Table 5 with at least one item that passes the test."""
+        """Documents of Table VI with at least one item that passes the test."""
         return [f for f in files if any(test(r) for r in by[f])]
     table = {name: row([r for f in fs for r in by[f]]) for name, fs in ROWS}
     table["Total"] = row(kept)
@@ -107,11 +107,11 @@ def report(s):
     width = [max(len(c), 5) + 2 for c in COLUMNS]
     lines = [f"{x['items']} items in {x['documents']} documents ({x['domestic']} domestic, {x['international']} international)",
              "Items per document: " + join(f"{f} {n}" for f, n in s["items_per_document"].items())]
-    lines += ["", "Table 5", f"{'Document':22s}" + "".join(f"{c:>{w}s}" for c, w in zip(COLUMNS, width))]
+    lines += ["", "Table VI", f"{'Document':22s}" + "".join(f"{c:>{w}s}" for c, w in zip(COLUMNS, width))]
     for name, values in s["table5"]["rows"].items():
         lines.append(f"{name:22s}" + "".join(f"{v:>{w}.1f}" if isinstance(v, float) else f"{v:>{w}d}" for v, w in zip(values, width)))
     needed = x["given_L1_by_needed"]
-    lines += ["", f"Summary over the {x['documents_counted']} documents of Table 5",
+    lines += ["", f"Summary over the {x['documents_counted']} documents of Table VI",
               f"Documents with items of given level L2: {len(x['files_with_given_L2'])}, without any item that sets sampling: "
               f"{len(x['files_with_given_L2_without_sampling'])} ({join(x['files_with_given_L2_without_sampling'])})",
               f"Items of given level L2 without a sampling plan, sample size or interval: {x['given_L2_without_sampling']} of {x['given_L2']}",

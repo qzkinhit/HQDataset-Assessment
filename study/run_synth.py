@@ -51,7 +51,8 @@ def vgg11(c):
         else: L += [nn.Conv2d(a, v, 3, padding=1, bias=False), nn.BatchNorm2d(v), nn.ReLU()]; a = v
     return nn.Sequential(*L, nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(512, c))
 net = {"resnet18": resnet18, "vgg11": vgg11}[arch](classes).to(device)
-BS = 128; steps = EPOCHS * max(1, len(ytr) // BS); opt = torch.optim.SGD(net.parameters(), lr=0.1, momentum=0.9, weight_decay=5e-4, nesterov=True); sch = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=0.1, total_steps=steps)
+BS = 128; steps = J.get("steps", EPOCHS * max(1, len(ytr) // BS));     # a job can fix the number of updates, as the update control of the synthetic track does
+opt = torch.optim.SGD(net.parameters(), lr=0.1, momentum=0.9, weight_decay=5e-4, nesterov=True); sch = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=0.1, total_steps=steps)
 scaler = torch.amp.GradScaler("cuda")
 def augment(x):
     b = x.size(0); pad = F.pad(x, (4, 4, 4, 4), mode="reflect"); i = torch.randint(0, 9, (b,), device=device); j = torch.randint(0, 9, (b,), device=device)

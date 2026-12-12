@@ -2,7 +2,7 @@
 """Static scores of the two image sets of the protocol group that native/static_native.py does not scan, CIFAR-10.1 and the CIFAR-100 training set from which the coverage track removes fine classes.
 The rates are missing labels, labels outside the label set and exact duplicate images, as for Camelyon17, and they enter the formula of GB/T 48562-2026 with the other five items at full marks.
 The coverage track trains on reduced sets that keep one fine class of every superclass. They are rebuilt here from the job strings of study/make_jobs.py, as study/run_vision.py draws them, and scored in the same way.
-Their mean score is the static score of the coverage row of Table 4, and the share of fine classes they keep is the coverage that a count of the classes reports before any training.
+Their mean score is the static score of the coverage row of Table III, and the share of fine classes they keep is the coverage that a count of the classes reports before any training.
 The scores are added to results/static_native.json and results/static_native_detail.json."""
 import argparse, hashlib, json, os, pickle, tarfile, zlib
 import numpy as np
