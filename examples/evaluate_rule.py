@@ -24,12 +24,16 @@ RAW = ("keep", 0.0)
 
 
 def my_rule(arms):
-    """Replace this function with your own rule. This one always repairs half of the dirty records."""
+    """Replace this function with your own rule. A rule returns one candidate, or a list of candidates that count equally. This one always repairs half of the dirty records."""
     return ("repair_records", 0.5)
 
 
 def task_test(n):
-    return lambda arms: max(arms, key=lambda key: validation_score_at(arms[key]["val"], n))
+    """The candidates with the highest validation score on n records, tied candidates count equally as in the paper."""
+    def rule(arms):
+        top = max(validation_score_at(r["val"], n) for r in arms.values())
+        return [key for key, r in arms.items() if validation_score_at(r["val"], n) == top]
+    return rule
 
 
 RULES = {
@@ -71,7 +75,8 @@ def main():
         gains = collections.defaultdict(list)
         for arms in groups:
             choice = choose(rule, arms) if rule is not None else max(arms, key=lambda key: arms[key]["test"])
-            gains[arms[RAW]["task"]].append(100 * (arms[choice]["test"] - arms[RAW]["test"]))
+            keys = choice if isinstance(choice, list) else [choice]
+            gains[arms[RAW]["task"]].append(100 * (statistics.mean(arms[k]["test"] for k in keys) - arms[RAW]["test"]))
         print(f"{name:30s} {statistics.mean(gains['cls']):15.2f} {statistics.mean(gains['reg']):11.2f}")
 
 
