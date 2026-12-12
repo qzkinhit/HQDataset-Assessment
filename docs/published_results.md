@@ -7,7 +7,7 @@ The table collects representative studies that measure a static quality indicato
 | [Li et al. 2021] | 14 tables, real | Share of positive effects, missing 49%, duplicates 11% | Cond. | Error type, method |
 | [Neutatz et al. 2022] | CleanML, AutoML | Imputation gains at most 1% | Cond. | AutoML adapts |
 | [Guha et al. 2024] | 5 tables, real | Accuracy worse 13%, fairness worse 37% | Conflict | Fairness metric |
-| [Karlaš et al. 2020] | 4 tables, missing | HoloClean closes from minus 64% to 11% of the gap | Conflict | Task awareness |
+| [Karlaš et al. 2020] | 6 tables, missing | HoloClean closes from minus 1000% to 150% of the gap | Conflict | Task awareness |
 | [Ni et al. 2024] | 12 tables, correlation | Error drop rate (EDR) correlates at 0.53 in classification, 0.12 in clustering | Cond. | Task type |
 | [Recht et al. 2019] | CIFAR-10, ImageNet | Same procedure, down 3% to 15% | Conflict | Distribution gap |
 | [Oakden-Rayner et al. 2020] | Medical images | Overall AUC 0.87, subclass 0.77 | Conflict | Hidden subclass |
@@ -16,7 +16,7 @@ The table collects representative studies that measure a static quality indicato
 | [Liang et al. 2026] | 6 domains, correlation | Baseline DAS correlates at 0.86 in math, 0.18 in finance | Cond. | Domain, model |
 | [Gadre et al. 2023] | 12.8B image-text | Best CLIP-score threshold keeps about 30% | Cond. | Criterion, model |
 | [Mohri et al. 2026] | 670M web tokens | No filter wins at long training | Cond. | Compute, criterion |
-| [Montesuma et al. 2026] | Multi-mode TEP | Above 80% in mode, down to 18% across | Conflict | Operating mode |
+| [Montesuma et al. 2026] | Multi-mode TEP | 80% to 94% in mode, down to 18% across | Conflict | Operating mode |
 
 The criterion changes the direction of a filter in the corpus studies, and the task type and the method change the effect of a repair in the table studies. The distribution gap, a hidden subclass and the operating mode change the score while the labels and the collection procedure stay the same. The experiments of this repository put error truth, static scores and task scores on the same data.
 
