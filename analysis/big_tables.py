@@ -268,7 +268,7 @@ def main_rows(R):
         for d in ds:
             k = d["key"]; row = dict(group=gi, versions=versions, d=d, low=_lower(d["metric"]), static=ST.get(k), doc=DOC.get(DOC_NAME.get(d["name"], d["name"])))
             if versions:
-                vals = list(A.get(k, (None, None, None, None))); row.update(shown=[None if x is None else round(x, 3) for x in vals[:3]], best=vals[3])
+                vals = list(A.get(k, (None, None, None, None))); row.update(shown=[None if x is None else round(x, 3) for x in vals[:3]], full=vals[:3], best=vals[3])
             else:
                 v = B.get(k, (None, None)); row.update(usual=v[0], alt=v[1], gap=None if None in v else v[0] - v[1])
             out.append(row)
@@ -289,7 +289,8 @@ def main_table(R):
                     if x is None: return "--"
                     t = f"{x:.3f}"; return f"\\best{{{t}}}" if pl[i] == 1 else (f"\\secondbest{{{t}}}" if pl[i] == 2 else t)
                 if all(x is not None for x in shown):
-                    ranks.setdefault(gi, []).append([1 + sum(1 for j in range(3) if (shown[j] < shown[i] if low else shown[j] > shown[i])) + (sum(1 for j in range(3) if j != i and shown[j] == shown[i]) / 2) for i in range(3)])
+                    fu = row["full"]     # mean places from the unrounded scores, exact ties share the mean place
+                    ranks.setdefault(gi, []).append([1 + sum(1 for j in range(3) if (fu[j] < fu[i] if low else fu[j] > fu[i])) + (sum(1 for j in range(3) if j != i and fu[j] == fu[i]) / 2) for i in range(3)])
                     n_row[gi] = n_row.get(gi, 0) + 1; wins[gi] = wins.get(gi, 0) + bool((shown[2] <= shown[1]) if low else (shown[2] >= shown[1]))
                 tgt.append(("r", [nm, dc, _f(s_, 1), c(0), c(1), c(2), _f(row["best"])]))
             else:

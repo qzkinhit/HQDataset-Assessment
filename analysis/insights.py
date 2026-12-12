@@ -176,7 +176,7 @@ def sec1_random(R, D, C):
         res[str(frac)] = dict(pairs=len(Pp), tables=int(Pp.ds.nunique()), selective_down=int((d_.flag == "N").sum()), selective_down_pct=float(100 * (d_.flag == "N").mean()),
                               random_down=int((r_.flag == "N").sum()), random_down_pct=float(100 * (r_.flag == "N").mean()), selective_worse=int((Pp["diff"] < 0).sum()),
                               selective_worse_pct=float(100 * (Pp["diff"] < 0).mean()), selective_worse_sig=int(((Pp.q < SIG) & (Pp["diff"] < 0)).sum()),
-                              selective_better_sig=int(((Pp.q < SIG) & (Pp["diff"] > 0)).sum()), med_diff=float(Pp["diff"].median()), mean_diff=float(Pp["diff"].mean()),
+                              selective_better_sig=int(((Pp.q < SIG) & (Pp["diff"] > 0)).sum()), worse_sig_by_table=Pp[(Pp.q < SIG) & (Pp["diff"] < 0)].groupby("ds").size().to_dict(), better_sig_by_table=Pp[(Pp.q < SIG) & (Pp["diff"] > 0)].groupby("ds").size().to_dict(), med_diff=float(Pp["diff"].median()), mean_diff=float(Pp["diff"].mean()),
                               shift_selective=float(sh["delete_records"].median()), shift_random=float(sh["random_delete"].median()),
                               shift_by_table=sh.round(4).to_dict("index"), diff_by_table=Pp.groupby("ds")["diff"].mean().round(4).to_dict(),
                               n_train_deleted=X[(X.fraction == frac) & (X.action == "delete_records")].groupby("ds").n_train.mean().round(1).to_dict(),

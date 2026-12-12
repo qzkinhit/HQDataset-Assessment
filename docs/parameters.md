@@ -19,7 +19,7 @@ This page lists the hyperparameters, split rules and preprocessing settings of a
 | Lower limit after deletion | 30 records, a run below it is not scored |
 | Missing tokens | Empty string, `nan`, `NaN`, `NA`, `N/A`, `null`, `NULL`, `None`, `?`, `empty`, `-` |
 | Equal numbers | Relative difference of at most $10^{-9}$ counts as equal |
-| Error types | Missing token, out of domain, wrong value in domain. The domain is the clean value set for categorical columns and the clean range for numeric columns |
+| Error types | Missing token, out of domain, wrong value in domain. The domain is the clean value set for categorical columns and the clean range for numeric columns, read from the whole clean table before any split, as a schema would give it. It reads no label and is the same for every split |
 | Numeric preprocessing | Median imputation and `StandardScaler` |
 | Categorical preprocessing | Most frequent imputation and `OneHotEncoder` with `max_categories=100` |
 | Metric | Macro-F1 for classification, $R^2$ for regression |
@@ -43,7 +43,7 @@ Gradient boosting with automatic early stopping on more than 10000 records turns
 |---|---|
 | Static score | $P=\tfrac{100}{8}(s_{\mathrm{struct}}+s_{\mathrm{format}}+s_{\mathrm{auth}}+s_{\mathrm{label}}+4)$, the share of tuples without missing values, without out-of-domain values, without wrong values in the domain and with a correct label, the other four items at full marks. The same formula gives the static score in `analysis/insights.py`, `analysis/summaries.py`, `analysis/big_tables.py` and `figures/plot_results.py` |
 | Spearman correlation | Per dataset and model across states, with more than 2 distinct scores and at least 6 states |
-| Paired comparison | Against `keep` on the same random splits, at least 3 seeds, corrected resampled t test of Nadeau and Bengio (2003), whose variance is inflated by the ratio of test to training records because the splits overlap, then Benjamini and Yekutieli correction over all comparisons, level 0.05. Deletion against random deletion of as many tuples uses the same test |
+| Paired comparison | Against `keep` on the same random splits, at least 3 seeds, corrected resampled t test of Nadeau and Bengio (2003), whose variance is inflated by the ratio of test to training records because the splits overlap, then Benjamini and Yekutieli correction over all comparisons, level 0.05. Deletion against random deletion of as many tuples uses the same test, with the ratio of the split before deletion, because the overlap of the splits comes from the split itself |
 | Static score goes up | Change above $10^{-6}$ |
 | Same static score | States within 0.5 points |
 | Interaction | Comparisons with at least 3 runs and at least 2 error types with a mean absolute change above $10^{-9}$, corrected resampled t test of the interaction values, the same correction and level |

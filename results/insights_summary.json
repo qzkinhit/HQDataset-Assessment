@@ -156,6 +156,8 @@
     "selective_worse_pct": 37.5,
     "selective_worse_sig": 0,
     "selective_better_sig": 0,
+    "worse_sig_by_table": {},
+    "better_sig_by_table": {},
     "med_diff": 0.0012523316851367177,
     "mean_diff": 0.003818661899956495,
     "shift_selective": 0.05482581959318389,
@@ -238,6 +240,10 @@
     "selective_worse_pct": 37.5,
     "selective_worse_sig": 0,
     "selective_better_sig": 1,
+    "worse_sig_by_table": {},
+    "better_sig_by_table": {
+     "flights": 1
+    },
     "med_diff": 0.004279329812938066,
     "mean_diff": 0.018961840950823226,
     "shift_selective": 0.10768816360187702,
@@ -320,6 +326,15 @@
     "selective_worse_pct": 47.5,
     "selective_worse_sig": 9,
     "selective_better_sig": 7,
+    "worse_sig_by_table": {
+     "bike": 4,
+     "soccer_full": 5
+    },
+    "better_sig_by_table": {
+     "flights": 1,
+     "nasa": 5,
+     "smartfactory": 1
+    },
     "med_diff": 0.004001984998692212,
     "mean_diff": -0.024280530693169964,
     "shift_selective": 0.12737316571470475,
