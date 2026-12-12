@@ -34,6 +34,25 @@ def one_sample_t(values: Sequence[float]) -> float:
     return p if np.isfinite(p) else 1.0
 
 
+def resampled_t(values: Sequence[float], test_to_train: float | None = None) -> float:
+    """Two-sided p value of the mean of paired differences over random splits.
+
+    With test_to_train, the ratio of test to training records of one split, the variance is
+    inflated by that ratio, which is the corrected resampled t test of Nadeau and Bengio (2003)
+    for overlapping random splits. Without it, the result equals the one-sample t test.
+    """
+    values = np.asarray(values, float)
+    if test_to_train is None:
+        return one_sample_t(values)
+    if len(values) < 2 or np.all(values == 0):
+        return 1.0
+    variance = float(np.var(values, ddof=1))
+    if not np.isfinite(variance) or variance == 0:
+        return 1.0
+    t = float(np.mean(values)) / np.sqrt((1.0 / len(values) + test_to_train) * variance)
+    return float(2 * stats.t.sf(abs(t), len(values) - 1))
+
+
 def benjamini_yekutieli(p_values: Sequence[float]) -> np.ndarray:
     """Benjamini and Yekutieli adjusted p values, valid under arbitrary dependence."""
     p = np.asarray(p_values, float)
@@ -64,14 +83,16 @@ class InteractionResult:
 
 
 def interaction_test(experiments: Mapping[Any, Mapping[str, Any]], alpha: float = 0.05, min_runs: int = 3,
-                     min_active: int = 2, tolerance: float = 1e-9) -> Dict[Any, InteractionResult]:
+                     min_active: int = 2, tolerance: float = 1e-9, test_to_train: float | None = None) -> Dict[Any, InteractionResult]:
     """Algorithm 4, the interaction test of quality dimensions.
 
     Each experiment holds aligned scores per run under raw, joint and single, where single
     maps an error type to its scores. An experiment enters the test when it has min_runs
     runs and at least min_active error types whose single repair changes the score. All
     comparisons are corrected together. A positive mean after correction is synergy, a
-    negative mean is antagonism, and the other cases report no interaction.
+    negative mean is antagonism, and the other cases report no interaction. When the runs are
+    random splits, test_to_train (or the key test_to_train of an experiment) gives the ratio of
+    test to training records, and the corrected resampled t test replaces the t test.
     """
     kept = []
     for key, e in experiments.items():
@@ -84,7 +105,7 @@ def interaction_test(experiments: Mapping[Any, Mapping[str, Any]], alpha: float 
         if active < min_active:
             continue
         i = interaction_quantity(raw, single.values(), joint)
-        kept.append((key, i, one_sample_t(i), float(np.mean(joint - raw)),
+        kept.append((key, i, resampled_t(i, e.get("test_to_train", test_to_train)), float(np.mean(joint - raw)),
                      float(np.mean(sum(v - raw for v in single.values()))), len(raw), active))
     adjusted = benjamini_yekutieli([row[2] for row in kept])
     out = {}
@@ -108,12 +129,14 @@ class PairedComparison:
 
 
 def paired_flags(comparisons: Mapping[Any, Tuple[Sequence[float], Sequence[float]]], alpha: float = 0.05,
-                 min_pairs: int = 3) -> Dict[Any, PairedComparison]:
+                 min_pairs: int = 3, test_to_train: float | Mapping[Any, float] | None = None) -> Dict[Any, PairedComparison]:
     """Flags of the actions against the raw table after correction, following CleanML.
 
     Each comparison holds the action scores and the raw scores of the same runs. The flag
     is P for positive, S for not significant and N for negative. The p values come from a
-    paired t test and are corrected together by Benjamini and Yekutieli.
+    paired t test, or from the corrected resampled t test when test_to_train gives the ratio of
+    test to training records of the random splits (one number, or one per key), and are
+    corrected together by Benjamini and Yekutieli.
     """
     rows = []
     for key, (action, raw) in comparisons.items():
@@ -122,7 +145,11 @@ def paired_flags(comparisons: Mapping[Any, Tuple[Sequence[float], Sequence[float
         difference = action[ok] - raw[ok]
         if len(difference) < min_pairs:
             continue
-        p = 1.0 if np.abs(difference).sum() == 0 else float(stats.ttest_rel(action[ok], raw[ok]).pvalue)
+        ratio = test_to_train.get(key) if isinstance(test_to_train, Mapping) else test_to_train
+        if ratio is None:
+            p = 1.0 if np.abs(difference).sum() == 0 else float(stats.ttest_rel(action[ok], raw[ok]).pvalue)
+        else:
+            p = resampled_t(difference, ratio)
         rows.append((key, float(difference.mean()), p if np.isfinite(p) else 1.0))
     adjusted = benjamini_yekutieli([row[2] for row in rows])
     out = {}

@@ -8,7 +8,7 @@ numbers of the survey, and algorithms carry the numbers of docs/framework.md.
 """
 from .claim import AssessmentLevel, DatasetVersion, Estimate, QualityClaim, UsageContext, minimum_level, task_gain
 from .interaction import (additivity_counterexample, benjamini_yekutieli, constant_predictor_risk, interaction_quantity,
-                          interaction_test, one_sample_t, paired_flags)
+                          interaction_test, one_sample_t, paired_flags, resampled_t)
 from .judge import ClaimRecord, Judgement, Requirement, judge
 from .renewal import STAGES, renew, stages_to_redo, trigger_counts, violation_trigger
 from .sampling import (bootstrap_metric_interval, calibrate_error_rate, calibrate_from_audit, jeffreys_interval,

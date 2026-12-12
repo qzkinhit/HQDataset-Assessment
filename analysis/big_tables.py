@@ -44,7 +44,7 @@ def records(R):
     for r in _jsonl(R, "results_datacomp.jsonl")[:1]: out["datacomp"] = r["n_pool"]
     for r in _wilds(R):
         if r["id"].startswith("civil"): out["civil"] = r["n_train"] + r["n_val"] + r["n"]
-        elif r["id"].startswith("cam"): out["camelyon"] = r["n_train"] + r["n_id"] + r["n_ood"]
+        elif r["id"].startswith("cam") and r.get("split", "patch") == "patch": out["camelyon"] = r["n_train"] + r["n_id"] + r["n_ood"]     # all 100000 patches
     M = _coco(R)
     if M: out["coco"] = max(r["n_train"] for r in M) + M[0]["n_test"]
     out.update(_load(R, "results_sizes_native.json") or {}); return out
@@ -186,8 +186,8 @@ def protocol_rows(R):
     if Q:
         a = lambda k: mean(r["macro_f1"] for r in Q["runs"] if r.get("k") == k and r.get("arm") == "runs_fixed_records")
         out["tepl"] = (a(480), a(1))
-    x = [r for r in W if r["id"].startswith("cam")]
-    if x: out["camelyon"] = (mean(r["score_id"] for r in x), mean(r["score_ood"] for r in x))
+    x = [r for r in W if r["id"].startswith("cam")]; xp = [r for r in x if r.get("split") == "patient"] or x     # held-out patients of the training hospitals when run
+    if x: out["camelyon"] = (mean(r["score_id"] for r in xp), mean(r["score_ood"] for r in xp))
     x = [r for r in W if r["id"].startswith("civil")]
     if x: out["civil"] = (mean(r["avg_acc"] for r in x), mean(r["worst_group_acc"] for r in x))
     x = [r for r in SY if r.get("gen") == "real" and "score_c101" in r]

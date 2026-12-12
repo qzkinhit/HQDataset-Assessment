@@ -27,6 +27,16 @@ def load_jsonl(name):
 
 
 @pytest.fixture(scope="module")
+def split_ratio():
+    """Test records per training record of the random splits of each table, for the corrected resampled t test."""
+    sizes = collections.defaultdict(list)
+    for r in load_jsonl("results_real_tables.jsonl"):
+        if "score" in r:
+            sizes[r["ds"]].append((r["n_test"], r["n0"]))
+    return {ds: float(np.mean([a for a, _ in v]) / np.mean([b for _, b in v])) for ds, v in sizes.items()}
+
+
+@pytest.fixture(scope="module")
 def table_scores():
     scores = collections.defaultdict(dict)
     for r in load_jsonl("results_real_tables.jsonl"):
@@ -35,7 +45,7 @@ def table_scores():
     return scores
 
 
-def test_paired_flags_reproduce_the_summary(table_scores):
+def test_paired_flags_reproduce_the_summary(table_scores, split_ratio):
     summary = load_json("tables_summary.json")
     comparisons = {}
     for (ds, model, action, f), by_seed in table_scores.items():
@@ -43,7 +53,7 @@ def test_paired_flags_reproduce_the_summary(table_scores):
             raw = table_scores[(ds, model, "keep", 0.0)]
             seeds = sorted(set(by_seed) & set(raw))
             comparisons[(ds, model, action, f)] = ([by_seed[s] for s in seeds], [raw[s] for s in seeds])
-    flags = paired_flags(comparisons)
+    flags = paired_flags(comparisons, test_to_train={k: split_ratio[k[0]] for k in comparisons})
     counts = collections.Counter(v.flag for v in flags.values())
     assert {k: counts.get(k, 0) for k in "PSN"} == summary["psn_all"]
     for action in ("repair_records", "delete_records"):
@@ -51,7 +61,7 @@ def test_paired_flags_reproduce_the_summary(table_scores):
         assert {k: c.get(k, 0) for k in "PSN"} == summary["psn_by_action"][action]
 
 
-def test_interaction_test_reproduces_the_summary(table_scores):
+def test_interaction_test_reproduces_the_summary(table_scores, split_ratio):
     summary = load_json("tables_summary.json")["interaction"]
     parts = ("repair_type_missing", "repair_type_domain", "repair_type_value", "repair_labels")
     experiments = {}
@@ -61,7 +71,7 @@ def test_interaction_test_reproduces_the_summary(table_scores):
             continue
         seeds = sorted(set.intersection(*(set(table_scores[c]) for c in columns)))
         experiments[(ds, model)] = dict(raw=[table_scores[columns[4]][s] for s in seeds], joint=[table_scores[columns[5]][s] for s in seeds],
-                                        single={a: [table_scores[(ds, model, a, 1.0)][s] for s in seeds] for a in parts})
+                                        single={a: [table_scores[(ds, model, a, 1.0)][s] for s in seeds] for a in parts}, test_to_train=split_ratio[ds])
     results = interaction_test(experiments)
     assert len(results) == summary["n"]
     verdicts = collections.Counter(r.verdict for r in results.values())

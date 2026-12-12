@@ -26,6 +26,12 @@ def max_task_gap_within_score_band(static_scores, task_scores, tolerance=0.5):
         best = max(best, points[maxima[0]][1] - points[minima[0]][1])
     return float(best)
 
+def resampled_p(d, ratio):
+    """Two-sided p value of the mean of paired differences over random splits, with the variance of the corrected resampled t test
+    (Nadeau and Bengio 2003): the variance is inflated by the ratio of test to training records, because the splits overlap."""
+    d = np.asarray(d, float); J = len(d); v = d.var(ddof=1) if J > 1 else 0.0
+    if J < 2 or not np.isfinite(v) or v == 0 or np.abs(d).sum() == 0: return 1.0
+    t = d.mean() / math.sqrt((1 / J + ratio) * v); return float(2 * stats.t.sf(abs(t), J - 1))
 path = sys.argv[1]; rows = []
 for l in open(path):
     try:
@@ -33,6 +39,7 @@ for l in open(path):
         if "score" in r: rows.append(r)
     except Exception: pass
 D = pd.DataFrame(rows)
+RATIO = (D.groupby("ds").n_test.mean() / D.groupby("ds").n0.mean()).to_dict()     # test records per training record, for the corrected test
 D["s_struct"] = 1 - D.rate_missing; D["s_format"] = 1 - D.rate_domain; D["s_auth"] = 1 - D.rate_value; D["s_label"] = 1 - D.rate_label
 D["P_data"] = 100 * (D.s_struct + D.s_format + D.s_auth + D.s_label + 4) / 8     # missing values, domain, value and label errors, the other 4 sub-indicators unmeasured
 D["scale"] = D.n_train / D.n0
@@ -48,14 +55,13 @@ for (d, m), g in G.groupby(["ds", "model"]):
         sp.append(dict(ds=d, model=m, rho=float(stats.spearmanr(g.P, g.score).statistic), span=float(g.score.max() - g.score.min())))
 SP = pd.DataFrame(sp); out["spearman"] = dict(n=len(SP), median=float(SP.rho.median()), q1=float(SP.rho.quantile(.25)), q3=float(SP.rho.quantile(.75)), neg=int((SP.rho < 0).sum()), lt03=int((SP.rho < .3).sum()), gt07=int((SP.rho > .7).sum()), min=float(SP.rho.min()), max=float(SP.rho.max()))
 out["spearman_list"] = SP.round(4).to_dict("records"); out["spearman_by_ds"] = SP.groupby("ds").rho.median().round(3).to_dict(); out["spearman_by_model"] = SP.groupby("model").rho.median().round(3).to_dict()
-# paired comparison of every action against keep, same seed, as in CleanML: P, S, N with Benjamini-Yekutieli
+# paired comparison of every action against keep, same seed, as in CleanML: P, S, N with the corrected resampled t test and Benjamini-Yekutieli
 K = D[D.action == "keep"].set_index(["ds", "model", "seed"]).score
 cmp = []
 for (d, m, a, f), g in D[D.action != "keep"].groupby(["ds", "model", "action", "f"]):
     x = g.set_index(["ds", "model", "seed"]).score; y = K.reindex(x.index); ok = y.notna(); dif = (x - y)[ok]
     if len(dif) < 3: continue
-    p = 1.0 if dif.abs().sum() == 0 else float(stats.ttest_rel(x[ok], y[ok]).pvalue)
-    if not np.isfinite(p): p = 1.0
+    p = resampled_p(dif.values, RATIO[d])
     cmp.append(dict(ds=d, model=m, action=a, f=f, delta=float(dif.mean()), p=p, dP=float(g.P_data.mean() - D[(D.ds == d) & (D.model == m) & (D.action == "keep")].P_data.mean())))
 def fdr_by(p):
     """Benjamini-Yekutieli adjusted p values, the correction CleanML uses."""
@@ -82,7 +88,7 @@ for (d, m), g in M.groupby(level=[0, 1]):
     single = sum(h[p] - h[("keep", 0.0)] for p in parts); joint = h[("repair_records", 1.0)] - h[("keep", 0.0)]; i = joint - single
     active = [p[0] for p in parts if float((h[p] - h[("keep", 0.0)]).abs().mean()) > 1e-9]
     if len(active) < 2: continue
-    t = stats.ttest_1samp(i, 0); inter.append(dict(ds=d, model=m, joint=float(joint.mean()), single=float(single.mean()), inter=float(i.mean()), p=float(t.pvalue) if np.isfinite(t.pvalue) else 1.0, n=len(h), active=len(active)))
+    inter.append(dict(ds=d, model=m, joint=float(joint.mean()), single=float(single.mean()), inter=float(i.mean()), p=resampled_p(i.values, RATIO[d]), n=len(h), active=len(active)))
 I = pd.DataFrame(inter)
 if len(I):
     I["q"] = fdr_by(I.p); out["interaction_list"] = I.round(5).to_dict("records"); out["interaction"] = dict(n=len(I), sig=int((I.q < .05).sum()), syn=int(((I.q < .05) & (I.inter > 0)).sum()), ant=int(((I.q < .05) & (I.inter < 0)).sum()), med_abs=float(I.inter.abs().median()), max_abs=float(I.inter.abs().max()), top=I.reindex(I.inter.abs().sort_values(ascending=False).index).head(6).round(6).to_dict("records"))

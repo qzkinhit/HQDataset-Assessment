@@ -2,7 +2,7 @@
 """Compute cross-experiment summary statistics and LaTeX macro values from stored results.
 Usage: insights.py [RESULTS_DIR]
 """
-import collections, json, os, sys
+import collections, json, math, os, sys
 import numpy as np, pandas as pd
 from scipy import stats
 
@@ -39,7 +39,7 @@ def static_score(df):
 
 def table_runs(R):
     """Runs of the tabular track, the coarse grid first, the finer fractions added where the coarse grid has no run with the same key."""
-    keep = ["ds", "model", "seed", "action", "f", "task", "score", "n_train", "n0", "rate_missing", "rate_domain", "rate_value", "rate_label", "rate_clean_records", "cell_error"]
+    keep = ["ds", "model", "seed", "action", "f", "task", "score", "n_train", "n0", "n_test", "rate_missing", "rate_domain", "rate_value", "rate_label", "rate_clean_records", "cell_error"]
     parts = [pd.DataFrame([r for r in _jsonl(R, fn) if "score" in r]) for fn in ("results_real_tables.jsonl", "results_tables_fine.jsonl")]
     D = pd.concat([p[keep] for p in parts if len(p)]).drop_duplicates(["ds", "model", "seed", "action", "f"]).reset_index(drop=True)
     D["P"] = static_score(D); return D
@@ -52,15 +52,23 @@ def fdr_by(p):
     o = np.argsort(p); c = np.sum(1 / np.arange(1, m + 1)); q = np.minimum(1, p[o] * m * c / np.arange(1, m + 1)); q = np.minimum.accumulate(q[::-1])[::-1]; r = np.empty(m); r[o] = q; return r
 
 
+def resampled_p(d, ratio):
+    """Two-sided p value of the mean of paired differences over random splits, with the variance of the corrected resampled t test
+    (Nadeau and Bengio 2003): the variance is inflated by the ratio of test to training records, because the splits overlap."""
+    d = np.asarray(d, float); J = len(d); v = d.var(ddof=1) if J > 1 else 0.0
+    if J < 2 or not np.isfinite(v) or v == 0 or np.abs(d).sum() == 0: return 1.0
+    t = d.mean() / math.sqrt((1 / J + ratio) * v); return float(2 * stats.t.sf(abs(t), J - 1))
+
+
 def paired_flags(D, base_action="keep"):
-    """Each version against the raw table of the same seed, paired t test and Benjamini-Yekutieli over all versions, as in tables_summary.py.
+    """Each version against the raw table of the same seed, corrected resampled t test and Benjamini-Yekutieli over all versions, as in tables_summary.py.
     flag N: significantly lower, P: significantly higher, S: no significant difference."""
     K = D[D.action == base_action].set_index(["ds", "model", "seed"]).score; Pk = D[D.action == base_action].groupby(["ds", "model"]).P.mean(); rows = []
+    ratio = (D.groupby("ds").n_test.mean() / D.groupby("ds").n0.mean()).to_dict()
     for (d, m, a, f), g in D[D.action != base_action].groupby(["ds", "model", "action", "f"]):
         x = g.set_index(["ds", "model", "seed"]).score; y = K.reindex(x.index); ok = y.notna(); dif = (x - y)[ok]
         if len(dif) < 3: continue
-        p = 1.0 if dif.abs().sum() == 0 else float(stats.ttest_rel(x[ok], y[ok]).pvalue)
-        rows.append(dict(ds=d, model=m, action=a, f=f, delta=float(dif.mean()), p=p if np.isfinite(p) else 1.0, dP=float(g.P.mean() - Pk.get((d, m), np.nan))))
+        rows.append(dict(ds=d, model=m, action=a, f=f, delta=float(dif.mean()), p=resampled_p(dif.values, ratio[d]), dP=float(g.P.mean() - Pk.get((d, m), np.nan))))
     C = pd.DataFrame(rows); C["q"] = fdr_by(C.p); C["flag"] = np.where(C.q >= SIG, "S", np.where(C.delta > 0, "P", "N")); return C
 
 
@@ -161,8 +169,8 @@ def sec1_random(R, D, C):
         G = X[X.fraction == frac].pivot_table(index=["ds", "model", "seed"], columns="action", values="score").dropna()
         pairs = []
         for (ds, m), g in G.groupby(level=[0, 1]):
-            dif = g["delete_records"] - g["random_delete"]; p = 1.0 if dif.abs().sum() == 0 else float(stats.ttest_rel(g["delete_records"], g["random_delete"]).pvalue)
-            pairs.append(dict(ds=ds, model=m, diff=float(dif.mean()), p=p if np.isfinite(p) else 1.0))
+            dif = g["delete_records"] - g["random_delete"]; sub = X[(X.fraction == frac) & (X.ds == ds)]
+            pairs.append(dict(ds=ds, model=m, diff=float(dif.mean()), p=resampled_p(dif.values, sub.n_test.mean() / sub.n0.mean())))
         Pp = pd.DataFrame(pairs); Pp["q"] = fdr_by(Pp.p)
         sh = X[X.fraction == frac].groupby(["ds", "action"])["shift"].mean().unstack()
         res[str(frac)] = dict(pairs=len(Pp), tables=int(Pp.ds.nunique()), selective_down=int((d_.flag == "N").sum()), selective_down_pct=float(100 * (d_.flag == "N").mean()),
@@ -422,6 +430,8 @@ def sec8(R):
         out_["post_below_sample"] = {int(n): int((g.poststratified < g["sample"]).sum()) for n, g in piv.groupby(level=0)}
         out_["post_above_sample_max_pp"] = float(100 * (piv.poststratified - piv["sample"]).max())
         cov = X[(X.method == "corrected") & (X.n == 50)].set_index(["ds", "detector"]).coverage; z = pd.DataFrame(dict(J=J, cov=cov)).dropna()
+        c400 = X[(X.method == "corrected") & (X.n == 400)].set_index(["ds", "detector"]).coverage; z4 = pd.DataFrame(dict(J=J, cov=c400)).dropna()
+        out_["rho_cov_sesp_400"] = _sp(z4.J, z4["cov"])[0] if len(z4) > 2 else None     # the same correlation with 400 labels
         out_["rho_cov_sesp"], out_["p_cov_sesp"] = _sp(z.J, z["cov"]); band = z[(z.J >= 1.7) & (z.J <= 1.95)]; out_["band_n"] = len(band); out_["band_cov"] = float(100 * band["cov"].mean())
         c200 = X[(X.method == "corrected") & (X.n == 200)].set_index(["ds", "detector"]).coverage; top = z.J.idxmax()
         out_["best"] = dict(ds=top[0], detector=top[1], sesp=float(z.J.max()), cov50=float(100 * z["cov"][top]), cov200=float(100 * c200[top]))
@@ -477,6 +487,9 @@ def compute(R):
     D = table_runs(R); TD = _tables(R)
     s1, G, C = sec1(R, D, TD)
     out = {"_version": SUMMARY_VERSION, "1": s1, "1_random": sec1_random(R, D, C), "2": sec2(R, D, G, TD), "3": sec3(R), "4": sec4(R), "5": sec5(R), "6": sec6(R), "7": sec7(R), "8": sec8(R), "main": sec_main(R)}
+    if "bike" in TD:     # the months that deleting every dirty tuple of Bike leaves without a single tuple
+        tb = TD["bike"]; dirty = tb["E"].any(axis=1) | tb["yE"]; mo = pd.to_numeric(tb["b"]["mnth"], errors="coerce").values; clean_by = pd.Series(~dirty).groupby(mo).sum()
+        out["bike_months"] = dict(kept_share=float(1 - dirty.mean()), clean_by_month={int(k): int(v) for k, v in clean_by.items()}, months_without_clean=[int(k) for k, v in clean_by.items() if v == 0])
     return json.loads(json.dumps(out, default=lambda o: o.item() if hasattr(o, "item") else str(o)))
 
 
@@ -586,7 +599,7 @@ def macros_from(S):
     if "detectors" in g:
         z = g["detectors"]; pb = list(z["post_below_sample"].values())
         M.update(InsDetPairs=str(z["pairs"]), InsDetCorBelow=str(z["corrected_below_sample"].get("200")), InsDetPostBelow=str(z["post_below_sample"].get("200")), InsDetPostBelowLo=str(min(pb)), InsDetPostBelowHi=str(max(pb)),
-                 InsDetCovRho=f2(z["rho_cov_sesp"]), InsDetCovP=fp(z["p_cov_sesp"]), InsDetBandN=str(z["band_n"]), InsDetBandCov=f1(z["band_cov"]), InsDetBestSeSp=f"{z['best']['sesp']:.3f}",
+                 InsDetCovRho=f2(z["rho_cov_sesp"]), InsDetCovRhoFour=f2(z["rho_cov_sesp_400"]), InsDetCovP=fp(z["p_cov_sesp"]), InsDetBandN=str(z["band_n"]), InsDetBandCov=f1(z["band_cov"]), InsDetBestSeSp=f"{z['best']['sesp']:.3f}",
                  InsDetBestCovFifty=f1(z["best"]["cov50"]), InsDetBestCovTwoHundred=f1(z["best"]["cov200"]), InsDetSmartSeSp=f"{z['d1']['smartfactory']:.3f}", InsDetBikeSeSp=f"{z['d1']['bike']:.3f}")
         M.update(InsDetSmartGap=f"{z['d1']['smartfactory'] - 1:.3f}", InsDetBikeGap=f"{abs(z['d1']['bike'] - 1):.3f}", InsDetBestGap=f"{z['best']['sesp'] - 1:.3f}")     # recall minus false positive rate, which is s_e + s_p - 1
         if "pooled_cov" in z: M.update(InsDetPoolCovFifty=f1(z["pooled_cov"]["n50"]), InsDetPoolCovEight=f1(z["pooled_cov"]["n800"]))
@@ -614,6 +627,7 @@ def macros_from(S):
         x = r["by_fraction"]["1.0"]; put("InsRndShiftRatio", x["shift_selective"], x["shift_random"])
         nk = x.get("n_train_deleted", {}); na = x.get("n_train_all", {})
         if "bike" in nk and "bike" in na: put("InsBikeTrainKeptPct", nk["bike"], na["bike"], f0, 100)
+    if S.get("bike_months", {}).get("months_without_clean"): M["InsBikeEmptyN"] = str(len(S["bike_months"]["months_without_clean"]))
     a1 = S["1"]
     if "titanic" in a1: put("InsTitanicRemovedPct", a1["titanic"]["removed"], a1["titanic"]["records"], f0, 100)
     if ls:

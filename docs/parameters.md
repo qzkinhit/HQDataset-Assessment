@@ -21,7 +21,7 @@ This page lists the hyperparameters, split rules and preprocessing settings of a
 | Equal numbers | Relative difference of at most $10^{-9}$ counts as equal |
 | Error types | Missing token, out of domain, wrong value in domain. The domain is the clean value set for categorical columns and the clean range for numeric columns |
 | Numeric preprocessing | Median imputation and `StandardScaler` |
-| Categorical preprocessing | Most frequent imputation and `OneHotEncoder` with `max_categories=30` |
+| Categorical preprocessing | Most frequent imputation and `OneHotEncoder` with `max_categories=100` |
 | Metric | Macro-F1 for classification, $R^2$ for regression |
 | Threads | One thread per process, `--procs` 44 |
 
@@ -41,12 +41,12 @@ Gradient boosting with automatic early stopping on more than 10000 records turns
 
 | Parameter | Value |
 |---|---|
-| Static score | $P=\tfrac{100}{8}(s_{\mathrm{struct}}+s_{\mathrm{format}}+s_{\mathrm{auth}}+5)$, the other five items at full marks |
+| Static score | $P=\tfrac{100}{8}(s_{\mathrm{struct}}+s_{\mathrm{format}}+s_{\mathrm{auth}}+s_{\mathrm{label}}+4)$, the share of tuples without missing values, without out-of-domain values, without wrong values in the domain and with a correct label, the other four items at full marks. The same formula gives the static score in `analysis/insights.py`, `analysis/summaries.py`, `analysis/big_tables.py` and `figures/plot_results.py` |
 | Spearman correlation | Per dataset and model across states, with more than 2 distinct scores and at least 6 states |
-| Paired comparison | Paired t test against `keep`, at least 3 seeds, Benjamini and Yekutieli correction over all comparisons, level 0.05 |
+| Paired comparison | Against `keep` on the same random splits, at least 3 seeds, corrected resampled t test of Nadeau and Bengio (2003), whose variance is inflated by the ratio of test to training records because the splits overlap, then Benjamini and Yekutieli correction over all comparisons, level 0.05. Deletion against random deletion of as many tuples uses the same test |
 | Static score goes up | Change above $10^{-6}$ |
 | Same static score | States within 0.5 points |
-| Interaction | Comparisons with at least 3 runs and at least 2 error types with a mean absolute change above $10^{-9}$, one-sample t test, the same correction and level |
+| Interaction | Comparisons with at least 3 runs and at least 2 error types with a mean absolute change above $10^{-9}$, corrected resampled t test of the interaction values, the same correction and level |
 
 ## Decision value, `study/run_decision.py`
 
@@ -245,7 +245,8 @@ Gradient boosting with automatic early stopping on more than 10000 records turns
 |---|---|
 | Camelyon17 subset | 80000 training patches and 10000 held-out patches of the training hospitals, 10000 patches of the official test hospital, row groups from `default_rng(17)` |
 | Camelyon17 model | ResNet-18 with the ImageNet stem, trained from scratch, 10 epochs, batch size 128, SGD with learning rate 0.1, momentum 0.9, weight decay $5\times 10^{-4}$ and Nesterov, `OneCycleLR`, flips per batch |
-| Camelyon17 scores | Accuracy and Macro-F1 on the held-out patches and on the test hospital |
+| Camelyon17 split by patient | `"split": "patient"` holds out whole patients of the training hospitals. Random patient sets are drawn with `default_rng([seed, 300])` until one holds 9000 to 10000 patches, a tumor share between 0.4 and 0.6 and patients of all three hospitals, and 80000 training patches are drawn from the other patients. Ten seeds, the paper reports this split |
+| Camelyon17 scores | Accuracy and Macro-F1 on the held-out patches or patients and on the test hospital |
 | CivilComments features | TF-IDF with sublinear term frequency, `min_df=5`, word pairs, 300000 features, fitted on the training part |
 | CivilComments models | `LogisticRegression(solver="saga", max_iter=30, tol=1e-3)`, and XGBoost on the 5000 words with the highest chi square, `n_estimators=200`, `max_depth=6`, `learning_rate=0.2`, `subsample=0.8`, `colsample_bytree=0.5` |
 | CivilComments scores | Average accuracy, worst-group accuracy over the 16 groups of WILDS, Macro-F1 |

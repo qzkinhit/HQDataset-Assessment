@@ -7,7 +7,6 @@ The table collects representative studies that measure a static quality indicato
 | [Li et al. 2021] | 14 tables, real | Share of positive effects, missing 49%, duplicates 11% | Cond. | Error type, method |
 | [Neutatz et al. 2022] | CleanML, AutoML | Imputation gains at most 1% | Cond. | AutoML adapts |
 | [Guha et al. 2023] | 5 tables, real | Accuracy worse 13%, fairness worse 37% | Conflict | Fairness metric |
-| [Mohammed et al. 2025] | 10 tables, injected | Over 25 points against under 5 points | Cond. | Dimension, method |
 | [Karlaš et al. 2020] | 4 tables, missing | HoloClean closes from minus 64% to 11% of the gap | Conflict | Task awareness |
 | [Ni et al. 2024] | 12 tables, correlation | Error drop rate (EDR) correlates at 0.53 in classification, 0.12 in clustering | Cond. | Task type |
 | [Recht et al. 2019] | CIFAR-10, ImageNet | Same procedure, down 3% to 15% | Conflict | Distribution gap |
@@ -30,7 +29,6 @@ The criterion changes the direction of a filter in the corpus studies, and the t
 - [Li et al. 2021] Peng Li, Xi Rao, Jennifer Blase, et al. CleanML: a study for evaluating the impact of data cleaning on ML classification tasks. 37th IEEE International Conference on Data Engineering, pp. 13-24, 2021.
 - [Li et al. 2024] Jeffrey Li, Alex Fang, Georgios Smyrnis, et al. DataComp-LM: in search of the next generation of training sets for language models. Advances in Neural Information Processing Systems, 2024.
 - [Liang et al. 2026] Hao Liang, Qifeng Cai, Yibo Lin, et al. DataPrep-Bench: benchmarking LLMs as training data preparators. ArXiv:2607.20465, 2026.
-- [Mohammed et al. 2025] Sedir Mohammed, Lukas Budach, Moritz Feuerpfeil, et al. The effects of data quality on machine learning performance on tabular data. Inf Syst, vol. 132, pp. 102549, 2025.
 - [Mohri et al. 2026] Christopher Mohri, John C. Duchi, Tatsunori Hashimoto. A bitter lesson for data filtering. Advances in Neural Information Processing Systems (NeurIPS), 2026.
 - [Montesuma et al. 2026] Eduardo Fernandes Montesuma, Michela Mulas, Fred Ngolè Mboula, et al. Benchmarking domain adaptation for chemical processes on the Tennessee Eastman process. Machine Learning and Principles and Practice of Knowledge Discovery in Databases: International Workshops of ECML PKDD 2024, pp. 307-322, 2026.
 - [Neutatz et al. 2022] Felix Neutatz, Binger Chen, Yazan Alkhatib, et al. Data cleaning and AutoML: would an optimizer choose to clean?. Datenbank-Spektrum, vol. 22, no. 2, pp. 121-130, 2022.

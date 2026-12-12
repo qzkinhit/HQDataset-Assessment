@@ -70,6 +70,18 @@ def compute(path=ITEMS):
     full = [r for f in files if f not in DRAFT_OR_PREVIEW for r in by[f]]     # the issued documents read in full
     numbers["full_text"] = dict(files=[f for f in files if f not in DRAFT_OR_PREVIEW], items=len(full), declared_or_matched_pct=round(100 * sum(r["given"] in ("L1", "L2") for r in full) / len(full), 1),
                                 needed_higher_pct=round(100 * sum(rank(r["needed"]) > rank(r["given"]) > 0 for r in full) / len(full), 1))
+    # items whose needed level is above the given level, by step, under the literal reading and with each document counting equally
+    gap = [r for r in kept if rank(r["needed"]) > rank(r["given"])]
+    steps = collections.Counter(f'{r["given"]}>{r["needed"]}' for r in gap)
+    share = lambda test, rs: sum(1 for r in rs if test(r)) / len(rs)
+    higher = lambda r: rank(r["needed"]) > rank(r["given"])
+    literal = lambda r: higher(r) and r["form"] != "doc_presence"     # a clause that checks only whether a statement exists needs no more than its given level
+    numbers["needed_higher"] = dict(items=len(gap), pct=round(100 * len(gap) / len(kept), 1), by_step=dict(steps.most_common()),
+                                    share_question_judged_without_probability_sample=sum(r["given"] == "L2" and r["needed"] == "L3" for r in gap),
+                                    literal_items=sum(literal(r) for r in kept), literal_pct=round(100 * share(literal, kept), 1),
+                                    document_weighted_pct=round(100 * sum(share(higher, by[f]) for f in files) / len(files), 1),
+                                    literal_document_weighted_pct=round(100 * sum(share(literal, by[f]) for f in files) / len(files), 1))
+    numbers["document_weighted"] = dict(declared_or_matched_pct=round(100 * sum(share(lambda r: r["given"] in ("L1", "L2"), by[f]) for f in files) / len(files), 1))
     groups = dict(all=items, domestic=[r for r in items if r["file"] not in INTERNATIONAL], international=[r for r in items if r["file"] in INTERNATIONAL])
     rounds = {g: dict(items=len(rs), **{c: agreement([(r["round1"][c], r["round2"][c]) for r in rs]) for c in CODES}) for g, rs in groups.items()}
     rounds["items_with_disagreement"] = sum(r["round1"] != r["round2"] for r in items)
@@ -101,6 +113,11 @@ def report(s):
               f"Items of given level L5: {x['given_L5']}, items that read a version with one aspect of the data changed: {x['reading_a_version_with_one_change']}",
               f"Items of given level L4: {join(x['given_L4'])}",
               f"Items of needed level L4 or L5: {x['needed_L4_or_L5']} in {len(x['files_with_needed_L4_or_L5'])} documents ({join(x['files_with_needed_L4_or_L5'])})",
+              f"Items with a needed level above the given level: {x['needed_higher']['items']} ({x['needed_higher']['pct']}%), "
+              f"{x['needed_higher']['document_weighted_pct']}% with each document counting equally, by step " + join(f"{k} {v}" for k, v in x["needed_higher"]["by_step"].items()),
+              f"Under the literal reading, where a documentation item checks only whether a statement exists: {x['needed_higher']['literal_items']} items ({x['needed_higher']['literal_pct']}%), "
+              f"{x['needed_higher']['literal_document_weighted_pct']}% with each document counting equally",
+              f"Items of given level L1 or L2 with each document counting equally: {x['document_weighted']['declared_or_matched_pct']}%",
               "", "Agreement of the two coding rounds", f"{'Items':22s}{'Code':>8s}{'Agreement (%)':>15s}{'Kappa':>8s}{'Disagreements':>15s}"]
     for g in ("all", "domestic", "international"):
         for c in CODES:

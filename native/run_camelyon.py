@@ -1,11 +1,27 @@
 #!/usr/bin/env python3
-"""WILDS Camelyon17 subset (Koh et al. 2021), real tissue patches and a real shift between hospitals, nothing is injected. ResNet-18 is trained from scratch on images of the training hospitals and scored on an in-distribution hold-out of those hospitals and on the official test hospital."""
+"""WILDS Camelyon17 subset (Koh et al. 2021), real tissue patches and a real shift between hospitals, nothing is injected. ResNet-18 is trained from scratch on images of the training hospitals and scored on an in-distribution hold-out of those hospitals and on the official test hospital.
+With "split": "patient" the hold-out consists of whole patients of the training hospitals, and no training patch comes from them."""
 import argparse, fcntl, json, os, time
 import numpy as np, torch, torch.nn as nn, torch.nn.functional as F
 from sklearn.metrics import f1_score
 torch.backends.cudnn.benchmark = True
 ap = argparse.ArgumentParser(); ap.add_argument("--job"); ap.add_argument("--out"); A = ap.parse_args(); J = json.loads(A.job); ROOT = os.environ.get("HQD_ROOT", "."); seed = J["seed"]; EPOCHS = J.get("epochs", 10); t0 = time.time(); device = "cuda"
-torch.manual_seed(seed); np.random.seed(seed); X = np.load(f"{ROOT}/camelyon_x.npy"); m = np.load(f"{ROOT}/camelyon_meta.npz"); y, part = m["y"].astype(np.int64), m["part"]; tr = np.where(part == 0)[0]
+def patient_split(m, seed, hold=10000, train=80000):
+    """Random patient sets of the training hospitals are drawn until one holds 9000 to 10000 patches, a tumour share between 0.4 and 0.6 and patients of all three hospitals.
+    The training set is 80000 patches drawn from the other patients, the test hospital is unchanged."""
+    pool = np.where(m["part"] < 2)[0]; pat = m["patient"][pool]; P = np.unique(pat); g = np.random.default_rng([seed, 300]); cnt = {q: int((pat == q).sum()) for q in P}
+    while True:
+        s, n = [], 0
+        for q in g.permutation(P):
+            if n + cnt[q] <= hold: s.append(q); n += cnt[q]
+        h = pool[np.isin(pat, s)]
+        if n >= 0.9 * hold and 0.4 <= m["y"][h].mean() <= 0.6 and len(np.unique(m["center"][h])) == 3: break
+    rest = pool[~np.isin(pat, s)]; tr = np.sort(g.choice(rest, train, replace=False)); part = np.full(len(m["part"]), -1, np.int8); part[tr] = 0; part[h] = 1; part[m["part"] == 2] = 2
+    assert not set(m["patient"][h]) & set(m["patient"][tr])
+    return part, sorted(int(q) for q in s)
+torch.manual_seed(seed); np.random.seed(seed); X = np.load(f"{ROOT}/camelyon_x.npy"); m = np.load(f"{ROOT}/camelyon_meta.npz"); y, part = m["y"].astype(np.int64), m["part"]; HOLD = None
+if J.get("split") == "patient": part, HOLD = patient_split(m, seed)
+tr = np.where(part == 0)[0]
 MEAN = torch.tensor([0.485, 0.456, 0.406], device=device).view(1, 3, 1, 1); STD = torch.tensor([0.229, 0.224, 0.225], device=device).view(1, 3, 1, 1)
 def to_t(ids): return ((torch.from_numpy(X[ids].transpose(0, 3, 1, 2)).to(device, non_blocking=True).float() / 255.0) - MEAN) / STD
 class Block(nn.Module):
@@ -26,7 +42,7 @@ while s < steps:
         if np.random.random() < .5: x = x.flip(2)
         with torch.amp.autocast("cuda"): loss = F.cross_entropy(net(x), yb)
         opt.zero_grad(set_to_none=True); scaler.scale(loss).backward(); scaler.step(opt); scaler.update(); sch.step(); s += 1
-net.eval(); r = dict(J, ds="camelyon17", group="image", task="cls", model="resnet18", n_train=int(len(tr)))
+net.eval(); r = dict(J, ds="camelyon17", group="image", task="cls", model="resnet18", n_train=int(len(tr)), split=J.get("split", "patch"), hold_patients=HOLD)
 for name, v in (("id", 1), ("ood", 2)):
     ids = np.where(part == v)[0]
     with torch.no_grad(), torch.amp.autocast("cuda"): p = torch.cat([net(to_t(ids[i:i + 500])).argmax(1) for i in range(0, len(ids), 500)]).cpu().numpy()

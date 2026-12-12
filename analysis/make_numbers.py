@@ -189,13 +189,16 @@ if Cm:
     from scipy import stats as _st
     G_ = {}
     for r in Cm: G_.setdefault((r["ds"], r["error_type"], r["model"], r["method"]), {})[r["seed"]] = r["test"]
+    RT_ = {d: mean([r["n_test"] / r["n_train"] for r in Cm if r["ds"] == d and r.get("n_train")]) for d in {r["ds"] for r in Cm}}     # test records per training record, for the corrected resampled t test
     P_ = []
     for k_, v in G_.items():
         if k_[3] == "dirty": continue
         b_ = G_.get((k_[0], k_[1], k_[2], "dirty"), {}); ss = sorted(set(v) & set(b_))
         if len(ss) >= 3:
             d_ = [v[x] - b_[x] for x in ss]
-            P_.append((1.0 if all(abs(x) < 1e-12 for x in d_) else float(_st.ttest_1samp(d_, 0).pvalue), mean(d_)))
+            rt = RT_[k_[0]]
+            vd = statistics.variance(d_); tt = mean(d_) / math.sqrt((1 / len(d_) + rt) * vd) if vd > 0 else 0.0
+            P_.append((1.0 if all(abs(x) < 1e-12 for x in d_) or vd == 0 else float(2 * _st.t.sf(abs(tt), len(d_) - 1)), mean(d_)))
     m_ = len(P_); cm_ = sum(1 / (i + 1) for i in range(m_)); order = sorted(range(m_), key=lambda i: P_[i][0]); q_ = [1.0] * m_; low = 1.0
     for rank, i in reversed(list(enumerate(order))):
         low = min(low, P_[i][0] * m_ * cm_ / (rank + 1)); q_[i] = low
@@ -211,7 +214,9 @@ if Cm:
 
 W_ = jsonl("results_wilds.jsonl")
 x_ = [r for r in W_ if str(r.get("ds", "")).startswith("camelyon")]
-if x_: N["CamID"] = f3(mean(r["score_id"] for r in x_)); N["CamOOD"] = f3(mean(r["score_ood"] for r in x_))
+xp_ = [r for r in x_ if r.get("split") == "patient"]; xr_ = [r for r in x_ if r.get("split", "patch") == "patch"]     # held-out patients, and random patches of the training hospitals
+if xp_: N["CamID"] = f3(mean(r["score_id"] for r in xp_)); N["CamOOD"] = f3(mean(r["score_ood"] for r in xp_)); N["CamPatLow"] = f"{min(r['score_id'] for r in xp_):.2f}"; N["CamPatN"] = f"{len(xp_)}"
+if xr_: N["CamPatchID"] = f3(mean(r["score_id"] for r in xr_)); N["CamPatchOOD"] = f3(mean(r["score_ood"] for r in xr_))
 x_ = [r for r in W_ if str(r.get("ds", "")).startswith("civil")]
 if x_: N["CivAvg"] = f3(mean(r["avg_acc"] for r in x_)); N["CivWorst"] = f3(mean(r["worst_group_acc"] for r in x_)); N["CivGap"] = f3(mean(r["avg_acc"] for r in x_) - mean(r["worst_group_acc"] for r in x_))
 Sy = [r for r in jsonl("results_synth.jsonl") if "error" not in r]

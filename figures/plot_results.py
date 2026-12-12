@@ -129,7 +129,7 @@ def scale(fig, im, x, y, w, tk=(-40, -10, -2, 0, 2, 10, 40)):
     """The thin colour bar above a pair of heat maps, on the scale of the cells."""
     cax = box(fig, x, y, w, .055); tk = list(tk); cb = fig.colorbar(im, cax=cax, orientation="horizontal"); cb.set_ticks(tk, labels=[str(t).replace("-", "−") for t in tk]); cb.minorticks_off(); cb.ax.tick_params(labelsize=7.0, length=1.2, pad=.6); cb.ax.xaxis.set_ticks_position("top"); cb.outline.set_linewidth(.6); fig.text((x + w + .03) / W, (y + .03) / fig.get_figheight(), "pp", fontsize=7.2, va="center")
 # (b) deletion of all records with errors against deletion of as many random records, per table and model: the paired t test over seeds and the
-# Benjamini-Yekutieli correction over the pairs of sec1_random in insights.py, fraction 1.0. Up triangle: the selective deletion is significantly better
+# corrected resampled t test and Benjamini-Yekutieli correction over the pairs of sec1_random in insights.py, fraction 1.0. Up triangle: the selective deletion is significantly better
 import insights as INS
 def random_delete_pairs(frac=1.0):
     import pandas as pd
@@ -140,8 +140,8 @@ def random_delete_pairs(frac=1.0):
     if not {"delete_records", "random_delete"} <= set(Gp.columns): return []
     out = []
     for (ds_, m_), g_ in Gp.groupby(level=[0, 1]):
-        dif = g_["delete_records"] - g_["random_delete"]; p = 1.0 if dif.abs().sum() == 0 else float(ss.ttest_rel(g_["delete_records"], g_["random_delete"]).pvalue)
-        out.append(dict(ds=ds_, model=m_, diff=float(dif.mean()), p=p if np.isfinite(p) else 1.0))
+        dif = g_["delete_records"] - g_["random_delete"]; sub_ = X_[((X_.fraction - frac).abs() < 1e-9) & (X_.ds == ds_)]
+        out.append(dict(ds=ds_, model=m_, diff=float(dif.mean()), p=INS.resampled_p(dif.values, sub_.n_test.mean() / sub_.n0.mean())))     # corrected resampled t test, as in insights.py
     for r_, q_ in zip(out, INS.fdr_by([r_["p"] for r_ in out])): r_["q"] = float(q_)
     return out
 RDP = random_delete_pairs(); science["random_delete_1.0"] = RDP; col_ = {m: j for j, (m, _) in enumerate(MOD)}; row_ = {ds: i for i, (ds, _) in enumerate(DS)}

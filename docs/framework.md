@@ -37,7 +37,7 @@ This section gives Definitions 1 to 10 of the paper and keeps their numbers.
 | L4 | Task-tested | A given model is trained on the dataset and task utility is measured on held-out data of the target scene | The model reaches a score in the given scene |
 | L5 | Interventional | One aspect of the data changes while the other conditions stay fixed, and the task utilities are compared | The change produces a gain |
 
-In the package the levels are `AssessmentLevel.L1` to `AssessmentLevel.L5`. A higher level does not replace a lower one, because a model score says nothing about a license. A score without uncertainty and usage context cannot be compared across datasets, institutions or versions.
+In the package the levels are `AssessmentLevel.L1` to `AssessmentLevel.L5`. The levels answer five questions of growing scope, whether the documents state a property, whether the statements agree with the data, what share of the whole object has the property, whether the version serves a task, and which change of the data causes a difference in utility. Each level adds one object of inference to the one below it, the data, the population, the usage context and a cause. The order ranks scope, and reliability is the separate uncertainty field of the claim, so an L2 match of a license against its source is exact while an L3 estimate from 50 labeled records may carry a wide interval. A higher level replaces a lower one only for the same question, and a model score says nothing about a license. A score without uncertainty and usage context cannot be compared across datasets, institutions or versions.
 
 The following claim comes from the running example, and `examples/tep_assessment.py` prints it. The object is the classic TEP test set, the dimension is annotation accuracy, the measure is the accuracy of labels taken from file names, the estimate is 0.841 from a full scan, the level is L3, and the usage context is fault diagnosis with Macro-F1, a split by run as reference, the random forest of the example and the base operating mode.
 
@@ -146,7 +146,7 @@ Input is a raw table $D_0$, a set of error types $\mathcal{K}$, a model $f$, a s
 
 1. For each run $s$, let $y_0$ be the task score on $D_0$, $y_k$ the score after repairing only type $k$, and $y_J$ the score after repairing all types.
 2. Set $I_s=(y_J-y_0)-\sum_{k\in\mathcal{K}}(y_k-y_0)$.
-3. Run a two-sided t test on $\{I_s\}$ and correct all comparisons together by Benjamini and Yekutieli to get $p_{\mathrm{BY}}$.
+3. Run a two-sided t test on $\{I_s\}$, the corrected resampled t test of Nadeau and Bengio (2003) when the runs are overlapping random splits with a known ratio of test to training records, and correct all comparisons together by Benjamini and Yekutieli to get $p_{\mathrm{BY}}$.
 4. If $p_{\mathrm{BY}}<\alpha$, the verdict is synergy for $\bar{I}>0$ and antagonism for $\bar{I}<0$. Otherwise no interaction is detected.
 
 `paired_flags` compares an action with the raw table in the same way and flags it as positive, not significant or negative, following CleanML.

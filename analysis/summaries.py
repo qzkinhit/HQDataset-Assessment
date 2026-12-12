@@ -105,10 +105,10 @@ if len(fine) >= len(rows): rows = fine   # same runs and scores with more valida
 if rows:
     G = collections.defaultdict(dict)
     for r in rows: G[(r["ds"], r["model"], r["seed"])][(r["action"], r["f"])] = r
-    def replay(task, ns, only=None):
+    def replay(task, ns, only=None, keep=None):
         out = {"static": [], "oracle": [], **{n: [] for n in ns}}
         for k, arms in G.items():
-            if ("keep", 0.0) not in arms or len(arms) < 14 or arms[("keep", 0.0)]["task"] != task or (only and k[0] != only): continue
+            if ("keep", 0.0) not in arms or len(arms) < 14 or arms[("keep", 0.0)]["task"] != task or (only and k[0] != only) or (keep and not keep(k)): continue
             base = arms[("keep", 0.0)]["test"]; P = lambda r: r["rate_missing"] + r["rate_domain"] + r["rate_value"] + r["rate_label"]; s0 = min(arms.values(), key=lambda r: (P(r), -r["n_train"])); out["static"].append(s0["test"] - base); out["oracle"].append(max(r["test"] for r in arms.values()) - base)
             for n in ns:
                 def v(r):
@@ -122,6 +122,11 @@ if rows:
     for ds, tag in (("flights", "Flights"), ("hospitals", "Hospitals")):
         o = replay("cls", (100,), ds)
         if o["static"]: D[f"Dec{tag}"] = f"{100 * m(o[100]):.1f}"; D[f"Dec{tag}Static"] = f"{100 * m(o['static']):.1f}"; D[f"Dec{tag}Ratio"] = f"{m(o[100]) / m(o['static']):.1f}"
+    # where the advantage of the task test comes from: the two tables whose clean attributes determine the target, and KNN
+    DEP = ("flights", "hospitals")
+    for tag, keep in (("Other", lambda k: k[0] not in DEP), ("Knn", lambda k: k[1] == "knn"), ("NoKnn", lambda k: k[1] != "knn")):
+        o = replay("cls", (100,), keep=keep); D[f"Dec{tag}Static"] = f"{100 * m(o['static']):.2f}".replace("-", "$-$"); D[f"Dec{tag}Task"] = f"{100 * m(o[100]):.2f}".replace("-", "$-$")
+    D["DecOtherN"] = f"{len({k[0] for k, a in G.items() if ('keep', 0.0) in a and a[('keep', 0.0)]['task'] == 'cls' and k[0] not in DEP})}"
     # the size at which the mean gain on the classification tables passes the static rule, and the tables where a task test is not below it
     SZ = sorted({int(x) for r in rows for x in r["val"]}); allc = replay("cls", SZ); cross = [n for n in SZ if m(allc[n]) >= m(allc["static"])]
     if cross: D["DecCrossN"] = f"{cross[0]}"
