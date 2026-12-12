@@ -324,7 +324,7 @@ python native/static_images.py --native $DIR --cifar100 $DIR/cifar-100-python.ta
 python analysis/summaries.py results
 python analysis/make_numbers.py results                 # 正文中的全部数字，输出 JSON
 python analysis/print_tables.py                         # 按数据集输出的表格
-python analysis/print_tables.py --latex                 # 论文表 III 和表 IV 的 LaTeX
+python analysis/print_tables.py --latex                 # 论文表 IV 与补充材料数据集目录的 LaTeX
 python figures/plot_results.py results figures/plots    # 单个子图 res_*.pdf 组成图 4 到图 8
 python native/audit_native.py results                   # 原生数据上各组测评的完成情况与作业清单的比较
 python analysis/stored_runs.py --update docs/parameters.md
@@ -356,12 +356,14 @@ python analysis/stored_runs.py --update docs/parameters.md
 | 图 8(a), (b)，C4 上的筛选和模型规模 | `results/results_corpus.jsonl` | `corpus/run_corpus.py`，`figures/plot_results.py` | 网页语料和 DCLM，数字、表和图 |
 | 图 8(c)，合成图像 | `results/results_synth.jsonl` | `study/run_synth.py`，`figures/plot_results.py` | 合成图像、保真度和图像版本的回放，数字、表和图 |
 | 图 8(d)，图文数据的筛选 | `results/results_datacomp.jsonl`，`results/results_mirflickr.jsonl` | `native/run_datacomp.py`，`native/run_mirflickr.py`，`figures/plot_results.py` | COCO 图文对和图文数据池，数字、表和图 |
-| 表 I，四类数据质量标准 | `docs/standards.md` | | |
-| 表 II，五类测评方法的比较 | `docs/framework_zh.md` | | |
-| 表 III，54 个公开数据集 | `results/table_sizes.json`，`results/results_sizes_native.json`，`results/label_errors.json`，`results/results_audioset_labels.json`，`results/case_tep.json`，`results/results_rieth.json`，`results/results_taxi.json`，`results/corpus_stats.json`，`results/results_cleanml.jsonl`，`results/results_datacomp.jsonl`，`results/results_wilds.jsonl`，`results/results_multimodal.jsonl` | `analysis/datasets.py`，`analysis/big_tables.py` | `python analysis/print_tables.py --latex` |
+| 表 I，最接近的已有综述 | `docs/literature_search.md` | | |
+| 表 II，四类数据质量标准 | `docs/standards.md` | | |
+| 表 III，五类测评方法的比较 | `docs/framework_zh.md` | | |
+| 补充材料表 S3，54 个公开数据集 | `results/table_sizes.json`，`results/results_sizes_native.json`，`results/label_errors.json`，`results/results_audioset_labels.json`，`results/case_tep.json`，`results/results_rieth.json`，`results/results_taxi.json`，`results/corpus_stats.json`，`results/results_cleanml.jsonl`，`results/results_datacomp.jsonl`，`results/results_wilds.jsonl`，`results/results_multimodal.jsonl` | `analysis/datasets.py`，`analysis/big_tables.py` | `python analysis/print_tables.py --latex` |
 | 表 IV，各数据集的测评结果 | `results/tables_summary.json`，`results/static_native.json`，`results/corpus_static.json`，`results/dataset_docs.json`，`results/results_decision_fine.jsonl`，`results/results_versions.jsonl`，`results/results_cleanml.jsonl`，`results/results_corpus.jsonl`，`results/results_taxi.json`，`results/results_datacomp.jsonl`，`results/results_mirflickr.jsonl`，`results/case_tep.json`，`results/results_rieth.json`，`results/results_wilds.jsonl`，`results/results_synth.jsonl`，`results/results_vision.jsonl`，`results/results_fair.json`，`results/results_multimodal.jsonl`，`results/label_errors.json` | `analysis/datasets.py`，`analysis/big_tables.py` | `python analysis/print_tables.py --latex` |
-| 表 V，10 项标准 402 个条款的证据层级 | `data/requirements/items.jsonl` | `analysis/requirement_levels.py` | `python analysis/requirement_levels.py` |
-| 表 VI，常见预设、实证发现与测评准则 | `results/insights_summary.json`，`results/tables_summary.json`，`data/requirements/items.jsonl` | `analysis/insights.py`，`analysis/requirement_levels.py` | 数字、表格和图 |
+| 表 V，数据改变与任务效用的代表性证据 | `docs/published_results.md` | | |
+| 表 VI，10 项标准 402 个条款的证据层级 | `data/requirements/items.jsonl` | `analysis/requirement_levels.py` | `python analysis/requirement_levels.py` |
+| 表 VII，常见预设、实证发现与测评准则 | `results/insights_summary.json`，`results/tables_summary.json`，`data/requirements/items.jsonl` | `analysis/insights.py`，`analysis/requirement_levels.py` | 数字、表格和图 |
 | 正文中的数字 | `results/numbers_*.json`，`results/tables_summary.json`，`results/insights_summary.json`，`results/results_random_delete.jsonl` | `analysis/summaries.py`，`analysis/insights.py`，`study/run_random_delete.py`，`analysis/make_numbers.py` | 数字、表格和图 |
 | 论文中计算得到的数字 | | `hqd_assess/`，`tests/test_paper_numbers.py` | `pytest tests/test_paper_numbers.py` |
 

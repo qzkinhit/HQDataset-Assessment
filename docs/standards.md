@@ -44,7 +44,7 @@ The table shows three links for further work. The documentation items and conten
 
 ## Requirement items of the assessment documents
 
-Section 6.1 of the paper assigns assessment levels to all quality requirements of 10 assessment documents, which Table 5 counts. The technical documents TC609-5-2025-02 to TC609-5-2025-04 address the same subjects as G48563, G48561 and G48562 and are not coded. [data/requirements/items.jsonl](../data/requirements/items.jsonl) holds one requirement item per line, and [analysis/requirement_levels.py](../analysis/requirement_levels.py) computes Table 5, the other requirement counts in Section 6 and the agreement of the two coding rounds from this file.
+Section 6.1 of the paper assigns assessment levels to all quality requirements of 10 assessment documents, which Table 6 counts. The technical documents TC609-5-2025-02 to TC609-5-2025-04 address the same subjects as G48563, G48561 and G48562 and are not coded. [data/requirements/items.jsonl](../data/requirements/items.jsonl) holds one requirement item per line, and [analysis/requirement_levels.py](../analysis/requirement_levels.py) computes Table 6, the other requirement counts in Section 6 and the agreement of the two coding rounds from this file.
 
 ### Documents and extraction unit
 
@@ -63,7 +63,7 @@ The unit of extraction is a requirement that leads to a pass or fail decision on
 | NAI100 | NIST AI 100-1 | 6 | MAP 2.3, MAP 4.1, MEASURE 2.1, MEASURE 2.2, the test set requirement of Section 3.1 and the requirement on the sources and intellectual property of training data of Section 3.4 |
 | NAI600 | NIST AI 600-1 | 27 | Suggested actions that read training data, test, evaluation, verification and validation (TEVV) data, dataset provenance or dataset documentation |
 
-The texts of ISO/IEC 25012:2008 and ISO/IEC 25024:2015 were available only as previews. The preview of ISO/IEC 25012 ends at the definitions in 4.2 and the preview of ISO/IEC 25024 at the definitions in 4.5, so the characteristics of Chapter 5 of ISO/IEC 25012 and the measures of Chapter 8 of ISO/IEC 25024 are not visible. Their four items come from the conformance clauses, and Table 5 marks their row with a dagger. The scope of ISO/IEC 25024 states that it does not define rating ranges for the measures and does not address the statistical significance of random samples. The previews of ISO/IEC 5259-1, 5259-2, 5259-3 and 5259-5, ISO/IEC TR 5259-6, ISO/IEC TR 24027, ISO 8000-1, ISO 8000-2 and ISO 8000-61 end at their definitions, contents or process structure and contain no requirement of this kind, so they give no item.
+The texts of ISO/IEC 25012:2008 and ISO/IEC 25024:2015 were available only as previews. The preview of ISO/IEC 25012 ends at the definitions in 4.2 and the preview of ISO/IEC 25024 at the definitions in 4.5, so the characteristics of Chapter 5 of ISO/IEC 25012 and the measures of Chapter 8 of ISO/IEC 25024 are not visible. Their four items come from the conformance clauses, and Table 6 marks their row with a dagger. The scope of ISO/IEC 25024 states that it does not define rating ranges for the measures and does not address the statistical significance of random samples. The previews of ISO/IEC 5259-1, 5259-2, 5259-3 and 5259-5, ISO/IEC TR 5259-6, ISO/IEC TR 24027, ISO 8000-1, ISO 8000-2 and ISO 8000-61 end at their definitions, contents or process structure and contain no requirement of this kind, so they give no item.
 
 ### Fields
 
@@ -117,7 +117,7 @@ The needed level follows four rules.
 3. L3 when the question is the share of records, time or events that meet a criterion, or the value of an index.
 4. L4 when the requirement is judged by model development and training in the target scene, and L5 when it is judged by whether the data improve the model. A ratio to a planned or theoretical amount stays below L4 when the item names no task.
 
-An item whose needed level is above its given level answers its question with inputs of a lower level. Column N>G of Table 5 counts these items.
+An item whose needed level is above its given level answers its question with inputs of a lower level. Column N>G of Table 6 counts these items.
 
 ### Forms of computation
 
@@ -140,7 +140,7 @@ Of the 272 items whose needed level is above the given level, 210 step from L2 t
 
 ### Running the script
 
-`python analysis/requirement_levels.py` prints Table 5, the summary counts of Finding 7 and the agreement of the two rounds, and `python analysis/requirement_levels.py --json` prints the same numbers as JSON. The script needs only the Python standard library. `pytest tests/test_requirement_levels.py` compares its results with the numbers in the paper.
+`python analysis/requirement_levels.py` prints Table 6, the summary counts of Finding 7 and the agreement of the two rounds, and `python analysis/requirement_levels.py --json` prints the same numbers as JSON. The script needs only the Python standard library. `pytest tests/test_requirement_levels.py` compares its results with the numbers in the paper.
 
 ## References
 
