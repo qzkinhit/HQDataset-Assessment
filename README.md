@@ -115,7 +115,7 @@ A new cleaning method, filter or generator enters as a new candidate version of 
 
 ## Assessment levels
 
-Section 2 of the paper writes a quality claim about a dataset as a six-tuple of object, dimension, measure, estimate with uncertainty, assessment level and usage context. The level records how a conclusion is obtained, and the paper organizes standards and methods by these five levels.
+Section II of the paper writes a quality claim about a dataset as a six-tuple of object, dimension, measure, estimate with uncertainty, assessment level and usage context. The level records how a conclusion is obtained, and the paper organizes standards and methods by these five levels.
 
 | Level | Name | What is done |
 |---|---|---|
@@ -358,7 +358,7 @@ Figures 1 to 3 and the tables that summarize standards and methods are typeset w
 | Figure 8(a), (b), filters on C4 and by model size | `results/results_corpus.jsonl` | `corpus/run_corpus.py`, `figures/plot_results.py` | `Web corpus and DCLM`, `Numbers, tables and figures` |
 | Figure 8(c), synthetic images | `results/results_synth.jsonl` | `study/run_synth.py`, `figures/plot_results.py` | `Synthetic images`, `Numbers, tables and figures` |
 | Figure 8(d), filters on image-text pools | `results/results_datacomp.jsonl`, `results/results_mirflickr.jsonl` | `native/run_datacomp.py`, `native/run_mirflickr.py`, `figures/plot_results.py` | `COCO image-text pairs`, `Numbers, tables and figures` |
-| Table I, closest surveys | `docs/literature_search.md` | | |
+| Table I, closest surveys | `docs/references.csv` | | |
 | Table S4 of the supplement, standards of four classes | `docs/standards.md` | | |
 | Table II, comparison of the five method families | `docs/framework.md` | | |
 | Table III, results per dataset | `results/tables_summary.json`, `results/static_native.json`, `results/corpus_static.json`, `results/dataset_docs.json`, `results/results_decision_fine.jsonl`, `results/results_versions.jsonl`, `results/results_cleanml.jsonl`, `results/results_corpus.jsonl`, `results/results_taxi.json`, `results/results_datacomp.jsonl`, `results/results_mirflickr.jsonl`, `results/case_tep.json`, `results/results_rieth.json`, `results/results_wilds.jsonl`, `results/results_synth.jsonl`, `results/results_vision.jsonl`, `results/results_fair.json`, `results/results_multimodal.jsonl`, `results/label_errors.json` | `analysis/datasets.py`, `analysis/big_tables.py` | `python analysis/print_tables.py --latex` |

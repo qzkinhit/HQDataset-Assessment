@@ -115,7 +115,7 @@ python study/run_detectors.py --root data/tables --meta data/tables/table_meta.j
 
 ## 测评层级
 
-论文第 2 节把一条关于数据集的质量结论写成六元组，依次为测评对象、质量维度、度量、带不确定性的估计值、测评层级和使用条件。测评层级记录结论的获得方式，论文按这五个层级梳理标准和方法。
+论文第 II 节把一条关于数据集的质量结论写成六元组，依次为测评对象、质量维度、度量、带不确定性的估计值、测评层级和使用条件。测评层级记录结论的获得方式，论文按这五个层级梳理标准和方法。
 
 | 层级 | 名称 | 做法 |
 |---|---|---|
@@ -358,7 +358,7 @@ python analysis/stored_runs.py --update docs/parameters.md
 | 图 8(a), (b)，C4 上的筛选和模型规模 | `results/results_corpus.jsonl` | `corpus/run_corpus.py`，`figures/plot_results.py` | 网页语料和 DCLM，数字、表和图 |
 | 图 8(c)，合成图像 | `results/results_synth.jsonl` | `study/run_synth.py`，`figures/plot_results.py` | 合成图像、保真度和图像版本的回放，数字、表和图 |
 | 图 8(d)，图文数据的筛选 | `results/results_datacomp.jsonl`，`results/results_mirflickr.jsonl` | `native/run_datacomp.py`，`native/run_mirflickr.py`，`figures/plot_results.py` | COCO 图文对和图文数据池，数字、表和图 |
-| 表 I，最接近的已有综述 | `docs/literature_search.md` | | |
+| 表 I，最接近的已有综述 | `docs/references.csv` | | |
 | 补充材料表 S4，四类数据质量标准 | `docs/standards.md` | | |
 | 表 II，五类测评方法的比较 | `docs/framework_zh.md` | | |
 | 表 III，各数据集的测评结果 | `results/tables_summary.json`，`results/static_native.json`，`results/corpus_static.json`，`results/dataset_docs.json`，`results/results_decision_fine.jsonl`，`results/results_versions.jsonl`，`results/results_cleanml.jsonl`，`results/results_corpus.jsonl`，`results/results_taxi.json`，`results/results_datacomp.jsonl`，`results/results_mirflickr.jsonl`，`results/case_tep.json`，`results/results_rieth.json`，`results/results_wilds.jsonl`，`results/results_synth.jsonl`，`results/results_vision.jsonl`，`results/results_fair.json`，`results/results_multimodal.jsonl`，`results/label_errors.json` | `analysis/datasets.py`，`analysis/big_tables.py` | `python analysis/print_tables.py --latex` |

@@ -21,7 +21,7 @@ Most tools stay at L2 and L3. A constraint library reports which records break t
 
 ## References
 
-- [Akhtar et al. 2024] Mubashara Akhtar, Omar Benjelloun, Costanza Conforti, et al. Croissant: a metadata format for ML-Ready datasets. Advances in Neural Information Processing Systems, pp. 1-6, 2024.
+- [Akhtar et al. 2024] Mubashara Akhtar, Omar Benjelloun, Costanza Conforti, et al. Croissant: a metadata format for ML-ready datasets. Advances in Neural Information Processing Systems, vol. 37, pp. 82133-82148, 2024.
 - [Breck et al. 2019] Eric Breck, Neoklis Polyzotis, Sudip Roy, et al. Data validation for machine learning. Second Conference on Machine Learning and Systems, pp. 334-347, 2019.
 - [Chen et al. 2024] Daoyuan Chen, Yilun Huang, Zhijian Ma, et al. Data-Juicer: a One-Stop data processing system for large language models. Companion of the 2024 International Conference on Management of Data, pp. 120-134, 2024.
 - [Li et al. 2024] Jeffrey Li, Alex Fang, Georgios Smyrnis, et al. DataComp-LM: in search of the next generation of training sets for language models. Advances in Neural Information Processing Systems, 2024.

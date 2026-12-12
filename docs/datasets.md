@@ -66,9 +66,9 @@ The next table gives the state of the raw tables as means over the training reco
 
 | Table | Wrong cells | Wrong records | Missing | Out of domain | In-domain value | Label | Static score |
 |---|---|---|---|---|---|---|---|
-| `adult` | 0.0 | 3.8 | 0.0 | 0.0 | 0.0 | 3.8 | 100.0 |
+| `adult` | 0.0 | 3.8 | 0.0 | 0.0 | 0.0 | 3.8 | 99.5 |
 | `beers` | 15.5 | 100.0 | 5.3 | 100.0 | 0.0 | 0.1 | 86.8 |
-| `breast_cancer` | 8.1 | 57.0 | 29.6 | 20.6 | 22.0 | 2.1 | 91.0 |
+| `breast_cancer` | 8.1 | 57.0 | 29.6 | 20.6 | 22.0 | 2.1 | 90.7 |
 | `flights` | 34.6 | 80.2 | 48.8 | 60.2 | 12.4 | 0.0 | 84.8 |
 | `hospitals` | 2.6 | 38.8 | 0.0 | 38.8 | 0.0 | 0.0 | 95.2 |
 | `smartfactory` | 1.7 | 30.0 | 30.0 | 0.0 | 0.0 | 0.0 | 96.2 |

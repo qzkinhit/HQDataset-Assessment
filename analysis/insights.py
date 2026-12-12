@@ -424,7 +424,7 @@ def sec7(R):
             ood_r, ood_e = float(np.mean([r["score_c101"] for r in r_real])), float(np.mean([r["score_c101"] for r in r_e200]))
             out["synth"]["edm_add200k"] = dict(c10_real=c10_r, c10_add=c10_e, ood_real=ood_r, ood_add=ood_e, gain_id_pp=float(100 * (c10_e - c10_r)), gain_ood_pp=float(100 * (ood_e - ood_r)))
             Sb = [r for r in _jsonl(R, "results_synth_budget.jsonl") if "error" not in r and "score_c101" in r]
-            if Sb:     # real images trained for as many updates as with the 200000 EDM images added, 150 epochs instead of 30
+            if Sb:     # real images alone trained for the 58590 updates of 30 epochs with the 200000 EDM images added
                 c10_q, ood_q = float(np.mean([r["score"] for r in Sb])), float(np.mean([r["score_c101"] for r in Sb]))
                 out["synth"]["edm_add200k"].update(c10_real_updates=c10_q, ood_real_updates=ood_q, gain_id_updates_pp=float(100 * (c10_e - c10_q)), gain_ood_updates_pp=float(100 * (ood_e - ood_q)))
     return out

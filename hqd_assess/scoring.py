@@ -1,4 +1,4 @@
-"""Scores of the standard and the compensation computation of Section 3.2 of the survey.
+"""Scores of the standard and the compensation computation of Section III-B of the survey.
 
 The dimension scores follow formulas (1) to (4) of GB/T 48562-2026 (Clauses 5.2 to
 5.4). The eight record ratios of the data quality dimension lie in [0, 1], and every
@@ -136,7 +136,7 @@ def passes(score: float, line: float = PASS_LINE) -> bool:
 def compensation_budget(k: int, line: float = PASS_LINE) -> float:
     """Total shortfall that k equally weighted items may carry at the pass line.
 
-    Section 3.2 of the survey computes that P reaches 90 if and only if the shortfalls
+    Section III-B of the survey computes that P reaches 90 if and only if the shortfalls
     1 - s_i sum to at most 0.1 k.
     """
     return (1.0 - line / 100.0) * k
@@ -144,7 +144,7 @@ def compensation_budget(k: int, line: float = PASS_LINE) -> float:
 
 def within_compensation_budget(values: Iterable[float], weights: Optional[Sequence[float]] = None,
                                line: float = PASS_LINE) -> bool:
-    """Right side of the equivalence in Section 3.2 of the survey.
+    """Right side of the equivalence in Section III-B of the survey.
 
     With equal weights the shortfalls sum to at most 0.1 k. With general weights the weighted
     shortfalls sum to at most 0.1.
