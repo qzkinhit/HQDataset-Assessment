@@ -1,4 +1,4 @@
-"""Score version-selection rules on the recorded table runs of HQD-Bench without training a model.
+"""Score version-selection rules on the recorded table runs of HQDBench without training a model.
 
 Each group of runs holds the candidate versions of one table under one model family and one seed:
 11 tables with benchmark errors, 5 model families and 10 seeds in results/results_decision_fine.jsonl.

@@ -1571,7 +1571,7 @@
  },
  "main": {
   "versions": {
-   "n": 32,
+   "n": 34,
    "static_below_raw": 9,
    "static_below_raw_rows": [
     "Adult",
@@ -1585,8 +1585,8 @@
     "NYC taxi"
    ],
    "task_loss_n": 7,
-   "task_gain_n": 19,
-   "task_tie_n": 6,
+   "task_gain_n": 20,
+   "task_tie_n": 7,
    "task_loss_max": 0.004,
    "task_loss_max_ds": "SmartFactory",
    "task_gain_max": 0.103,
@@ -1631,6 +1631,7 @@
   "results_audioset_labels.json": 159,
   "results_cleanml.jsonl": 4482770,
   "results_corpus.jsonl": 173221,
+  "results_corpus_val.jsonl": 20654,
   "results_datacomp.jsonl": 116539,
   "results_decision.jsonl": 8236495,
   "results_decision_fine.jsonl": 9710799,

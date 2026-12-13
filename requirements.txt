@@ -21,6 +21,7 @@ rdata>=0.11
 # The GPU tracks and the data preparation
 torch>=2.3
 transformers>=4.40
+# The web corpus track of the paper ran with torch 2.11.0 and transformers 5.13.1, other versions train the same models to different losses
 tokenizers>=0.19
 datasets>=2.18
 huggingface_hub>=0.23

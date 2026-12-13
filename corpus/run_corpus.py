@@ -70,6 +70,9 @@ def score(tokens, off, ids, bs=64):
     return tot / max(1, cnt)
 er = np.random.default_rng(99); H = np.where(hold & (LEN >= 32))[0]; Hu = H[uniq[H]]; w = np.load(f"{ROOT}/wiki.npz"); nw = len(w["offsets"]) - 1
 stats = dict(n_docs=int(len(sel2)), corpus_ppl=None, corpus_rep=None, corpus_stop=None, corpus_group_share=None) if arm.startswith("dclm_") else dict(n_docs=int(len(sel)), corpus_ppl=float(np.average(ppl[sel], weights=LEN[sel])), corpus_rep=float(np.average(rep[sel], weights=LEN[sel])), corpus_stop=float(np.average(stop[sel], weights=LEN[sel])), corpus_group_share=float((~uniq[sel]).mean()))     # these fields are read off the C4 documents, they do not exist for a DCLM document
-r = dict(J, group="corpus", n_tokens=int(len(stream)), steps=int(steps), params=int(sum(p.numel() for p in net.parameters())), **stats, nll_c4=score(TOK, OFF, er.choice(H, min(4000, len(H)), replace=False)), nll_c4_unique=score(TOK, OFF, er.choice(Hu, min(4000, len(Hu)), replace=False)), nll_wiki=score(w["tokens"], w["offsets"], er.choice(nw, min(4000, nw), replace=False)), sec=round(time.time() - t0, 1))
+ev_c4 = er.choice(H, min(4000, len(H)), replace=False); ev_u = er.choice(Hu, min(4000, len(Hu)), replace=False); ev_w = er.choice(nw, min(4000, nw), replace=False)     # the same draws as before, in the same order
+r = dict(J, group="corpus", n_tokens=int(len(stream)), steps=int(steps), params=int(sum(p.numel() for p in net.parameters())), **stats, nll_c4=score(TOK, OFF, ev_c4), nll_c4_unique=score(TOK, OFF, ev_u), nll_wiki=score(w["tokens"], w["offsets"], ev_w), sec=round(time.time() - t0, 1))
+if J.get("val"):     # validation documents of the task test, held out and disjoint from both scored samples of unseen C4
+    rest = np.setdiff1d(H, np.union1d(ev_c4, ev_u)); r["nll_c4_val"] = score(TOK, OFF, np.random.default_rng(7).choice(rest, min(4000, len(rest)), replace=False)); r["val_docs"] = int(min(4000, len(rest)))
 with open(A.out, "a") as f:
     fcntl.flock(f, fcntl.LOCK_EX); f.write(json.dumps(r) + "\n"); fcntl.flock(f, fcntl.LOCK_UN)

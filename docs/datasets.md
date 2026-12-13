@@ -148,7 +148,7 @@ Human labels of the CIFAR training images (Wei et al., 2022).
 
 - Official source. http://noisylabels.com and https://github.com/UCSC-REAL/cifar-10-100n for the labels, https://www.cs.toronto.edu/~kriz/cifar.html for the images.
 - License. The labels are under Creative Commons Attribution-NonCommercial 4.0 in `LICENSE.md` of the repository. The CIFAR page states no license for the images.
-- Scale. Two sets of 50000 training images with 10000 clean test images each. The experiments use the label sets `aggre_label`, `random_label1` and `worse_label` of CIFAR-10N with noise rates of 9.0, 17.2 and 40.2 percent, and `noisy_label` of CIFAR-100N with a noise rate of 40.2 percent.
+- Scale. Two sets of 50000 training images with 10000 clean test images each. The experiments use the label sets `aggre_label`, `random_label1` and `worse_label` of CIFAR-10N with label error rates of 9.0, 17.2 and 40.2 percent, and `noisy_label` of CIFAR-100N with a label error rate of 40.2 percent.
 - How errors arise. Crowd workers labelled the images, and the wrong labels are their real mistakes. A repair copies the true label and a deletion removes the image.
 - How to obtain. `scripts/download_data.sh DIR cifar`, then `python study/prep_vision.py DIR DIR/cifar_n DIR/cifar-10-python.tar.gz`. CIFAR-100 comes through the Hugging Face dataset `uoft-cs/cifar100`.
 - Scripts. `study/prep_vision.py`, `study/make_jobs.py`, `study/run_vision.py` and `native/replay_versions.py`.

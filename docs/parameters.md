@@ -57,12 +57,12 @@ Gradient boosting with automatic early stopping on more than 10000 records turns
 | Held-out set | The test records of the split above |
 | Validation and test parts | Half and half, permutation from `default_rng(seed + 900)`, the same for every arm of a seed |
 | Nested validation sizes | 25, 50, 100, 200, 400, 800, 1600 and 3200 |
-| Comparison rules | Static rule by fewest errors, then fewest wrong labels, then most records. Best test score in hindsight |
+| Comparison rules | Static rule by fewest errors, then most records. Best test score in hindsight |
 | Minimum candidates in a replay | 14, in `analysis/summaries.py` |
 
 `study/run_decision_fine.py` stores the nested validation sizes 5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150, 200, 300, 400, 600, 800, 1200, 1600 and 3200 for the same runs and test scores.
 
-The task test picks the candidate with the highest validation score, and candidates tied on it count equally, by their mean test score, as in Table III. The static rule picks the version with the fewest measured errors. The full repair has no measured error, so the rule picks it under any positive weights of the four rates and whether or not the unmeasured sub-indicators enter the score, which are the same for all versions of a table.
+The task test picks the candidate with the highest validation score, and candidates tied on it count equally, by their mean test score, as in Table IV. The static rule picks the version with the fewest measured errors. The full repair has no measured error, so the rule picks it under any positive weights of the four rates and whether or not the unmeasured sub-indicators enter the score, which are the same for all versions of a table.
 
 `study/run_decision_group.py` repeats the experiment on the three tables whose records name an entity, `flights` by flight, `hospitals` by `ProviderNumber` and `soccer_full` by player, given as `group_cols` in `data/tables/table_meta.json`. Whole entities go to one side. The entities are permuted with `default_rng([seed, 600])` and fill the training part up to 70% of the records, the other entities form the held-out part, and its records are split by entity into validation and test halves with `default_rng([seed, 900])`, so no entity of the validation or test records occurs in training and validation and test share no entity. Candidates, models, seeds and validation sizes are those of `run_decision_fine.py`, 2250 runs in `results_decision_group.jsonl`.
 
@@ -151,6 +151,7 @@ The task test picks the candidate with the highest validation score, and candida
 | Model | GPT-2 architecture, 256 positions, no dropout, trained from scratch |
 | Training | One pass over the tokens, at least 100 steps, batch size 48, sequence length 256, AdamW with learning rate $3\times 10^{-4}$, weight decay 0.01 and betas 0.9 and 0.99, warmup of 500 steps, cosine decay, gradient norm 1.0 |
 | Evaluation | Per-token loss on 4000 held-out C4 documents, on another 4000 held-out documents without a near duplicate in the corpus, and on 4000 Wikipedia articles, at most 256 tokens each, sampled with seed 99 |
+| Validation documents | With `--val`, the C4 and DCLM versions of Table IV are trained again with the same data and seed and also scored on 4000 held-out C4 documents outside both scored samples of unseen C4, sampled with seed 7, and the task test picks the version with the lowest loss on them |
 
 | Size | Layers | Heads | Embedding | Parameters in millions |
 |---|---|---|---|---|
@@ -327,6 +328,7 @@ The job lists above define the grids. The table gives the runs that each result 
 | `case_tep.json` | 400 | 0 to 19 |
 | `results_cleanml.jsonl` | 3175 | 0 to 4 |
 | `results_corpus.jsonl` | 394 | 0 to 4 |
+| `results_corpus_val.jsonl` | 41 | 0 to 4 |
 | `results_datacomp.jsonl` | 215 | 0 to 4 |
 | `results_decision.jsonl` | 8100 | 0 to 9 |
 | `results_decision_fine.jsonl` | 8100 | 0 to 9 |
@@ -355,5 +357,5 @@ The job lists above define the grids. The table gives the runs that each result 
 | `results_versions.jsonl` | 470 | 0 to 9 |
 | `results_vision.jsonl` | 780 | 0 to 9 |
 | `results_vision_fine.jsonl` | 50 | 0 to 4 |
-| `results_wilds.jsonl` | 15 | 0 to 4 |
+| `results_wilds.jsonl` | 25 | 0 to 9 |
 <!-- STORED RUNS END -->

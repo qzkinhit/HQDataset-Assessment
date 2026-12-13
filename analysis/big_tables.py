@@ -144,15 +144,22 @@ def cleanml_versions(R):
         out[ds] = (mean(raw), mean(sta), mean(tas), mean(bes))
     return out
 def corpus_versions(R):
-    CO = _jsonl(R, "results_corpus.jsonl"); out = {}; BU = 30000000
+    CO = _jsonl(R, "results_corpus.jsonl"); VA = _jsonl(R, "results_corpus_val.jsonl") or []; out = {}; BU = 30000000
     def cross(arms, raw, sta, fld="nll_c4", size="M"):
-        """raw, static rule and best on the seeds that have every version. These corpora have no validation part, so the task test is left out."""
-        G = {}
+        """raw, static rule, task test and best on the seeds that have every version. The task test picks the version with the lowest loss on
+        4000 held-out documents that are disjoint from the test documents, measured by a second run of every version with the same data and seed
+        (results_corpus_val.jsonl), and takes the test loss of that version from results_corpus.jsonl. Tied versions count equally."""
+        G, V = {}, {}
         for r in CO:
             if r.get("arm") in arms and r.get("size") == size and r.get("budget") == BU and fld in r: G.setdefault(r["seed"], {})[r["arm"]] = r[fld]
+        for r in VA:
+            if r.get("arm") in arms and r.get("size") == size and r.get("budget") == BU and "nll_c4_val" in r: V.setdefault(r["seed"], {})[r["arm"]] = r["nll_c4_val"]
         G = {s: v for s, v in G.items() if len(v) == len(arms)}
         if not G: return None, None, None, None
-        return mean(v[raw] for v in G.values()), mean(v[sta] for v in G.values()), None, mean(min(v.values()) for v in G.values())
+        def pick(s):
+            lo = min(V[s].values()); return mean(G[s][a] for a in arms if V[s][a] == lo)
+        tas = mean(pick(s) for s in G) if all(len(V.get(s, {})) == len(arms) for s in G) else None
+        return mean(v[raw] for v in G.values()), mean(v[sta] for v in G.values()), tas, mean(min(v.values()) for v in G.values())
     out["c4"] = cross(["random", "ppl_low", "ppl_mid", "ppl_high", "rule", "dedup", "rule_dedup"], "random", "rule_dedup")     # the static score counts rule failures and near duplicates, rule_dedup has neither
     out["dclm"] = cross(["dclm_pool", "dclm_baseline"], "dclm_pool", "dclm_baseline")
     return out

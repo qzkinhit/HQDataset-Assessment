@@ -55,7 +55,7 @@ added study,I V,2024,Is model collapse inevitable? breaking the curse of recursi
 added study,III IV,2024,Jellyfish: instruction-tuning local large language models for data preprocessing
 added study,V,2024,Large language models are not fair evaluators
 added study,IV,2024,Large language models can accurately predict searcher preferences
-added study,V,2024,Length-Controlled AlpacaEval: a simple debiasing of automatic evaluators
+added study,V,2024,Length-Controlled AlpacaEval: a simple way to debias automatic evaluators
 added study,III,2024,Machine learning data practices through a data curation lens: an evaluation framework
 added study,IV,2024,MTSClean: efficient constraint-based cleaning for multi-dimensional time series data
 added study,III IV,2024,TSDDISCOVER: discovering data dependency for time series data
@@ -94,7 +94,7 @@ dataset source,IV,2021,Improving robustness using generated data
 dataset source,IV VI,2021,WILDS: a benchmark of in-the-wild distribution shifts
 dataset source,III IV,2022,Learning with noisy labels revisited: a study using real-world human annotations
 dataset source,IV,2023,Better diffusion models further improve adversarial training
-dataset source,I II IV V VII,2023,DataComp: in search of the next generation of multimodal datasets
+dataset source,I II IV V VI VII,2023,DataComp: in search of the next generation of multimodal datasets
 dataset source,IV,2024,CIFAKE: image classification and explainable identification of AI-generated synthetic images
 dataset source,I II V VI,2026,Benchmarking domain adaptation for chemical processes on the Tennessee Eastman process
 search,I,2015,Profiling relational data: a survey
@@ -111,7 +111,7 @@ search,I III IV V VI,2021,CleanML: a study for evaluating the impact of data cle
 search,III IV,2021,Confident learning: estimating uncertainty in dataset labels
 search,I III,2021,Datasheets for datasets
 search,IV V,2021,Documenting large webtext corpora: a case study on the Colossal Clean Crawled Corpus
-search,V VI,2021,Learning with noisy correspondence for cross-modal matching
+search,V,2021,Learning with noisy correspondence for cross-modal matching
 search,I II III IV V VI,2021,Pervasive label errors in test sets destabilize machine learning benchmarks
 search,I,2022,A survey of data quality measurement and monitoring tools
 search,IV,2022,Can foundation models wrangle your data?
@@ -141,7 +141,7 @@ search,V,2024,DsDm: model-aware dataset selection with datamodels
 search,V VII,2024,Evading data contamination detection for language models is (too) easy
 search,IV,2024,From data imputation to data cleaning---automated cleaning of tabular data improves downstream predictive performance
 search,III VI,2024,Navigating dataset documentations in AI: a large-scale analysis of dataset cards on Hugging Face
-search,V,2024,Proving test set contamination in black box language models
+search,V VII,2024,Proving test set contamination in black box language models
 search,V,2024,QuRating: selecting high-quality data for training language models
 search,IV,2024,Rethinking data Shapley for data selection tasks: misleads and merits
 search,V,2024,The FineWeb datasets: decanting the web for the finest text data at scale
@@ -182,7 +182,7 @@ standard or official document,I II III,2024,"ISO/IEC 5259-3:2024 Artificial inte
 standard or official document,I II III,2024,"Regulation (EU) 2024/1689 (Artificial Intelligence Act), Article 10: data and data governance"
 standard or official document,II III,2025,GB/T 45652-2025 Cybersecurity technology: security specification for generative artificial intelligence pre-training and fine-tuning data
 standard or official document,I,2025,Guide for the construction of high-quality datasets
-standard or official document,III VI,2025,TC609-5-2025-01 High-quality dataset: construction guidelines
+standard or official document,III VI VII,2025,TC609-5-2025-01 High-quality dataset: construction guidelines
 standard or official document,I III V,2025,TC609-5-2025-04 High-quality dataset: specification for quality evaluation and test
 standard or official document,III VI,2026,"Data product: general requirements for quality evaluation (draft for comments, plan No. 20255404-T-907)"
 standard or official document,III VI,2026,GB/T 48560-2026 High-quality datasets: data annotation requirements

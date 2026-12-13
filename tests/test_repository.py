@@ -103,20 +103,20 @@ def test_each_row_of_the_dataset_index_has_a_source_a_license_and_a_way_to_obtai
 
 
 def test_every_local_link_of_the_documents_exists():
-    for name in ("README.md", "README_zh.md", "data/README.md", "docs/datasets.md", "docs/framework.md", "docs/framework_zh.md", "docs/parameters.md", "docs/published_results.md", "docs/release_assets.md", "docs/standards.md", "docs/tools.md"):
+    for name in ("README.md", "README_zh.md", "docs/benchmark.md", "docs/benchmark_zh.md", "docs/reproduce.md", "docs/reproduce_zh.md", "data/README.md", "docs/datasets.md", "docs/framework.md", "docs/framework_zh.md", "docs/parameters.md", "docs/published_results.md", "docs/release_assets.md", "docs/standards.md", "docs/tools.md"):
         folder = os.path.dirname(os.path.join(ROOT, name))
         for target in re.findall(r"\]\((?!https?:|#)([^)#]+)", read(name)):
             assert os.path.exists(os.path.join(folder, target)), (name, target)
 
 
 def test_every_script_named_in_the_readme_exists():
-    for name in ("README.md", "README_zh.md"):
+    for name in ("README.md", "README_zh.md", "docs/benchmark.md", "docs/benchmark_zh.md", "docs/reproduce.md", "docs/reproduce_zh.md"):
         for path in set(re.findall(r"\b(?:analysis|big|case_tep|corpus|examples|figures|hqd_assess|native|scripts|study|tests)/[\w./]+\.(?:py|sh)\b", read(name))):
             assert os.path.exists(os.path.join(ROOT, path)), (name, path)
 
 
-def test_the_readmes_map_each_figure_and_table():
-    for name, figure, table, sep in (("README.md", "Figure {}", "Table {}", ","), ("README_zh.md", "图 {}", "表 {}", "，")):
+def test_the_reproduction_guides_map_each_figure_and_table():
+    for name, figure, table, sep in (("docs/reproduce.md", "Figure {}", "Table {}", ","), ("docs/reproduce_zh.md", "图 {}", "表 {}", "，")):
         text = read(name)
         for i in range(1, 9):
             assert figure.format(i) in text, (name, i)
@@ -130,7 +130,7 @@ def test_the_readmes_map_each_figure_and_table():
 
 
 def test_plain_text_rules_of_the_readmes():
-    for name in ("README.md", "README_zh.md"):
+    for name in ("README.md", "README_zh.md", "docs/benchmark.md", "docs/benchmark_zh.md", "docs/reproduce.md", "docs/reproduce_zh.md"):
         prose = re.sub(r"```.*?```", "", read(name), flags=re.S)
         assert ";" not in prose and "；" not in prose and "—" not in prose and "–" not in prose, name
 
