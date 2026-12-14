@@ -7,7 +7,7 @@
   <a href="README_zh.md"><img alt="简体中文" src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-6E7781?style=for-the-badge"></a>
 </p>
 
-HQDBench tests whether the quality score of a dataset predicts its utility for a downstream task. It pairs 54 public datasets with candidate versions, static quality scores and the records of 46,304 model trainings, and it holds our coding of 402 requirement clauses of 10 data quality standards by the evidence level they require. Static scores, error detectors, corpus filters and version-selection rules are scored against task outcomes on the same data without retraining.
+HQDBench tests whether the quality score of a dataset predicts its utility for a downstream task. It pairs 54 public datasets with candidate versions, static quality scores and the records of 46,304 model trainings, and it holds our coding of 402 requirement clauses of 10 data quality standards by the evidence level they require. Static scores, error detectors and version-selection rules are scored against the recorded task outcomes and the clean tables without retraining.
 
 <p align="center"><img src="docs/assets/hqd_bench_overview.png" width="860" alt="Application background, basic concepts and assessment levels of HQDBench"></p>
 
